@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>A: the product as a resource page</title><link rel="stylesheet" href="_tokens.css"><style>
+.head{padding-top:40px;display:grid;gap:20px}
+h1{margin:0;max-width:22ch;font:650 56px/60px var(--sans);letter-spacing:-.025em;text-wrap:balance}
+.lead{margin:0;max-width:62ch;font-size:19px;line-height:29px;color:var(--ink-muted)}
+.act{display:flex;gap:12px;align-items:center;margin-top:8px}.act .cmd{flex:1}
+.tabs{display:flex;gap:4px;margin-top:36px;border-bottom:1px solid var(--border)}
+.tabs a{padding:8px 12px;color:var(--ink-muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.cur{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.props{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0;padding-top:8px}
+.props div{padding:18px 24px 18px 0;border-bottom:1px solid var(--border)}
+.props dt{font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+.props dd{margin:6px 0 0;font:500 20px/28px var(--mono)}
+.props dd span{display:block;font:400 14px/20px var(--sans);color:var(--ink-muted);margin-top:2px}
+</style></head><body>
+<header class="top"><span class="brand">lxc-ui</span><nav class="nav"><a class="cur">Overview</a><a>Install</a><a>Day to day</a><a>Verify</a><a>Limits</a></nav><div class="end">v0.1.1 <a class="btn">GitHub</a></div></header>
+<main class="page">
+<div class="head">
+ <div class="crumbs" style="margin-top:0">sleek-inc / lxc-ui / <b>v0.1.1</b></div>
+ <h1>A container console whose web app has no rights of its own.</h1>
+ <p class="lead">Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else. You run the host from Claude Code and <span class="mono">lxc-uictl</span>.</p>
+ <div class="act"><div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash</code><a class="btn p lg">Copy</a></div><a class="btn lg">Read install.sh</a></div>
+</div>
+<nav class="tabs"><a class="cur">Rights</a><a>Request path</a><a>Install phases</a><a>19 checks</a><a>Not in v0.1</a></nav>
+<dl class="props">
+ <div><dt>Web app runs as</dt><dd>lxcui<span>No groups, no sudo, no login shell.</span></dd></div>
+ <div><dt>Listens on</dt><dd>/run/lxc-ui/http.sock<span>A unix socket. No TCP port.</span></dd></div>
+ <div><dt>Inbound ports</dt><dd>SSH only<span><span class="mono" style="display:inline;font-size:13px">cloudflared</span> dials out.</span></dd></div>
+ <div><dt>Runs as root</dt><dd>Incus daemon only<span>It enforces each tenant project's policy.</span></dd></div>
+ <div><dt>Built from</dt><dd>Go standard library<span>One binary, no <span class="mono" style="display:inline;font-size:13px">os/exec</span>.</span></dd></div>
+ <div><dt>API token stored</dt><dd>nowhere<span>Used once by the installer.</span></dd></div>
+</dl>
+</main></body></html>
