@@ -5,9 +5,9 @@ import Step from '../../components/docs/Step.astro';
 
 const kit = [
 	['/lxc-status', 'sudo lxc-uictl status', 'Read only: engine, app, tunnel, tenants, last verification.'],
-	['/lxc-verify', 'sudo lxc-uictl verify', 'Runs the 19 checks. Offers lxc-uictl repair when one fails.'],
-	['/lxc-tenant-add EMAIL', 'sudo lxc-uictl tenant add EMAIL', 'Previews with --dry-run, then creates the project, bridge, certificate and login mapping.'],
-	['/lxc-tenant-remove EMAIL', 'sudo lxc-uictl tenant remove EMAIL', 'Previews what will be destroyed, then needs the project name typed (--confirm NAME).'],
+	['/lxc-verify', 'sudo lxc-uictl verify', 'Runs the 19 checks. Offers <code class="lx-inline">lxc-uictl repair</code> when one fails.'],
+	['/lxc-tenant-add EMAIL', 'sudo lxc-uictl tenant add EMAIL', 'Previews with <code class="lx-inline">--dry-run</code>, then creates the project, bridge, certificate and login mapping.'],
+	['/lxc-tenant-remove EMAIL', 'sudo lxc-uictl tenant remove EMAIL', 'Previews what will be destroyed, then needs the project name typed (<code class="lx-inline">--confirm NAME</code>).'],
 	['/lxc-upgrade', 'sudo lxc-uictl upgrade', 'Checks the new release’s SHA-256, replaces the binaries, verifies, and rolls back on its own if a check fails.'],
 	['lxc-ui-auditor agent', 'reads logs and state', 'Reviews what changed and whether anything was edited by hand. Never writes.'],
 ];
@@ -25,13 +25,15 @@ const kit = [
 		{ label: 'Cloudflare token on host', value: 'none' },
 	]}
 >
+	<Fragment slot="lead">Tenants use the web UI. Everything above a tenant runs through the kit in Claude Code on the host: five commands over <code class="lx-inline">lxc-uictl</code>, and an auditor agent that never writes.</Fragment>
+
 	<Section title="The kit" id="kit">
 		<div class="lx-table-wrap">
 			<table class="lx-table lx-table--site">
 				<thead><tr><th scope="col">In Claude Code</th><th scope="col">Runs</th><th scope="col">Effect</th></tr></thead>
 				<tbody>
 					{kit.map(([command, runs, effect]) => (
-						<tr><td>{command}</td><td>{runs}</td><td class="lx-prose">{effect}</td></tr>
+						<tr><td>{command}</td><td>{runs}</td><td class="lx-prose" set:html={effect} /></tr>
 					))}
 				</tbody>
 			</table>

@@ -16,7 +16,7 @@ interface Props {
 	/** The page's h1; also the document title. */
 	title: string;
 	description: string;
-	/** One paragraph under the title that answers the reader's question. */
+	/** One paragraph under the title that answers the reader's question. A `lead` slot overrides it when the lead needs inline code. */
 	lead: string;
 	/** The summary panel: four console properties a reader can check. */
 	facts?: Fact[];
@@ -44,7 +44,7 @@ const next = DOCS[index + 1];
 
 		<header class="lx-docs-head">
 			<h1 class="lx-headline">{title}</h1>
-			<p class="lx-lead">{lead}</p>
+			<p class="lx-lead"><slot name="lead">{lead}</slot></p>
 			<slot name="command" />
 		</header>
 

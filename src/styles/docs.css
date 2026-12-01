@@ -57,8 +57,8 @@
 .lx-figure figcaption{font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
 
 /* callouts in docs take body type */
-.lx-docs .lx-callout p{max-width:68ch;font-size:15px;line-height:24px}
-.lx-docs .lx-callout::before{line-height:24px}
+.lx-docs .lx-callout p{max-width:68ch;font-size:16px;line-height:26px}
+.lx-docs .lx-callout::before{line-height:26px}
 
 /* limits: one empty state each */
 .lx-docs .lx-empties{grid-template-columns:1fr}
@@ -69,7 +69,7 @@
 .lx-docs-foot{display:grid;gap:var(--space-6);max-width:880px;margin-top:var(--space-16)}
 .lx-docs-source{margin:0;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
 .lx-docs-pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
-.lx .lx-docs-pager a{display:grid;gap:2px;padding:var(--space-3) var(--space-4);font:600 15px/22px var(--font-sans);color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.lx .lx-docs-pager a{display:grid;gap:2px;padding:var(--space-3) var(--space-4);font:600 16px/24px var(--font-sans);color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
 .lx .lx-docs-pager a:hover{border-color:var(--border-strong);background:var(--surface-sunk)}
 .lx-docs-pager span{font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
 .lx-docs-pager-next{grid-column:2;text-align:right}
@@ -77,3 +77,5 @@
 /* ---- screen-reader-only status for copy buttons ---- */
 .lx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .lx-docs .lx-empty h3{margin:0;font:600 15px/22px var(--font-sans);text-wrap:balance}
+/* commands in docs tables stay on one line; the table scrolls inside its panel */
+.lx-docs .lx-table--site td:not(.lx-prose){white-space:nowrap}

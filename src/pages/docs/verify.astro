@@ -43,6 +43,8 @@ const groups: [string, string[]][] = [
 		{ label: 'On a failure', value: 'lxc-uictl repair' },
 	]}
 >
+	<Fragment slot="lead"><code class="lx-inline">lxc-uictl verify</code> asks the system, not the agent. It reads procfs, cgroupfs, netlink, <code class="lx-inline">/etc</code> and the Incus API directly, and compares each answer with a fixed expectation.</Fragment>
+
 	<Fragment slot="command">
 		<Command id="verify-command" text="sudo lxc-uictl verify" primary label="Copy the verify command" />
 	</Fragment>

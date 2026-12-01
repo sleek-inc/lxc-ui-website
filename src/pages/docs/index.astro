@@ -21,6 +21,8 @@ const diagram = `browser ── Cloudflare Access ── cloudflared ── lxc-
 		{ label: 'Inbound ports', value: 'SSH only' },
 	]}
 >
+	<Fragment slot="lead">Each tenant logs in through Cloudflare Access and manages their own containers: launch, start, stop, snapshot, delete. A tenant sees one project and nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, <code class="lx-inline">lxc-uictl</code>.</Fragment>
+
 	<Section title="The request path" id="request-path">
 		<figure class="lx-figure">
 			<pre aria-describedby="request-path-caption">{diagram}</pre>
