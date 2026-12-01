@@ -1,5 +1,6 @@
 ---
-// One numbered step inside <ol class="lx-steps">. The heading links to itself.
+// One numbered step inside <ol class="lx-steps">. The heading links to itself;
+// `title` is trusted HTML from the page source so it can hold inline code.
 interface Props {
 	n: number;
 	title: string;
@@ -12,7 +13,7 @@ const { n, title, id } = Astro.props;
 <li class="lx-step" id={id}>
 	<span class="lx-step-n" aria-hidden="true">{n}</span>
 	<div class="lx-step-main">
-		<h3 class="lx-step-title"><a href={`#${id}`}>{title}</a></h3>
+		<h3 class="lx-step-title"><a href={`#${id}`} set:html={title} /></h3>
 		<div class="lx-step-body"><slot /></div>
 	</div>
 </li>

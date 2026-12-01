@@ -6,7 +6,7 @@ import Command from '../../components/docs/Command.astro';
 const groups: [string, string[]][] = [
 	['Edge', [
 		'No TCP listener outside loopback except sshd.',
-		'lxc-ui.service owns no TCP socket.',
+		'<code class="lx-inline">lxc-ui.service</code> owns no TCP socket.',
 		'nftables input policy is drop.',
 		'The hostname without a session redirects to Access.',
 	]],
@@ -14,13 +14,13 @@ const groups: [string, string[]][] = [
 		'A request with no JWT, with a JWT signed by an unknown key, and with only an email header each get 403.',
 	]],
 	['Privilege', [
-		'lxcui has no groups, no sudo rule, no login shell.',
-		'http.sock is 0660 lxcui:cloudflared.',
+		'<code class="lx-inline">lxcui</code> has no groups, no sudo rule, no login shell.',
+		'<code class="lx-inline">http.sock</code> is 0660 <code class="lx-inline">lxcui:cloudflared</code>.',
 		'The Incus API is bound to 127.0.0.1 only.',
 		'The systemd sandbox matches the release.',
 	]],
 	['Tenancy', [
-		'Two throwaway projects are built the way tenants are; one’s certificate cannot read the other’s container, create a privileged container, or attach host path /.',
+		'Two throwaway projects are built the way tenants are; one’s certificate cannot read the other’s container, create a privileged container, or attach host path <code class="lx-inline">/</code>.',
 		'Every tenant project is restricted.',
 		'No two containers share a uid range.',
 	]],
@@ -51,15 +51,15 @@ const groups: [string, string[]][] = [
 
 	<Section title="The checks" id="checks">
 		<div class="lx-table-wrap">
-			<table class="lx-table lx-table--site">
+			<table class="lx-table lx-table--site lx-table--stack">
 				<thead><tr><th scope="col">Group</th><th scope="col">Checks</th></tr></thead>
 				<tbody>
 					{groups.map(([group, checks]) => (
 						<tr id={group.toLowerCase().replace(' ', '-')}>
-							<td>{group}</td>
-							<td class="lx-prose">
-								{checks.length === 1 ? checks[0] : (
-									<ul class="lx-cell-list">{checks.map((c) => <li>{c}</li>)}</ul>
+							<td data-label="Group">{group}</td>
+							<td class="lx-prose" data-label="Checks">
+								{checks.length === 1 ? <Fragment set:html={checks[0]} /> : (
+									<ul class="lx-cell-list">{checks.map((c) => <li set:html={c} />)}</ul>
 								)}
 							</td>
 						</tr>

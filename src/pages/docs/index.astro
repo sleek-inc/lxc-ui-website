@@ -32,10 +32,10 @@ const diagram = `browser ── Cloudflare Access ── cloudflared ── lxc-
 			<Step n={1} title="Cloudflare Access" id="cloudflare-access">
 				<p>Cloudflare is the only door. The browser logs in at Cloudflare Access, which signs a JWT for the request.</p>
 			</Step>
-			<Step n={2} title="cloudflared" id="cloudflared">
+			<Step n={2} title={`<code class="lx-inline">cloudflared</code>`} id="cloudflared">
 				<p><code class="lx-inline">cloudflared</code> dials out, so the host has no inbound port besides SSH.</p>
 			</Step>
-			<Step n={3} title="lxc-ui, the web app" id="lxc-ui">
+			<Step n={3} title={`<code class="lx-inline">lxc-ui</code>, the web app`} id="lxc-ui">
 				<p>The app verifies the signature, issuer, audience and expiry of the <code class="lx-inline">Cf-Access-Jwt-Assertion</code> token on every request, maps the email to exactly one project, and answers 403 to everything else.</p>
 				<p>It has no rights of its own. It runs as user <code class="lx-inline">lxcui</code> (no groups, no sudo, no shell) under a sandboxed systemd unit, and listens on the unix socket <code class="lx-inline">/run/lxc-ui/http.sock</code> only. It is a single Go binary built from the standard library alone, with no <code class="lx-inline">os/exec</code>.</p>
 			</Step>

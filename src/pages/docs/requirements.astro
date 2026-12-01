@@ -41,11 +41,11 @@ const scopes = [
 			<Step n={4} title="A Cloudflare API token" id="api-token">
 				<p>A token for the install. It is used once and stored nowhere. Create it under My Profile &gt; API Tokens &gt; Create Custom Token with these permissions:</p>
 				<div class="lx-table-wrap">
-					<table class="lx-table lx-table--site">
+					<table class="lx-table lx-table--site lx-table--stack">
 						<thead><tr><th scope="col">Scope</th><th scope="col">Permission</th></tr></thead>
 						<tbody>
 							{scopes.map(([scope, permission]) => (
-								<tr><td class="lx-prose">{scope}</td><td class="lx-prose">{permission}</td></tr>
+								<tr><td class="lx-prose" data-label="Scope">{scope}</td><td class="lx-prose" data-label="Permission">{permission}</td></tr>
 							))}
 						</tbody>
 					</table>

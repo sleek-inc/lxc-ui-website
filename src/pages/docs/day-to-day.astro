@@ -29,11 +29,11 @@ const kit = [
 
 	<Section title="The kit" id="kit">
 		<div class="lx-table-wrap">
-			<table class="lx-table lx-table--site">
+			<table class="lx-table lx-table--site lx-table--stack">
 				<thead><tr><th scope="col">In Claude Code</th><th scope="col">Runs</th><th scope="col">Effect</th></tr></thead>
 				<tbody>
 					{kit.map(([command, runs, effect]) => (
-						<tr><td>{command}</td><td>{runs}</td><td class="lx-prose" set:html={effect} /></tr>
+						<tr><td data-label="In Claude Code">{command}</td><td data-label="Runs">{runs}</td><td class="lx-prose" data-label="Effect" set:html={effect} /></tr>
 					))}
 				</tbody>
 			</table>
@@ -46,7 +46,7 @@ const kit = [
 
 	<Section title="Adding a tenant" id="adding">
 		<ol class="lx-steps">
-			<Step n={1} title="Run /lxc-tenant-add EMAIL" id="add-run">
+			<Step n={1} title={`Run <code class="lx-inline">/lxc-tenant-add EMAIL</code>`} id="add-run">
 				<p>It previews with <code class="lx-inline">--dry-run</code>, then creates the project, bridge, certificate and login mapping.</p>
 			</Step>
 			<Step n={2} title="Add the email to the Access policy" id="add-access">
@@ -57,7 +57,7 @@ const kit = [
 
 	<Section title="Removing a tenant" id="removing">
 		<ol class="lx-steps">
-			<Step n={1} title="Run /lxc-tenant-remove EMAIL" id="remove-run">
+			<Step n={1} title={`Run <code class="lx-inline">/lxc-tenant-remove EMAIL</code>`} id="remove-run">
 				<p>It previews what will be destroyed, then needs the project name typed (<code class="lx-inline">--confirm NAME</code>). The app answers 403 to that person at once.</p>
 			</Step>
 			<Step n={2} title="Remove the email from the Access policy" id="remove-access">
