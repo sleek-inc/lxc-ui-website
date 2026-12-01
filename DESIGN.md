@@ -403,6 +403,17 @@ Approved 2026-12-01 (layout B, "runbook"); the contract is in `.impeccable/surfa
 - **Limits:** each "Not in v0.1" item is a dashed empty state, two columns from 768px.
 - **Foot:** a muted line naming the README section the page mirrors, linked at the pinned release, then Previous and Next as Surface tiles with a Label over the page name.
 
+### Not found (site: `404.astro`)
+The console's own not-found page, at reading scale: mono crumbs (`lxc-ui / not found`), a Headline h1 "Not found", then the console's empty state (dashed Strong Hairline, Surface White, 10px radius, 24px padding). Its heading is Title Small and names the address that was asked for in Data-type mono ("No page at `/docs/instal`"), wrapping anywhere; without the script it reads "No page at this address". Below it one Body sentence in Muted Ink, then, when an address is within three edits of a page's path or last segment, a "Closest match:" line with that page's link and its path in mono, then a default large "Go to the overview" button, as the console offers "Go to instances". No primary button and no status colour: a missing page is not an error state the product reported. Under it, "Pages on this site" (Title) lists every page as a Hairline-ruled row, the page's name as a link at the left and its path in Data type, Muted Ink, at the right. The column is 880px, like the docs body; the page opens 48px below the top bar (32px below 640px). It carries `noindex` and no canonical link.
+
+### Icons and share image (site)
+The favicon keeps the scaffold's mark, a square outline inside a rounded square, recoloured from `#111`/`#fff` to the tokens: an Ink (#111827) tile with a Surface White outline, and under `prefers-color-scheme: dark` an Ink dark (#e8ecf5) tile with a Cool Ground dark (#0d1322) outline, so it inverts with the OS the way the console does. `favicon.ico` (32px) is its light variant for clients that ignore SVG. `apple-touch-icon.png` (180px) and the manifest icons (192px, 512px, maskable) are the same mark full bleed on Ink, the square inside the central 50% so the platform's mask never clips it.
+
+The share image (`social-preview.png`, 1200×630, light) is the landing page's first screen recomposed for a link preview: a Surface White bar with a 2px Hairline baseline holding the `lxc-ui` wordmark (mono 600, 32px) and the release (mono 26px, Muted Ink); then on Cool Ground the landing h1 in Display weight and tracking at 70px, two lines; the lead's first sentence at 26px in Muted Ink; and three landing facts (Label over a mono 30px value) above a 2px Hairline. It shows no button and no command, since nothing in an image can be copied. `scripts/render-assets.mjs` renders every raster above from `favicon.svg`, `tokens.css` and the release pin, so a new release or a new headline means running it again; the rasters bake in the rendering machine's system fonts.
+
+### Page head (site)
+Every page sets its title as `<page> · LXC UI`, its own description, and the same Open Graph and `summary_large_image` card tags pointing at the share image. `theme-color` follows the top bar: Surface White (#ffffff) in light, Surface dark (#151c2e) in dark. Canonical links and `og:url` need the production domain as `site` in `astro.config.mjs`; until it is set they are left out and the share image is linked root-relative.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -1,0 +1,124 @@
+// Renders the site's raster assets into public/:
+//   social-preview.png   1200×630 share image (og:image)
+//   apple-touch-icon.png 180×180
+//   icon-192.png, icon-512.png  web manifest icons
+//   favicon.ico          32×32, for clients that ignore favicon.svg
+//
+// Run it after changing favicon.svg, the release pin in src/release.ts, or
+// the landing page's headline or facts:
+//
+//   node scripts/render-assets.mjs
+//
+// It drives Chromium through Playwright, which is not a dependency of this
+// site: cloud sessions have it preinstalled, and elsewhere `npx playwright`
+// or a global install works. The images are committed, so building the site
+// never needs it. Rasters bake in the rendering machine's system fonts.
+
+import { createRequire } from 'node:module';
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const out = (p) => fileURLToPath(new URL(p, pathToFileURL(root)));
+
+const releaseSource = await readFile(out('src/release.ts'), 'utf8');
+const RELEASE = releaseSource.match(/export const RELEASE = '([^']+)'/)?.[1];
+if (!RELEASE) throw new Error('RELEASE not found in src/release.ts');
+
+// The landing page's h1, the first sentence of its lead, and three of its
+// facts (src/pages/index.astro).
+const headline = 'A container console whose web app has no rights of its own.';
+const lead = 'Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else.';
+const facts = [
+	['Web app runs as', 'lxcui'],
+	['Listens on', '/run/lxc-ui/http.sock'],
+	['Inbound ports', 'SSH only'],
+];
+
+// Inlined: a page set from a string cannot load file:// stylesheets.
+const tokens = await readFile(out('src/styles/tokens.css'), 'utf8');
+
+const card = `<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<style>
+${tokens}
+  html,body{margin:0}
+  body{width:1200px;height:630px;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  header{display:flex;align-items:center;justify-content:space-between;height:96px;padding:0 72px;background:var(--surface);border-bottom:2px solid var(--border)}
+  .mark{font:600 32px/44px var(--font-mono)}
+  .rel{font:400 26px/36px var(--font-mono);color:var(--ink-muted)}
+  main{display:grid;align-content:space-between;padding:56px 72px 56px}
+  h1{margin:0;font:650 70px/1.08 var(--font-sans);letter-spacing:-.025em;text-wrap:balance}
+  p{margin:24px 0 0;max-width:62ch;font:400 26px/1.45 var(--font-sans);color:var(--ink-muted);text-wrap:pretty}
+  dl{display:grid;grid-template-columns:.8fr 1.45fr 1fr;gap:40px;margin:0;padding-top:28px;border-top:2px solid var(--border)}
+  dt{font:500 17px/24px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+  dd{margin:8px 0 0;font:500 30px/40px var(--font-mono);white-space:nowrap}
+</style>
+</head>
+<body>
+<header><span class="mark">lxc-ui</span><span class="rel">${RELEASE}</span></header>
+<main>
+  <div><h1>${headline}</h1><p>${lead}</p></div>
+  <dl>${facts.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>
+</main>
+</body>
+</html>`;
+
+// The favicon's mark, full bleed for icons the platform rounds or masks itself.
+// The square sits inside the central 50%, clear of the maskable safe zone.
+const tile = (size) => `<!doctype html><html><head><style>html,body{margin:0}</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">
+<rect width="32" height="32" fill="#111827"/>
+<rect x="8" y="8" width="16" height="16" rx="2" fill="none" stroke="#ffffff" stroke-width="2"/>
+</svg></body></html>`;
+
+// favicon.svg's light variant, rounded, on a transparent ground.
+const favicon = (await readFile(out('public/favicon.svg'), 'utf8')).replace(/<style>.*?<\/style>/s, '<style>.g{fill:#111827}.m{stroke:#ffffff}</style>');
+
+const browser = await chromium.launch();
+try {
+	const shoot = async (html, width, height, { transparent = false } = {}) => {
+		const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: 'light' });
+		await page.setContent(html, { waitUntil: 'load' });
+		const png = await page.screenshot({ omitBackground: transparent, clip: { x: 0, y: 0, width, height } });
+		await page.close();
+		return png;
+	};
+
+	await writeFile(out('public/social-preview.png'), await shoot(card, 1200, 630));
+	await writeFile(out('public/apple-touch-icon.png'), await shoot(tile(180), 180, 180));
+	await writeFile(out('public/icon-192.png'), await shoot(tile(192), 192, 192));
+	await writeFile(out('public/icon-512.png'), await shoot(tile(512), 512, 512));
+
+	const ico32 = await shoot(
+		`<!doctype html><html><head><style>html,body{margin:0;background:transparent}svg{display:block;width:32px;height:32px}</style></head><body>${favicon}</body></html>`,
+		32, 32, { transparent: true },
+	);
+	await writeFile(out('public/favicon.ico'), icoFromPng(ico32, 32));
+} finally {
+	await browser.close();
+}
+
+console.log(`Rendered social-preview.png (${RELEASE}), apple-touch-icon.png, icon-192.png, icon-512.png and favicon.ico into public/.`);
+
+/** An ICO file holding one PNG image, which every current browser reads. */
+function icoFromPng(png, size) {
+	const header = Buffer.alloc(6 + 16);
+	header.writeUInt16LE(0, 0); // reserved
+	header.writeUInt16LE(1, 2); // type: icon
+	header.writeUInt16LE(1, 4); // one image
+	header.writeUInt8(size, 6); // width
+	header.writeUInt8(size, 7); // height
+	header.writeUInt8(0, 8); // no palette
+	header.writeUInt8(0, 9); // reserved
+	header.writeUInt16LE(1, 10); // colour planes
+	header.writeUInt16LE(32, 12); // bits per pixel
+	header.writeUInt32LE(png.length, 14); // image size
+	header.writeUInt32LE(22, 18); // image offset
+	return Buffer.concat([header, png]);
+}

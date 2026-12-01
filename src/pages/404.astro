@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { DOCS } from '../components/docs/pages';
+import { RELEASE } from '../release';
+
+// Every page on the site, for the list and for the closest-match hint.
+const pages = [{ href: '/', label: 'Overview' }, ...DOCS.map((p) => ({ href: p.href, label: p.label }))];
+---
+
+<Base title="Not found" description="There is no page at this address on the LXC UI site." noindex>
+	<div class="lx-notfound">
+		<ol class="lx-crumbs" aria-label="Breadcrumb">
+			<li><a href="/">lxc-ui</a></li>
+			<li aria-current="page">not found</li>
+		</ol>
+
+		<h1 class="lx-headline">Not found</h1>
+
+		<div class="lx-empty">
+			<h2>No page at <span data-path>this address</span></h2>
+			<p>The address may be mistyped, or the page may have moved. This site documents LXC&nbsp;UI {RELEASE}.</p>
+			<p data-closest hidden>Closest match: <a href="/"></a> <code class="lx-inline"></code></p>
+			<a class="lx-btn lx-btn--lg" href="/">Go to the overview</a>
+		</div>
+
+		<section class="lx-notfound-pages" aria-labelledby="pages-heading">
+			<h2 class="lx-title" id="pages-heading">Pages on this site</h2>
+			<ul>
+				{pages.map((p) => (
+					<li><a href={p.href}>{p.label}</a><code>{p.href}</code></li>
+				))}
+			</ul>
+		</section>
+	</div>
+</Base>
+
+<script>
+	// A static host serves this page for any unknown address, so the address is
+	// the one the visitor asked for. Name it, and point to a page it resembles.
+	const shown = document.querySelector<HTMLElement>('[data-path]');
+	const asked = (() => {
+		try {
+			return decodeURIComponent(location.pathname);
+		} catch {
+			return location.pathname;
+		}
+	})();
+	if (shown && asked !== '/404' && asked !== '/404.html') {
+		shown.textContent = asked;
+		shown.classList.add('lx-inline');
+	}
+
+	const distance = (a: string, b: string) => {
+		const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+		for (let i = 1; i <= a.length; i++) {
+			let prev = row[0];
+			row[0] = i;
+			for (let j = 1; j <= b.length; j++) {
+				const next = row[j];
+				row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+				prev = next;
+			}
+		}
+		return row[b.length];
+	};
+	const last = (path: string) => path.split('/').filter(Boolean).pop() ?? '';
+
+	const wanted = asked.toLowerCase().replace(/\.html$/, '').replace(/\/?$/, '/');
+	let best: { href: string; label: string; score: number } | undefined;
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('.lx-notfound-pages a')) {
+		const href = link.getAttribute('href') ?? '/';
+		const score = Math.min(distance(wanted, href), href === '/' ? Infinity : distance(last(wanted), last(href)));
+		if (!best || score < best.score) best = { href, label: link.textContent ?? href, score };
+	}
+
+	const closest = document.querySelector<HTMLElement>('[data-closest]');
+	const target = closest?.querySelector('a');
+	const path = closest?.querySelector('code');
+	if (closest && target && path && best && best.score <= 3 && wanted !== '/404/') {
+		target.href = best.href;
+		target.textContent = best.label;
+		path.textContent = best.href;
+		closest.hidden = false;
+	}
+</script>
