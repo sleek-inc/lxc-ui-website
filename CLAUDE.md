@@ -1,0 +1,38 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+The marketing and documentation website for [LXC UI](https://github.com/sleek-inc/lxc-ui), a multi-tenant web console for LXC containers built on Incus. Astro 7 with TypeScript (`astro/tsconfigs/strict`), Node 22.23.4+. It is currently a bare scaffold: one route, `src/pages/index.astro`, and no layouts, components or styles yet.
+
+## Commands
+
+```sh
+npm install
+npm run dev       # dev server at localhost:4321
+npm run build     # static build into dist/
+npm run preview   # serve the built dist/
+```
+
+There are no tests, linter or formatter configured. `npm run astro check` would type-check, but `@astrojs/check` is not a dependency yet.
+
+## Commits
+
+Always use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <description>`, e.g. `feat(landing): add install section`, `fix: correct pinned release tag`, `docs: mirror verify checks from README`, `chore: enable design detector hook`. Common types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`. Mark breaking changes with `!` after the type or a `BREAKING CHANGE:` footer.
+
+## The product lives next door
+
+The product repo is checked out at `../lxc-ui`. Treat it as the source of truth for everything this site says:
+
+- `../lxc-ui/README.md` holds every product fact: architecture, requirements, the install command, install phases, the Claude Code kit commands, the 19 verify checks, and the "Not in v0.1" limits. Docs on this site mirror the README for now; they must not claim more than the README does.
+- The install command is pinned to a release tag (currently `v0.1.1`). When the product's release changes, the pin on this site must change with it.
+- The console's design system is binding for this site: `../lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json` (the copy at `../lxc-ui/internal/web/testdata/tokens.json`). The user allows reworking it for the website, but the console and site should remain one brand.
+- Real console screenshots can be taken by running the console's dev server from `../lxc-ui`: `LXCUI_DEV_ADDR=127.0.0.1:8099 go test -run TestDevServer -timeout 0 ./internal/web`.
+
+## Product and design context
+
+- `PRODUCT.md` is the confirmed product record: audience (self-hosters and small teams who operate the host), the lead claim (the security architecture), install as the primary action and GitHub as the secondary one, the MIT license, the voice, and the list of things that must not be fabricated (customers, testimonials, stars, audits, a completed real-Cloudflare install). Read it before writing copy or building a page.
+- Design work goes through the Impeccable skill (`.claude/skills/impeccable`, invoked as `/impeccable <command>`). There is no `DESIGN.md` yet; the first new surface creates it.
+- `.impeccable/config.json` turns the design detector hook on. It runs after edits to `.astro`, `.css` and similar files and reports findings. `.impeccable/live/config.json` points live mode at `src/pages/**/*.astro`; once a root layout exists, point it at that layout instead.
+- `.impeccable/config.local.json` is per-developer and excluded via `.git/info/exclude`; do not commit it.
