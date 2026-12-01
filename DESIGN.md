@@ -90,6 +90,36 @@ typography:
     fontWeight: 500
     lineHeight: "16px"
     letterSpacing: "0.06em"
+  control-large:
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: "20px"
+  mark:
+    fontFamily: "ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: "22px"
+  title-small:
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: "24px"
+  caption:
+    fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: "20px"
+  data-large:
+    fontFamily: "ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "22px"
+  source:
+    fontFamily: "ui-monospace, \"SF Mono\", \"Cascadia Mono\", Menlo, Consolas, monospace"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "16px"
 rounded:
   sm: "4px"
   md: "6px"
@@ -99,6 +129,7 @@ spacing:
   space-2: "8px"
   space-3: "12px"
   space-4: "16px"
+  space-5: "20px"
   space-6: "24px"
   space-8: "32px"
   space-12: "48px"
@@ -115,6 +146,7 @@ components:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
     rounded: "{rounded.md}"
+    typography: "{typography.control-large}"
     padding: "0 18px"
     height: "44px"
   button-default:
@@ -125,16 +157,62 @@ components:
     height: "32px"
   button-default-hover:
     backgroundColor: "{colors.surface-sunk}"
+  button-default-large:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.control-large}"
+    rounded: "{rounded.md}"
+    padding: "0 18px"
+    height: "44px"
+  button-copied:
+    backgroundColor: "{colors.ok-tint}"
+    textColor: "{colors.ok}"
   command-line:
     backgroundColor: "{colors.surface-sunk}"
     textColor: "{colors.ink}"
     typography: "{typography.command}"
     rounded: "{rounded.md}"
     padding: "8px 8px 8px 20px"
+  command-line-block:
+    backgroundColor: "{colors.surface-sunk}"
+    textColor: "{colors.ink}"
+    typography: "{typography.data-large}"
+    rounded: "{rounded.md}"
+    padding: "16px 8px 16px 20px"
   topbar:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
     height: "56px"
+  topbar-wordmark:
+    textColor: "{colors.ink}"
+    typography: "{typography.mark}"
+  tab-site:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.control-large}"
+    padding: "12px"
+  tab-site-current:
+    textColor: "{colors.ink}"
+  fact:
+    textColor: "{colors.ink}"
+    typography: "{typography.fact}"
+    padding: "20px 24px 20px 0"
+  fact-source:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.source}"
+  hop:
+    textColor: "{colors.ink}"
+    typography: "{typography.mark}"
+    size: "9px"
+  property-site:
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+  table-site:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.data-large}"
+    rounded: "{rounded.lg}"
+    padding: "12px 16px"
   panel:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.lg}"
@@ -143,6 +221,25 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "12px 16px"
+  callout-info-site:
+    backgroundColor: "{colors.accent-tint}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "16px 20px"
+  empty-limit:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
+  screenshot-frame:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.lg}"
+  footer:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.data}"
+    padding: "32px 16px"
 ---
 
 # Design System: LXC UI
@@ -155,7 +252,7 @@ The website is the LXC UI console speaking at reading scale. It uses the console
 
 The system's character comes from what the product is: a tool for operators who read install scripts before they pipe them into `sudo bash`. So the site states facts the way the console shows data, as labelled properties in monospace that a reader can copy and check. Colour is restrained: cool grey ground, white surfaces, hairline borders and one blue for the single primary action. Status colours mean what they mean in the console and nothing else.
 
-This file records the system as of the approved direction (2026-12-01). The console tokens are normative and match `lxc-ui` v0.1.1 byte for byte. The site additions (display, headline, lead, body, fact and command type; `space-12` to `space-24`; the 56px top bar; the 44px large button) are the approved direction and get confirmed or adjusted from the built landing page by `/impeccable document`.
+This file records the system as built on the landing page (2026-12-01), refreshed from the approved direction. The console tokens are normative and match `lxc-ui` v0.1.1 byte for byte (`src/styles/tokens.css` and `console.css` are copies of the console's `tokens.css` and `bundle.css`). The site additions live in `src/styles/site.css`: the display, headline, lead, body, fact and command type the direction set, confirmed by the build; the 15px Control Large and Mark steps, Title Small, Caption, Data Large and Source type the build added; `space-5` and `space-12` to `space-24`; the 56px top bar; the 44px large buttons; and the site variants under Components.
 
 **Key Characteristics:**
 - One brand with the console: same tokens, same component vocabulary, same mono wordmark `lxc-ui`.
@@ -211,53 +308,88 @@ A cool, near-neutral palette with one working blue, inherited unchanged from the
 - **Data** (mono 400, 13px/20px, tabular numerals): names, addresses, paths, table cells, inline code in docs tables.
 - **Label** (mono 500, 11px/16px, 0.06em, uppercase): property names and column headers.
 
+Site steps the build added:
+- **Control Large** (500, 15px/20px): text of the 44px buttons and of the in-page tabs. The one 15px sans step; the console's controls stay at 13–14px.
+- **Mark** (mono 600, 15px/22px): the top-bar wordmark and the hop names on the request path. The callout glyph also sits at 15px, on the callout's 26px line.
+- **Title Small** (600, 16px/24px): the heading of a limit's empty state.
+- **Caption** (400, 13px/20px, Muted Ink): the line under a set of screenshots.
+- **Data Large** (mono 400, 14px/22px): site table cells and the agent-prompt block.
+- **Source** (mono 400, 12px/16px): the repository path and `verify:` lines under a fact.
+
+The crumbs and the top-bar release tag are set at 13px/20px on the site (the console's are 12px/16px), so they read beside the larger site type.
+
 ### Named Rules
 **The Mono Is Data Rule.** Monospace sets things a reader could type, copy or compare: commands, paths, users, ports, check names. It never sets a sentence, a headline or decoration.
 
 ## Layout
 
-Content sits in the console's 1200px column (`content-max`), centred, with a 16px gutter on phones and 24px from 768px up. The console's spacing scale (4, 8, 12, 16, 24, 32px) runs every component; the site adds 48, 64 and 96px for the gaps between landing-page sections, with more space above a heading than below it. The landing page is a single column of console-like blocks: top bar, breadcrumb, headline, lead, command line, then sections reached from a tab row. Property lists run three columns at 1024px and up, two at 640px, one below. Command lines never wrap: they scroll horizontally inside themselves with the Copy button kept in view. Nothing scrolls the page sideways at 390px.
+Content sits in the console's 1200px column (`content-max`), centred, with a 16px gutter on phones and 24px from 768px up. The console's spacing scale (4, 8, 12, 16, 24, 32px) runs every component; the site adds 48, 64 and 96px for the gaps between landing-page sections, with more space above a heading than below it. The landing page is a single column of console-like blocks: top bar, breadcrumb, headline, lead, command line, then sections reached from a tab row. Property lists run three columns at 1024px and up, two at 640px, one below. From 640px up, command lines stay on one line and scroll horizontally inside themselves with the Copy button kept in view; below 640px they wrap, breaking anywhere, so the pinned tag and `| sudo bash` are visible before anyone copies (Tista's choice, 2026-12-01). Nothing scrolls the page sideways at 390px.
+
+As built: the first screen opens 48px below the top bar (32px below 640px) with 20px between crumbs, headline, lead and the action row, and 32px before the tab row. The action row puts the command line (at least 32rem, the whole row below 640px) and the large default button side by side and wraps them when they do not fit. Sections start 96px apart (64px below 640px); within a section the heading block (12px between heading and its muted sentence) sits 24px above its content, and sub-blocks such as screenshots, the agent prompt and "After the install" start 32px further down. The site uses 20px (`space-5`) where a block's inner left edge needs to clear a Hairline: fact padding, the command line's left padding, the callout's sides, the hero gap. Breakpoints are 640px (phone layout), 768px (gutter, tabs, limits grid), 900px (request path) and 1024px (three-column grids). Prose measures are 62ch for the lead, 68ch for body and captions, 72ch for property values and 78ch for callouts.
 
 ## Elevation & Depth
 
-Flat, with no shadows anywhere. Depth is tonal: Cool Ground at the back, Surface White for anything that holds content or controls, Sunk Grey for command lines and hover. Hairline borders outline panels and tables; Strong Hairline outlines controls. Real console screenshots sit in a 1px Hairline frame with the large radius and no device chrome.
+Flat, with no shadows anywhere. Depth is tonal: Cool Ground at the back, Surface White for anything that holds content or controls, Sunk Grey for command lines and hover. Hairline borders outline panels and tables; Strong Hairline outlines controls. Real console screenshots sit in a 1px Hairline frame with the large radius and no device chrome. The sticky tab row separates from the content scrolling under it by its Cool Ground fill and Hairline baseline alone, with no shadow.
 
 ### Named Rules
 **The Flat Console Rule.** If something needs to stand out, give it the accent, a tint or a border. Never a shadow, a glow or a gradient.
 
 ## Shapes
 
-Gently rounded and consistent: 4px for copy targets and keyboard hints, 6px for buttons, inputs, command lines and callouts, 10px for tables, panels, empty states and screenshot frames. Borders are 1px; the current tab and nav item use a 2px accent underline. Empty states use a 1px dashed Strong Hairline. Status markers are tiny geometric shapes (8px dot, hollow square, two bars, triangle), always beside their word.
+Gently rounded and consistent: 4px for copy targets and keyboard hints, 6px for buttons, inputs, command lines and callouts, 10px for tables, panels, empty states and screenshot frames. Borders are 1px; the current tab and nav item use a 2px accent underline. Empty states use a 1px dashed Strong Hairline. Status markers are tiny geometric shapes (8px dot, hollow square, two bars, triangle), always beside their word. The request path's hop markers are hollow 9px circles on a 1px Strong Hairline; they are positions, not statuses, so they never take a status colour.
 
 ## Components
 
-The site reuses the console's components by their class vocabulary (`lx-` in the console). Site-only variants are noted.
+The site reuses the console's components by their class vocabulary (`lx-` in the console). Site-only variants are noted. Product facts that components display (the release tag, the install URL and command, links into the repository at the release) all derive from one pin in `src/release.ts`; a new release changes that line, never a component.
 
 ### Buttons
 - **Shape:** 6px radius, 32px tall, 12px side padding, Body UI medium (500).
 - **Primary:** Console Blue fill, On Accent text. One per screen.
-- **Primary large (site):** 44px tall, 18px padding, 15px text; used for Copy on the landing-page install line, so the primary action is a real touch target.
-- **Default:** Surface White, Strong Hairline outline, Ink text; Sunk Grey on hover. "Read install.sh" and the GitHub button.
+- **Primary large (site):** 44px tall, 18px padding, Control Large text (15px); used for Copy on the landing-page install line, so the primary action is a real touch target.
+- **Default large (site):** the same 44px size as a default button. "Read install.sh", "Open on GitHub" and Copy on the agent prompt use it, so the secondary action matches the primary in height without taking the blue.
+- **Default:** Surface White, Strong Hairline outline, Ink text; Sunk Grey on hover. The top-bar GitHub button.
 - **Quiet:** no fill or outline, Muted Ink text.
-- **Focus:** 2px Console Blue outline, 2px offset, on every interactive element.
+- **Copied (site):** after a successful copy the button reads "Copied" for two seconds with a Running Green Wash fill, Running Green border and Running Green text, whatever its variant was, then returns. Where the clipboard is refused the source text is selected and the button says to copy it with the keyboard.
+- **Hover / Focus:** background, colour and border change over 120ms ease-out, and not at all under reduced motion. Focus is a 2px Console Blue outline with a 2px offset on every interactive element.
 
 ### Command line
-The signature component. Sunk Grey, Hairline border, 6px radius, a muted `$ ` before the command, one line that scrolls rather than wraps, and a Copy button at the right end. On the site it uses Command type and the large primary button; the console's version uses Data type and a plain button. After copying, the button reads "Copied" in Running Green for two seconds.
+The signature component. Sunk Grey, Hairline border, 6px radius, a muted `$ ` before the command, one line that scrolls rather than wraps (on the site, from 640px up), and a Copy button at the right end. On the site it uses Command type, 8px padding with 20px on the left, a 16px gap and the large primary button; the code scrolls inside its own box while the button stays fixed in view. Below 640px the command drops to 14px/20px with 12px left padding and wraps, breaking anywhere, with Copy aligned to the top of the bar. The console's version uses Data type and a plain button.
+
+**Block variant (site):** for multi-line text a person pastes, such as the agent prompt. Data Large type in a preformatted block that wraps, 16px vertical padding, the button aligned to the top, no `$` (it is a prompt, not a shell command), and a default large Copy button, so the screen keeps one blue fill.
 
 ### Property list
-Uppercase mono Label over a mono value. On the landing page each value is Fact type with one Body UI sentence in Muted Ink beneath, set in a grid separated by Hairline rules. In docs it is the console's two-column `dt`/`dd` list.
+Uppercase mono Label over a mono value. In docs it is the console's two-column `dt`/`dd` list.
+
+**Site variant:** the console's two-column list with a Hairline rule above and 24px padding, a 16px row gap and 32px column gap. Labels sit on the 26px line; values are sentences in Body type (sans 16px/26px, at most 72ch) with mono only on the words a reader could type. Below 640px it becomes one column, each label 12px below the previous value. Used for "Every request / Every tenant" and the install requirements.
+
+### Facts grid (site)
+The landing page's lead component: the security claim as properties. Each fact is a Label, then the value in Fact type 4px below, then one Body UI sentence in Muted Ink, then a source line: the repository path in Source type (mono 12px/16px), Muted Ink, linking to that file at the pinned release and turning Console Blue on hover. A fact that a verify check covers adds a second Source line, `verify: <group>`, linking to that group in the checks table. Each fact has 20px vertical padding, 24px right padding and a Hairline rule below; the grid runs three columns at 1024px and up, two at 640px, one below. Values wrap anywhere so a long socket path never widens the page.
 
 ### Navigation
-The console's top bar: Surface White, Hairline bottom border, mono `lxc-ui` wordmark at the left, nav links in Muted Ink that turn Ink on hover; the current item is Ink, semibold, with a 2px accent underline. The site's bar is 56px tall (the console's is 48px) and ends with the release tag in Data type and a default GitHub button. Below 640px the links move to their own horizontally scrolling row under the wordmark and GitHub, the way the console's top bar scrolls; the landing build confirms this.
+The console's top bar: Surface White, Hairline bottom border, mono `lxc-ui` wordmark at the left, nav links in Muted Ink that turn Ink on hover; the current item is Ink, semibold, with a 2px accent underline. The site's bar is 56px tall (the console's is 48px), its wordmark is Mark type (15px, the console's is 14px), and it ends with the release tag in mono 13px/20px Muted Ink and a default GitHub button. Below 640px the bar becomes two rows: wordmark, release and GitHub on the 56px row, then the links on their own 44px row under a Hairline, bled to the screen edges and scrolling sideways with no visible scrollbar, the way the console's top bar scrolls.
 
 ### Tabs
-The console's tab row: Muted Ink links on a Hairline baseline, the current one Ink with a 2px accent underline. On the landing page the tabs are in-page anchors to sections.
+The console's tab row: Muted Ink links on a Hairline baseline, the current one Ink with a 2px accent underline.
 
-### Tables, callouts, empty states
-As in the console: tables in a 10px Surface White panel with Label column headers and Data cells; callouts tinted by meaning with a leading mono `i`, `!` or `×`; empty states with a dashed outline, a Title heading and a muted sentence. The site renders each "Not in v0.1" limit as an empty state.
+**In-page variant (site):** the tabs are anchors to the page's sections. The row sticks to the top of the viewport on a Cool Ground background, with 12px padding and Control Large type, and marks the section in view (the one whose top has passed 35% of the viewport, or the last at the bottom of the page) with the current-tab underline; the marked tab scrolls into view when the row overflows. Below 768px the row bleeds to the screen edges and scrolls sideways with no visible scrollbar. Jumps to a section land 72px below the top so the sticky row never covers a heading, and scroll smoothly only when reduced motion is off.
+
+### Request path (site)
+An ordered list of hops that shows one route through the system. Each hop is its name in Mark type (mono 600, 15px/22px) with up to three Body UI notes in Muted Ink beneath; a note that is a value (`uid 0`, `127.0.0.1:8443`) is in Data type. A 1px Strong Hairline runs through the hops with a hollow 9px circle at each one: Cool Ground fill, 1.5px Strong Hairline outline. The line stops at the last hop. At 900px and wider the hops run horizontally in equal columns with the line along their top; below 900px they stack vertically with the line down the left and 24px between hops. No arrows, no icons and no colour: the order is the meaning.
+
+### Tables (site)
+The console's table in a 10px Surface White panel with Label column headers. The site variant is for rows a person reads, not scans: 14px/22px cells, 12px by 16px padding, top-aligned, and wrapping. The first column stays mono and on one line; the explanation column is sans (at least 18rem, so it does not collapse on a phone) with mono only on the words a reader could type. The panel scrolls sideways inside itself when it must.
+
+### Callouts
+Tinted by meaning with a leading mono `i`, `!` or `×`, as in the console. The site variant sets its sentence in Body type with 16px by 20px padding, a 15px glyph on the 26px line, a 78ch measure and a semibold lead-in phrase.
+
+### Empty states (site: the limits grid)
+As in the console: dashed Strong Hairline outline, Surface White, 10px radius. The site renders each "Not in v0.1" limit as one, in a grid of one column, two at 768px and three at 1024px with a 16px gap. Each has 24px padding, a Title Small heading (sans 600, 16px/24px) and one Muted Ink sentence at 14px/21px. Absence is information, so a limit gets the same weight as a feature.
+
+### Footer (site)
+Surface White with a Hairline top border, 96px below the last section. One row that wraps, in mono 13px/20px Muted Ink, 32px vertical padding and the page gutter at the sides: the wordmark and release in Ink, semibold, then links into the repository at the release (repository, install.sh, README, the release) plus the MIT license on `main` (the v0.1.1 tag has no LICENSE file), that turn Ink on hover, then the copyright line taken verbatim from LICENSE.
 
 ### Screenshots
-Real captures of the console from the `lxc-ui` dev server at the pinned release, in the theme that matches the page, with a caption saying they show the dev server's test data. Never a drawn or mocked console.
+Real captures of the console from the `lxc-ui` dev server at the pinned release, in the theme that matches the page, with a caption saying they show the dev server's test data. Never a drawn or mocked console. Each is a `picture` with four captures: 390px-wide captures below 640px, desktop captures above, and the dark capture of each under `prefers-color-scheme: dark`. The image sits on Surface White in a 1px Hairline frame with the large radius and no device chrome, loads lazily, and carries a full description as its alt text. One Caption (sans 13px/20px, Muted Ink, at most 68ch) follows a set of captures and names the release, the dev server and the test tenant.
 
 ## Do's and Don'ts
 

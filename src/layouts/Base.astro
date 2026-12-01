@@ -1,0 +1,52 @@
+---
+import TopBar from '../components/TopBar.astro';
+import { RELEASE, REPO, atRelease } from '../release';
+import '../styles/tokens.css';
+import '../styles/console.css';
+import '../styles/site.css';
+
+interface Props {
+	/** The page's own title; the site name is appended. */
+	title?: string;
+	description: string;
+	/** The top bar's current nav item: overview, install, day-to-day, verify or limits. */
+	current?: string;
+}
+
+const { title, description, current } = Astro.props;
+const fullTitle = title ? `${title} · LXC UI` : 'LXC UI';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{fullTitle}</title>
+		<slot name="head" />
+	</head>
+	<body class="lx">
+		<a class="lx-skip" href="#main">Skip to content</a>
+		<TopBar current={current} />
+		<main id="main" class="lx-site">
+			<slot />
+		</main>
+		<footer class="lx-footer">
+			<div class="lx-footer-inner">
+				<span class="lx-brand-sm">lxc-ui {RELEASE}</span>
+				<nav aria-label="Source">
+					<a href={REPO}>Repository</a>
+					<a href={atRelease('install.sh')}>install.sh</a>
+					<a href={atRelease('README.md')}>README</a>
+					<a href={`${REPO}/releases/tag/${RELEASE}`}>Release {RELEASE}</a>
+					<a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>
+				</nav>
+				<span>Copyright (c) 2026 Sleek Inc</span>
+			</div>
+		</footer>
+	</body>
+</html>

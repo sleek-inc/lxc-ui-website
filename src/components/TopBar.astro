@@ -1,0 +1,33 @@
+---
+import { RELEASE, REPO } from '../release';
+
+export type NavItem = 'overview' | 'install' | 'day-to-day' | 'verify' | 'limits';
+
+interface Props {
+	/** The nav item to mark as the current page; anything else marks none. */
+	current?: NavItem | string;
+}
+
+const { current } = Astro.props;
+
+const items: { id: NavItem; label: string; href: string }[] = [
+	{ id: 'overview', label: 'Overview', href: '/' },
+	{ id: 'install', label: 'Install', href: '/docs/install/' },
+	{ id: 'day-to-day', label: 'Day to day', href: '/docs/day-to-day/' },
+	{ id: 'verify', label: 'Verify', href: '/docs/verify/' },
+	{ id: 'limits', label: 'Limits', href: '/docs/limits/' },
+];
+---
+
+<header class="lx-topbar lx-topbar--site">
+	<a class="lx-brand" href="/" aria-label="lxc-ui home">lxc-ui</a>
+	<nav class="lx-nav" aria-label="Site">
+		{items.map((item) => (
+			<a href={item.href} aria-current={item.id === current ? 'page' : undefined}>{item.label}</a>
+		))}
+	</nav>
+	<div class="lx-topbar-end">
+		<span title="The release this site documents">{RELEASE}</span>
+		<a class="lx-btn" href={REPO}>GitHub</a>
+	</div>
+</header>
