@@ -13,7 +13,10 @@ npm install
 npm run dev       # dev server at localhost:4321
 npm run build     # static build into dist/
 npm run preview   # serve the built dist/
+node scripts/render-assets.mjs   # re-render the share image, favicon.ico and app icons into public/
 ```
+
+`scripts/render-assets.mjs` drives Chromium through Playwright, which is not a dependency (cloud sessions have it preinstalled). Run it after changing `public/favicon.svg`, the release pin in `src/release.ts`, or the landing page's headline, lead or first three facts, and commit the images.
 
 There are no tests, linter or formatter configured. `npm run astro check` would type-check, but `@astrojs/check` is not a dependency yet.
 

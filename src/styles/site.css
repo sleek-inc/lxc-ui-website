@@ -169,3 +169,19 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-variant-numeric
 .lx-close .lx-act{margin-top:0}
 .lx-shots,.lx-hero,.lx-section,.lx-rights,.lx-agent,.lx-daytoday,.lx-section-head{grid-template-columns:minmax(0,1fr)}
 .lx-shot-caption{margin:0;max-width:68ch;font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
+
+/* ---- not found (404): the console's empty state, then every page on the site ---- */
+.lx-notfound{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:880px;padding:var(--space-12) 0 0}
+.lx-notfound .lx-crumbs{font-size:13px;line-height:20px}
+.lx-notfound .lx-empty{gap:var(--space-3);margin-top:var(--space-1);padding:var(--space-6)}
+.lx-notfound .lx-empty h2{margin:0;font:600 16px/24px var(--font-sans);overflow-wrap:anywhere}
+.lx-notfound .lx-empty p{max-width:68ch;font:400 16px/26px var(--font-sans);text-wrap:pretty}
+.lx-notfound .lx-empty p[hidden]{display:none}
+.lx-notfound .lx-empty p .lx-inline{color:var(--ink-muted)}
+.lx-notfound .lx-empty .lx-btn{margin-top:var(--space-1)}
+.lx-notfound-pages{display:grid;gap:var(--space-3);padding-top:var(--space-8)}
+.lx-notfound-pages ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--border)}
+.lx-notfound-pages li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid var(--border)}
+.lx-notfound-pages a{font:400 16px/24px var(--font-sans)}
+.lx-notfound-pages code{font:400 13px/20px var(--font-mono);color:var(--ink-muted)}
+@media (max-width:640px){.lx-notfound{padding-top:var(--space-8)}}
