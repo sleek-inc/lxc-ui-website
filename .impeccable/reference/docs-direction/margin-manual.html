@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Docs A: margin manual</title><style>:root{color-scheme:light;--bg:#f6f7f9;--surface:#ffffff;--sunk:#eceff4;--border:#d5dae4;--strong:#8791a5;--ink:#111827;--muted:#4b5568;--accent:#1f4fd8;--on-accent:#fff;--tint:#e4ebfc;--ok:#0b7a5f;--warn:#9a5b00;--warn-tint:#f8ecd6;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;width:1440px;height:900px;overflow:hidden}
+body{font:400 16px/26px var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-underline-offset:2px}
+.top{display:flex;align-items:stretch;gap:16px;height:56px;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--border);font-size:14px}
+.brand{display:flex;align-items:center;font:600 15px/20px var(--mono);margin-right:16px;color:var(--ink)}
+.nav{display:flex;gap:4px}.nav a{display:flex;align-items:center;padding:0 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.nav a.cur{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.end{margin-left:auto;display:flex;align-items:center;gap:12px;font:400 13px/20px var(--mono);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--strong);border-radius:6px;text-decoration:none}
+.btn.p{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.crumbs{font:400 13px/16px var(--mono);color:var(--muted)}.crumbs b{font-weight:400;color:var(--ink)}
+.label{font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:600 32px/38px var(--sans);letter-spacing:-.015em}
+h2{margin:0;font:600 20px/28px var(--sans)}
+p{margin:0}
+.mono,code{font:400 14px/20px var(--mono)}
+.cmd{display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px;font:400 14px/22px var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:6px}
+.cmd code{flex:1;font:inherit;white-space:nowrap;overflow:hidden}.cmd code::before{content:"$ ";color:var(--muted)}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.wrap{max-width:1248px;margin:0 auto;padding:32px 24px;display:grid;grid-template-columns:200px 1fr;gap:48px}
+.side{display:grid;gap:2px;align-content:start;font-size:14px;line-height:20px}
+.side .label{margin:0 0 8px}
+.side a{padding:6px 10px;color:var(--muted);text-decoration:none;border-radius:6px}
+.side a.cur{color:var(--ink);font-weight:600;background:var(--surface);border:1px solid var(--border)}
+.doc{display:grid;gap:20px;max-width:900px}
+.row{display:grid;grid-template-columns:168px minmax(0,68ch);gap:32px;padding:14px 0;border-top:1px solid var(--border)}
+.row dt{padding-top:3px}.row dd{margin:0}
+.row dd b{font-weight:600}
+</style></head><body><header class="top"><span class="brand">lxc-ui</span><nav class="nav"><a>Overview</a><a class="cur">Install</a><a>Day to day</a><a>Verify</a><a>Limits</a></nav><div class="end">v0.1.1 <a class="btn">GitHub</a></div></header>
+<div class="wrap"><nav class="side"><p class="label">Docs</p><a>Overview</a><a>Requirements</a><a class="cur">Install</a><a>Day to day</a><a>What verify checks</a><a>Not in v0.1</a></nav>
+<main class="doc"><div class="crumbs">docs / <b>install</b></div>
+<h1>Install</h1>
+<p class="muted" style="max-width:68ch">One pinned command. The script installs exactly v0.1.1 after checking its SHA-256, asks for three things, and is idempotent: run it again and it repairs drift and changes nothing else.</p>
+<div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash</code><a class="btn p">Copy</a></div>
+<dl style="margin:12px 0 0">
+<div class="row"><dt class="label">Asks for</dt><dd>The hostname, the first admin's email, and the API token. Or set <code>LXCUI_HOSTNAME</code>, <code>LXCUI_ADMIN_EMAIL</code> and <code>CLOUDFLARE_API_TOKEN</code>.</dd></div>
+<div class="row"><dt class="label">Phase 1 · Preflight</dt><dd>Checks systemd, cgroup v2, architecture, distribution and free subuid ranges. Stops before changing anything if one is missing.</dd></div>
+<div class="row"><dt class="label">Phase 2 · Packages</dt><dd>Incus, cloudflared and nftables from signed repositories whose keys are pinned by fingerprint.</dd></div>
+<div class="row"><dt class="label">Phase 3 · Engine</dt><dd><code>incus admin init --preseed</code> from a fixed YAML on a fresh machine; the API on <code>127.0.0.1:8443</code> either way.</dd></div>
+<div class="row"><dt class="label">Phase 4 · App</dt><dd>Users <code>lxcui</code> and <code>cloudflared</code>, the two binaries after their SHA-256 matches, the systemd units, the unix socket.</dd></div>
+<div class="row"><dt class="label">Phase 5 · Edge</dt><dd>Firewall: inbound dropped, SSH kept on the port it had. Then, through the Cloudflare API: tunnel, Access policy and application, and the DNS record last.</dd></div>
+</dl></main></div></body></html>

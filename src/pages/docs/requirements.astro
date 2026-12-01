@@ -1,0 +1,59 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Section from '../../components/docs/Section.astro';
+import Step from '../../components/docs/Step.astro';
+
+const scopes = [
+	['Account', 'Cloudflare Tunnel: Edit'],
+	['Account', 'Access: Apps and Policies: Edit'],
+	['Account', 'Access: Organizations, Identity Providers, and Groups: Read'],
+	['Zone (the console’s zone only)', 'Zone: Read'],
+	['Zone (the console’s zone only)', 'DNS: Edit'],
+];
+---
+
+<Docs
+	id="requirements"
+	title="Requirements"
+	description="What LXC UI needs before you install it: a tested Linux host, root through sudo, a domain on Cloudflare, a one-time API token and Claude Code."
+	lead="A Linux host you have root on, a domain on Cloudflare with Zero Trust, a Cloudflare API token for the install, and Claude Code on the host. Have all five before you run the installer."
+	facts={[
+		{ label: 'Distributions', value: 'Debian 13, Ubuntu 24.04' },
+		{ label: 'Architectures', value: 'x86_64, aarch64' },
+		{ label: 'Needs', value: 'systemd, cgroup v2' },
+		{ label: 'API token stored', value: 'nowhere' },
+	]}
+>
+	<Section title="Before you install" id="before-you-install">
+		<ol class="lx-steps">
+			<Step n={1} title="A tested host" id="host">
+				<p>Debian 13 or Ubuntu 24.04, on x86_64 or aarch64, with systemd and cgroup v2. These two are what the installer is tested on, with the distribution's own Incus 6.0 packages.</p>
+				<div class="lx-callout lx-callout--warn">
+					<p>On Debian 12 and Ubuntu 22.04 the installer takes Incus from the Zabbly repository instead. That path checks the repository's signing key but has not been run end to end.</p>
+				</div>
+			</Step>
+			<Step n={2} title="Root through sudo" id="root">
+				<p>Root access through <code class="lx-inline">sudo</code>.</p>
+			</Step>
+			<Step n={3} title="A domain on Cloudflare" id="domain">
+				<p>A domain on Cloudflare with Zero Trust enabled (a team name chosen), and a hostname under it for the console.</p>
+			</Step>
+			<Step n={4} title="A Cloudflare API token" id="api-token">
+				<p>A token for the install. It is used once and stored nowhere. Create it under My Profile &gt; API Tokens &gt; Create Custom Token with these permissions:</p>
+				<div class="lx-table-wrap">
+					<table class="lx-table lx-table--site">
+						<thead><tr><th scope="col">Scope</th><th scope="col">Permission</th></tr></thead>
+						<tbody>
+							{scopes.map(([scope, permission]) => (
+								<tr><td class="lx-prose">{scope}</td><td class="lx-prose">{permission}</td></tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</Step>
+			<Step n={5} title="Claude Code on the host" id="claude-code">
+				<p><a href="https://claude.com/claude-code">Claude Code</a> on the host for day-to-day administration. The installer puts a skill, five commands and an auditor agent into <code class="lx-inline">~/.claude</code>.</p>
+			</Step>
+		</ol>
+	</Section>
+</Docs>
