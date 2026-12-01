@@ -1,0 +1,76 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+The website speaks to **operators**: the person who owns a Linux host, runs the installer and administers the machine. Two kinds are primary:
+
+- **Self-hosters and homelab owners** with one box who want to share isolated containers with friends, family or collaborators without handing out SSH or root.
+- **Small teams and agencies** giving developers or clients their own sandboxed containers on a shared server.
+
+Their job on the site: decide whether LXC UI is safe enough to put on their machine, then install it. They tend to read code and install scripts before piping anything into `sudo bash`.
+
+**Tenants**, the people who only log in and use the web console, are a secondary audience. The site does not need to sell to them.
+
+## Product Purpose
+
+LXC UI (repo: `sleek-inc/lxc-ui`) is a multi-tenant web console for LXC containers on any Linux host. Each tenant logs in through Cloudflare Access and manages their own containers (launch, start, stop, snapshot, delete) inside one project, and sees nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, `lxc-uictl`.
+
+This website is the product's marketing and documentation site. Success means a visitor **runs the installer** (the pinned `curl … | sudo bash` line, or the "Let an agent do it" prompt pasted into Claude Code). **GitHub is the secondary path**, the trust route for people who read the code before they run it.
+
+## Positioning
+
+Lead with the **security architecture**, which neighboring tools (Incus UI, LXD UI, Proxmox, Portainer) cannot truthfully claim in this shape:
+
+- **Cloudflare is the only door.** `cloudflared` dials out; the host has no inbound port besides SSH. Every request's `Cf-Access-Jwt-Assertion` is checked for signature, issuer, audience and expiry, mapped to exactly one project, and anything else gets 403.
+- **The web app has no rights of its own.** It runs as user `lxcui` (no groups, no sudo, no shell) in a sandboxed systemd unit, listens only on a unix socket, and is a single Go binary built from the standard library alone, with no `os/exec`.
+- **Incus is the engine and enforces the boundary.** Its daemon is the only root process. Each tenant is one restricted Incus project with its own bridge and its own restricted client certificate.
+- **If the web app is taken over**, the attacker holds tenant certificates and nothing more. The daemon still refuses privileged containers, host paths, nesting and any other project.
+
+Supporting points, after the security story: real per-tenant isolation; operations run through Claude Code and `lxc-uictl` instead of by hand; `lxc-uictl verify` runs 19 checks that ask procfs, cgroupfs, netlink, `/etc` and the Incus API directly, not the agent; releases are pinned, reproducible and SHA-256 checked.
+
+## Operating Context
+
+- Host: Debian 13 or Ubuntu 24.04 on x86_64 or aarch64, with systemd and cgroup v2 (the tested paths). Debian 12 and Ubuntu 22.04 take Incus from Zabbly; that path has not been run end to end.
+- Prerequisites: root through `sudo`; a domain on Cloudflare with Zero Trust enabled and a hostname for the console; a one-time, scoped Cloudflare API token that is stored nowhere; Claude Code on the host for day-to-day administration.
+- Install: one pinned command, `curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash`. It asks for hostname, first admin email and API token, runs seven phases (Preflight, Packages, Engine, App, Edge, Claude Code kit, Verify), and is idempotent.
+- Alternative install: paste the README's "Let an agent do it" prompt into Claude Code on the host.
+- Day to day: Claude Code commands `/lxc-status`, `/lxc-verify`, `/lxc-tenant-add`, `/lxc-tenant-remove`, `/lxc-upgrade`, plus the read-only `lxc-ui-auditor` agent. One step always stays with the operator: adding or removing an email in the Cloudflare Access policy, printed as a `todo` line.
+- The product repo lives next to this one at `../lxc-ui`; its README is the source of truth for every product fact on this site.
+
+## Capabilities and Constraints
+
+- **Site stack:** Astro (TypeScript), Node 22.23.4+. Currently a bare scaffold (`src/pages/index.astro`).
+- **Docs scope for now:** mirror the README. Requirements, install, day to day, what verify checks, known limits. No separate per-topic guides yet.
+- **Current release:** v0.1.1. Install commands and URLs are pinned to a release tag; the site must keep that pin in step with the product's README.
+- **Known limits in v0.1, to be stated honestly, not hidden:** not yet installed against a real Cloudflare account (tunnel, Access application and login tested against stand-ins only); no in-browser console (use `incus exec`); Volumes is an empty state; `dir` storage driver with no per-instance disk quota; `upgrade` does not cover unit, firewall or install-step changes; Debian and Ubuntu only.
+- **Terminology:** LXC UI (product), `lxc-ui` (web app binary), `lxc-uictl` (admin program), Incus (engine), tenant, project, operator, the kit (Claude Code skill, commands and auditor agent), verify, Cloudflare Access, `cloudflared`.
+- **Undecided:** deploy target and production domain for this website.
+
+## Brand Commitments
+
+- **License: MIT** (confirmed by the user, 2026-12-01). The `../lxc-ui` repo has no LICENSE file yet; one should be added before the site states the license.
+- **Design system is binding:** the website follows the LXC UI design system, the same one the console uses (`../lxc-ui/internal/web/static/bundle.css`, `tokens.css` generated from `tokens.json`). The design system's artifact is at https://claude.ai/artifact/3othh7vqAH6iFJ4C1kLVPs. The user explicitly allows adjusting or reworking the system where the website needs it; changes should stay one brand across console and site.
+- **Voice, as the product README writes it:** plain, specific and declarative. Short sentences that name the real mechanism (user, socket, port, check) instead of adjectives. States limits outright. No marketing superlatives.
+
+## Evidence on Hand
+
+- `../lxc-ui/README.md`: architecture diagram, requirements, install phases, agent install prompt, day-to-day commands, verify checks, limits.
+- `../lxc-ui/kit/`: the skill, five commands and the auditor agent.
+- The real console: `LXCUI_DEV_ADDR=127.0.0.1:8099 go test -run TestDevServer -timeout 0 ./internal/web` in `../lxc-ui` serves the real handlers against a fake daemon, so real screenshots can be taken.
+- `../lxc-ui/dist/`: release binaries for amd64 and arm64, `SHA256SUMS`, installer, kit tarball.
+- `../lxc-ui` git history and CI: the live install test and the 25 cross-tenant and policy attacks in `tests/live/`.
+- **Absent, and not to be fabricated:** users, customers, testimonials, logos, star counts, download numbers, benchmarks, security audits or certifications, pricing, and any claim of a completed real-Cloudflare install.
+
+## Product Principles
+
+1. **Show the mechanism, not the adjective.** Every security claim names the user, socket, port, certificate or check that makes it true, and links to where a reader can confirm it.
+2. **Trust is earned by reading.** The visitor's next step after the install line is the code: the script, the checks, the repo. Make reading it easy.
+3. **Honest about v0.1.** Limits from the README appear on the site, as plainly as the strengths.
+4. **One source of truth.** Product facts come from `../lxc-ui`'s README and release; the site never runs ahead of what the product has tested.
+5. **Install is the primary action.** The pinned command is always one copy away; GitHub is the path for those who want to check first.
