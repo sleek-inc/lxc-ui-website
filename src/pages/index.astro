@@ -1,7 +1,381 @@
 ---
 import Base from '../layouts/Base.astro';
+import { RELEASE, REPO, INSTALL_COMMAND, atRelease } from '../release';
+
+const description =
+	'LXC UI is a multi-tenant web console for LXC containers on Incus. The web app runs as a user with no rights, behind Cloudflare Access, on a unix socket.';
+
+const facts = [
+	{
+		label: 'Web app runs as',
+		value: 'lxcui',
+		why: 'No groups, no sudo, no login shell, in a sandboxed systemd unit.',
+		src: 'deploy/lxc-ui.service',
+		check: 'Privilege',
+	},
+	{
+		label: 'Listens on',
+		value: '/run/lxc-ui/http.sock',
+		why: 'A unix socket only. No TCP port.',
+		src: 'deploy/lxc-ui.socket',
+		check: 'Edge, Privilege',
+	},
+	{
+		label: 'Inbound ports',
+		value: 'SSH only',
+		why: 'cloudflared dials out to Cloudflare. Everything else inbound is dropped.',
+		src: 'deploy/firewall.nft.in',
+		check: 'Edge',
+	},
+	{
+		label: 'Runs as root',
+		value: 'Incus daemon only',
+		why: 'It enforces each tenant project’s policy.',
+		src: 'internal/tenancy/tenancy.go',
+	},
+	{
+		label: 'Built from',
+		value: 'Go standard library',
+		why: 'One binary, no third-party module, no os/exec.',
+		src: 'scripts/check.sh',
+		check: 'Supply chain',
+	},
+	{
+		label: 'API token stored',
+		value: 'nowhere',
+		why: 'The installer uses the Cloudflare token once, for that run.',
+		src: 'install.sh',
+		anchor: '#L621',
+	},
+];
+
+const path = [
+	{ name: 'browser', notes: [] as { t: string; code?: boolean }[] },
+	{ name: 'Cloudflare Access', notes: [{ t: 'login' }, { t: 'signs a JWT' }] },
+	{ name: 'cloudflared', notes: [{ t: 'outbound only' }] },
+	{ name: 'lxc-ui', notes: [{ t: 'uid lxcui', code: true }, { t: 'unix socket' }, { t: 'no TCP port' }] },
+	{ name: 'Incus daemon', notes: [{ t: 'uid 0', code: true }, { t: '127.0.0.1:8443', code: true }, { t: 'enforces each project’s policy' }] },
+	{ name: 'kernel', notes: [] },
+];
+
+const phases = [
+	['1 Preflight', 'Checks systemd, cgroup v2, architecture, distribution and free subuid ranges. Stops before changing anything if one is missing.'],
+	['2 Packages', 'Incus, cloudflared and nftables from signed repositories whose keys are pinned by fingerprint.'],
+	['3 Engine', 'incus admin init --preseed from a fixed YAML on a fresh machine; the API on 127.0.0.1:8443 either way.'],
+	['4 App', 'Users lxcui and cloudflared, the two binaries after their SHA-256 matches, the systemd units, the unix socket.'],
+	['5 Edge', 'Firewall: inbound dropped, SSH kept on the port it had. LLMNR and mDNS switched off where systemd-resolved runs, so it stops listening on every address. Then, through the Cloudflare API: tunnel, Access policy and application, and the DNS record last.'],
+	['6 Claude Code kit', 'Skill, commands and auditor agent into ~/.claude of the user who ran sudo.'],
+	['7 Verify', 'lxc-uictl verify. One failed check makes the install exit non-zero.'],
+];
+
+const checks = [
+	['Edge', 'No TCP listener outside loopback except sshd. lxc-ui.service owns no TCP socket. nftables input policy is drop. The hostname without a session redirects to Access.'],
+	['Identity', 'A request with no JWT, with a JWT signed by an unknown key, and with only an email header each get 403.'],
+	['Privilege', 'lxcui has no groups, no sudo rule, no login shell. http.sock is 0660 lxcui:cloudflared. The Incus API is bound to 127.0.0.1 only. The systemd sandbox matches the release.'],
+	['Tenancy', 'Two throwaway projects are built the way tenants are; one’s certificate cannot read the other’s container, create a privileged container, or attach host path /. Every tenant project is restricted. No two containers share a uid range.'],
+	['Supply chain', 'Both binaries match the release manifest and embed no third-party module. The installed kit matches the release manifest.'],
+];
+
+const limits = [
+	{
+		title: 'Not yet installed against a real Cloudflare account',
+		body: 'The tunnel, the Access application and a login through Access are tested against stand-ins only.',
+	},
+	{
+		title: 'No in-browser console',
+		body: 'Use incus exec on the host.',
+		code: 'incus exec',
+	},
+	{
+		title: 'No volumes yet',
+		body: 'Volumes is an empty state in the console.',
+	},
+	{
+		title: 'No per-instance disk quota',
+		body: 'The storage pool is the dir driver, which has no per-instance disk quota. Limits cover instances and memory.',
+		code: 'dir',
+	},
+	{
+		title: 'Upgrade covers binaries and the kit',
+		body: 'A release that changes a systemd unit, the firewall table or an install step is installed by re-running its pinned installer.',
+	},
+	{
+		title: 'Debian and Ubuntu only',
+		body: 'Debian 13 and Ubuntu 24.04 are tested. Debian 12 and Ubuntu 22.04 take Incus from Zabbly; that path has not been run end to end.',
+	},
+];
+
+// Words the page sets in mono inside sans sentences: things a reader could type.
+const codeWords = /(incus admin init --preseed|lxc-uictl verify|lxc-ui\.service|http\.sock|0660 lxcui:cloudflared|lxcui:cloudflared|127\.0\.0\.1:8443|127\.0\.0\.1|~\/\.claude|incus exec|lxcui|cloudflared|nftables|sshd|os\/exec|\bdir\b|host path \/)/g;
+const withCode = (text: string) =>
+	text
+		.split(codeWords)
+		.map((part, i) => (i % 2 === 1 ? `<code class="lx-inline">${part}</code>` : part))
+		.join('');
+
+const agentPrompt = `Install lxc-ui on this machine. I have sudo.
+
+1. Fetch https://raw.githubusercontent.com/sleek-inc/lxc-ui/${RELEASE}/install.sh and read it. Tell me in a few lines what it will change before you run anything.
+2. Ask me for three things: the hostname to serve on, the first admin's email, and a Cloudflare API token scoped to Cloudflare Tunnel: Edit, Access: Apps and Policies: Edit and Access: Organizations, Identity Providers, and Groups: Read on the account, and Zone: Read and DNS: Edit for that zone. If I do not have a token, walk me through creating one. Do not echo the token or write it to a file.
+3. Run the installer with those answers. Do not perform by hand any step the installer performs. If a step fails, show me the step and its output, then stop.
+4. Run \`sudo lxc-uictl verify\` and show me every line. If any check fails, the install is not complete. Say so and help me fix that check only.
+5. Remind me to revoke the API token. Then have me open the hostname, log in through Cloudflare Access, and add the first tenant with /lxc-tenant-add.
+
+From then on, administer this machine only through the lxc-ui skill and its commands.`;
+
+const shots = [
+	{
+		file: 'instances',
+		wideH: 738,
+		narrowH: 738,
+		alt: 'The Instances page of tenant alice: three instances, build-tmp stopped, db-01 and web-01 running, 3 of 6 used, with a Launch instance button.',
+	},
+	{
+		file: 'instance',
+		wideH: 1092,
+		narrowH: 1220,
+		alt: 'The db-01 instance page: running, image debian/13, a uid base, privileged no, an incus exec command to copy, and a delete section that asks for the name to be typed.',
+	},
+];
+
+const tabs = [
+	['rights', 'Rights'],
+	['request-path', 'Request path'],
+	['install', 'Install phases'],
+	['checks', '19 checks'],
+	['limits', 'Not in v0.1'],
+];
 ---
 
-<Base description="LXC UI: a multi-tenant web console for LXC containers on any Linux host." current="overview">
-	<h1 class="lx-display">LXC UI</h1>
+<Base description={description} current="overview">
+	<div class="lx-hero">
+		<ol class="lx-crumbs" aria-label="Release">
+			<li><a href="https://github.com/sleek-inc">sleek-inc</a></li>
+			<li><a href={REPO}>lxc-ui</a></li>
+			<li aria-current="page">{RELEASE}</li>
+		</ol>
+		<h1 class="lx-display">A container console whose web app has no rights of its own.</h1>
+		<p class="lx-lead">
+			Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else. You run the host from Claude Code and <code class="lx-inline">lxc-uictl</code>.
+		</p>
+		<div class="lx-act">
+			<div class="lx-cmd lx-cmd--site">
+				<code id="install-command">{INSTALL_COMMAND}</code>
+				<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command" aria-describedby="install-note">Copy</button>
+			</div>
+			<a class="lx-btn lx-btn--lg" href={atRelease('install.sh')}>Read install.sh</a>
+		</div>
+		<p class="lx-act-note" id="install-note">
+			Pinned to {RELEASE}: the script installs exactly that release after checking its SHA-256, and is safe to run again. Or <a href="#agent">let an agent do it</a>.
+		</p>
+	</div>
+
+	<nav class="lx-tabs lx-tabs--site" aria-label="On this page" data-tabs>
+		{tabs.map(([id, label], i) => <a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{label}</a>)}
+	</nav>
+
+	<section id="rights" class="lx-rights" aria-labelledby="rights-h">
+		<h2 id="rights-h" class="lx-sr">Rights</h2>
+		<dl class="lx-facts">
+			{facts.map((f) => (
+				<div>
+					<dt>{f.label}</dt>
+					<dd class="lx-fact">{f.value}</dd>
+					<dd class="lx-why" set:html={withCode(f.why)} />
+					<dd class="lx-src"><a href={atRelease(f.src) + (f.anchor ?? '')}>{f.src}</a></dd>
+					{f.check && <dd class="lx-src">verify: <a href="#checks">{f.check}</a></dd>}
+				</div>
+			))}
+		</dl>
+		<div class="lx-callout lx-callout--site">
+			<p><strong>If the web app is taken over,</strong> the attacker holds tenant certificates and nothing more. The Incus daemon still refuses privileged containers, host paths, nesting and any other project.</p>
+		</div>
+	</section>
+
+	<section id="request-path" class="lx-section" aria-labelledby="path-h">
+		<div class="lx-section-head">
+			<h2 id="path-h" class="lx-headline">Every request takes one path, and Cloudflare is the only door.</h2>
+			<p class="lx-body lx-body--muted"><code class="lx-inline">cloudflared</code> dials out, so the host has no inbound port besides SSH. The Incus daemon is the only thing on the path that runs as root.</p>
+		</div>
+		<ol class="lx-path">
+			{path.map((hop) => (
+				<li>
+					<span class="lx-hop">{hop.name}</span>
+					{hop.notes.length > 0 && (
+						<ul>{hop.notes.map((n) => <li class={n.code ? 'lx-note-code' : undefined}>{n.t}</li>)}</ul>
+					)}
+				</li>
+			))}
+		</ol>
+		<dl class="lx-props lx-props--site">
+			<dt>Every request</dt>
+			<dd>The app checks the signature, issuer, audience and expiry of the <code class="lx-inline">Cf-Access-Jwt-Assertion</code> token, maps the email to exactly one project, and answers 403 to everything else.</dd>
+			<dt>Every tenant</dt>
+			<dd>One restricted Incus project, with its own bridge and its own restricted client certificate.</dd>
+		</dl>
+		<div class="lx-shots">
+			<h3 class="lx-title">What a tenant sees at the end of the path</h3>
+			{shots.map((shot) => (
+				<figure class="lx-shot">
+					<picture>
+						<source srcset={`/console/${shot.file}-dark-narrow.png`} media="(max-width: 640px) and (prefers-color-scheme: dark)" width="780" height={shot.narrowH} />
+						<source srcset={`/console/${shot.file}-light-narrow.png`} media="(max-width: 640px)" width="780" height={shot.narrowH} />
+						<source srcset={`/console/${shot.file}-dark.png`} media="(prefers-color-scheme: dark)" />
+						<img src={`/console/${shot.file}-light.png`} width="2400" height={shot.wideH} alt={shot.alt} loading="lazy" decoding="async" />
+					</picture>
+				</figure>
+			))}
+			<p class="lx-shot-caption">The {RELEASE} console from its development server, which serves the real handlers against a fake Incus daemon, signed in as the test tenant alice. Every name, address and number here is test data.</p>
+		</div>
+	</section>
+
+	<section id="install" class="lx-section" aria-labelledby="install-h">
+		<div class="lx-section-head">
+			<h2 id="install-h" class="lx-headline">One pinned command, seven phases.</h2>
+			<p class="lx-body lx-body--muted">The installer asks for three things: the hostname, the first admin’s email, and a Cloudflare API token. It is idempotent: run it again and it repairs drift and changes nothing else.</p>
+		</div>
+		<dl class="lx-props lx-props--site">
+			<dt>Host</dt>
+			<dd>Debian 13 or Ubuntu 24.04, on x86_64 or aarch64, with systemd and cgroup v2. Root access through <code class="lx-inline">sudo</code>.</dd>
+			<dt>Cloudflare</dt>
+			<dd>A domain with Zero Trust enabled and a hostname under it for the console, plus a scoped API token for the install. <a href="/docs/requirements/">Token scopes</a></dd>
+			<dt>Administration</dt>
+			<dd>Claude Code on the host. The installer adds a skill, five commands and an auditor agent to <code class="lx-inline">~/.claude</code>.</dd>
+		</dl>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site">
+				<thead><tr><th scope="col">Phase</th><th scope="col">What it does</th></tr></thead>
+				<tbody>
+					{phases.map(([phase, what]) => (
+						<tr><td>{phase}</td><td class="lx-prose" set:html={withCode(what)} /></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+
+		<div id="agent" class="lx-agent">
+			<h3 class="lx-title">Let an agent do it</h3>
+			<p class="lx-body lx-body--muted">Paste this into Claude Code on the host. It reads the script before it runs anything, and stops on the first failure.</p>
+			<div class="lx-cmd lx-cmd--site lx-cmd--block">
+				<pre id="agent-prompt">{agentPrompt}</pre>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="agent-prompt">Copy</button>
+			</div>
+		</div>
+
+		<div class="lx-daytoday">
+			<h3 class="lx-title">After the install</h3>
+			<p class="lx-body">
+				Tenants use the web console. You run everything above a tenant through the kit in Claude Code: <code class="lx-inline">/lxc-status</code>, <code class="lx-inline">/lxc-verify</code>, <code class="lx-inline">/lxc-tenant-add</code>, <code class="lx-inline">/lxc-tenant-remove</code> and <code class="lx-inline">/lxc-upgrade</code>, plus the read-only <code class="lx-inline">lxc-ui-auditor</code> agent. One step is always yours: adding an email to, or removing it from, the Access policy in Cloudflare Zero Trust. <code class="lx-inline">lxc-uictl</code> prints it as a <code class="lx-inline">todo</code> line. <a href="/docs/day-to-day/">Day to day</a>
+			</p>
+		</div>
+	</section>
+
+	<section id="checks" class="lx-section" aria-labelledby="checks-h">
+		<div class="lx-section-head">
+			<h2 id="checks-h" class="lx-headline">Verify asks the system, not the agent.</h2>
+			<p class="lx-body lx-body--muted"><code class="lx-inline">lxc-uictl verify</code> runs 19 checks. It reads procfs, cgroupfs, netlink, <code class="lx-inline">/etc</code> and the Incus API directly, and compares each answer with a fixed expectation.</p>
+		</div>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site">
+				<thead><tr><th scope="col">Group</th><th scope="col">Checks</th></tr></thead>
+				<tbody>
+					{checks.map(([group, what]) => (
+						<tr><td>{group}</td><td class="lx-prose" set:html={withCode(what)} /></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p class="lx-body lx-body--muted">Audience, issuer and expiry handling of the token cannot be probed on a live host without Cloudflare’s signing key. Those cases are unit tests that run with a test key when the binary is built. <a href="/docs/verify/">All 19 checks</a></p>
+	</section>
+
+	<section id="limits" class="lx-section" aria-labelledby="limits-h">
+		<div class="lx-section-head">
+			<h2 id="limits-h" class="lx-headline">Not in v0.1</h2>
+			<p class="lx-body lx-body--muted">What this release does not do yet, stated as plainly as what it does.</p>
+		</div>
+		<ul class="lx-empties">
+			{limits.map((l) => (
+				<li class="lx-empty">
+					<h3>{l.title}</h3>
+					<p set:html={withCode(l.body)} />
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="lx-section lx-close" aria-labelledby="close-h">
+		<div class="lx-section-head">
+			<h2 id="close-h" class="lx-headline">Read it, then run it.</h2>
+			<p class="lx-body lx-body--muted">The installer, the systemd units, the firewall table and the 19 checks are all in the repository at {RELEASE}. LXC UI is open source under the <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>.</p>
+		</div>
+		<div class="lx-act">
+			<div class="lx-cmd lx-cmd--site">
+				<code id="install-command-2">{INSTALL_COMMAND}</code>
+				<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command-2">Copy</button>
+			</div>
+			<a class="lx-btn lx-btn--lg" href={REPO}>Open on GitHub</a>
+		</div>
+	</section>
 </Base>
+
+<script>
+	// Copy: the button flips to the console's "copied" state for two seconds.
+	for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+		const source = document.getElementById(btn.dataset.copy ?? '');
+		if (!source) continue;
+		const label = btn.textContent;
+		let timer: number | undefined;
+		btn.addEventListener('click', async () => {
+			const text = source.textContent ?? '';
+			try {
+				await navigator.clipboard.writeText(text);
+				btn.textContent = 'Copied';
+				btn.dataset.copied = '';
+			} catch {
+				const range = document.createRange();
+				range.selectNodeContents(source);
+				const sel = getSelection();
+				sel?.removeAllRanges();
+				sel?.addRange(range);
+				btn.textContent = 'Selected. Copy it with your keyboard';
+			}
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				btn.textContent = label;
+				delete btn.dataset.copied;
+			}, 2000);
+		});
+	}
+
+	// Tabs: in-page anchors that mark the section in view.
+	const tabs = document.querySelector('[data-tabs]');
+	if (tabs) {
+		const links = [...tabs.querySelectorAll<HTMLAnchorElement>('a')];
+		const sections = links
+			.map((a) => document.getElementById(a.hash.slice(1)))
+			.filter((s): s is HTMLElement => s !== null);
+		const mark = () => {
+			const line = window.innerHeight * 0.35;
+			let current = sections[0];
+			for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
+			const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+			if (atEnd) current = sections[sections.length - 1];
+			for (const a of links) {
+				if (a.hash === `#${current.id}`) {
+					a.setAttribute('aria-current', 'true');
+					if (tabs.scrollWidth > tabs.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				} else a.removeAttribute('aria-current');
+			}
+		};
+		let queued = false;
+		addEventListener('scroll', () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => {
+				queued = false;
+				mark();
+			});
+		}, { passive: true });
+		mark();
+	}
+</script>

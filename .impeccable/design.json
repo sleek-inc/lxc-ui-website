@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T17:13:51.541Z",
+  "generatedAt": "2026-12-01T17:33:28.639455Z",
   "title": "Design System: LXC UI",
   "extensions": {
     "colorMeta": {
@@ -526,7 +526,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The console page title; docs h2."
+        "purpose": "The console page title; sub-section headings and docs h2."
       },
       "lead": {
         "displayName": "Lead",
@@ -538,7 +538,7 @@
       },
       "body-ui": {
         "displayName": "Body UI",
-        "purpose": "The console body size: controls, captions."
+        "purpose": "The console body size: controls, fact explanations, request-path notes, the install note."
       },
       "fact": {
         "displayName": "Fact",
@@ -546,7 +546,7 @@
       },
       "command": {
         "displayName": "Command",
-        "purpose": "Command lines on the site."
+        "purpose": "Command lines on the site; 14px/20px below 640px."
       },
       "data": {
         "displayName": "Data",
@@ -555,6 +555,30 @@
       "label": {
         "displayName": "Label",
         "purpose": "Property names and column headers, uppercase."
+      },
+      "control-large": {
+        "displayName": "Control Large",
+        "purpose": "Text of the 44px buttons and of the in-page tabs."
+      },
+      "mark": {
+        "displayName": "Mark",
+        "purpose": "The top-bar wordmark and the request-path hop names."
+      },
+      "title-small": {
+        "displayName": "Title Small",
+        "purpose": "The heading of a limit's empty state."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The line under a set of screenshots."
+      },
+      "data-large": {
+        "displayName": "Data Large",
+        "purpose": "Site table cells and the agent-prompt block."
+      },
+      "source": {
+        "displayName": "Source",
+        "purpose": "The repository path and verify: lines under a fact."
       }
     },
     "shadows": [],
@@ -563,6 +587,16 @@
         "name": "copied-hold",
         "value": "2s",
         "purpose": "How long the Copy button shows Copied before reverting."
+      },
+      {
+        "name": "control-state",
+        "value": "120ms ease-out",
+        "purpose": "Background, colour and border changes on buttons; none under prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "anchor-scroll",
+        "value": "smooth",
+        "purpose": "In-page tab jumps, only when reduced motion is off; they land 72px below the top (scroll-padding-top)."
       }
     ],
     "breakpoints": [
@@ -575,6 +609,10 @@
         "value": "768px"
       },
       {
+        "name": "path",
+        "value": "900px"
+      },
+      {
         "name": "lg",
         "value": "1024px"
       }
@@ -582,63 +620,89 @@
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Primary Button (large)",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "The one filled action per screen.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">Launch instance</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px system-ui,sans-serif;color:var(--ink,#111827);background:var(--surface,#fff);border:1px solid var(--border-strong,#8791a5);border-radius:6px;cursor:pointer}.ds-btn:hover{background:var(--surface-sunk,#eceff4)}.ds-btn:focus-visible{outline:2px solid var(--accent,#1f4fd8);outline-offset:2px}.ds-btn-primary{color:var(--on-accent,#fff);background:var(--accent,#1f4fd8);border-color:var(--accent,#1f4fd8)}.ds-btn-primary:hover{background:var(--accent,#1f4fd8)}"
+      "refersTo": "button-primary-large",
+      "description": "Copy on the pinned install command: the one filled button per screen.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Copy</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;font:500 15px/20px var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out,border-color .12s ease-out}.ds-btn-primary{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
     },
     {
-      "name": "Default Button",
+      "name": "Default Button (large)",
       "kind": "button",
-      "refersTo": "button-default",
-      "description": "Secondary actions such as GitHub and Read install.sh.",
-      "html": "<button class=\"ds-btn-default\">Read install.sh</button>",
-      "css": ".ds-btn-default{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px system-ui,sans-serif;color:var(--ink,#111827);background:var(--surface,#fff);border:1px solid var(--border-strong,#8791a5);border-radius:6px;cursor:pointer}.ds-btn-default:hover{background:var(--surface-sunk,#eceff4)}.ds-btn-default:focus-visible{outline:2px solid var(--accent,#1f4fd8);outline-offset:2px}"
+      "refersTo": "button-default-large",
+      "description": "The secondary action beside the command line: Read install.sh, Open on GitHub.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Read install.sh</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;font:500 15px/20px var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);text-decoration:none;cursor:pointer;transition:background-color .12s ease-out}.ds-btn:hover{background:var(--surface-sunk)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Install Command Line",
       "kind": "custom",
       "refersTo": "command-line",
-      "description": "The pinned install command with Copy, the landing page primary action.",
-      "html": "<div class=\"ds-cmd\"><code>curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash</code><button class=\"ds-cmd-copy\">Copy</button></div>",
-      "css": ".ds-cmd{display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;font:400 16px/24px ui-monospace,Menlo,monospace;color:var(--ink,#111827);background:var(--surface-sunk,#eceff4);border:1px solid var(--border,#d5dae4);border-radius:6px;overflow-x:auto}.ds-cmd code{flex:1;font:inherit;white-space:nowrap}.ds-cmd code::before{content:\"$ \";color:var(--ink-muted,#4b5568)}.ds-cmd-copy{flex:none;height:44px;padding:0 18px;font:500 15px/20px system-ui,sans-serif;color:var(--on-accent,#fff);background:var(--accent,#1f4fd8);border:1px solid var(--accent,#1f4fd8);border-radius:6px;cursor:pointer}.ds-cmd-copy:focus-visible{outline:2px solid var(--accent,#1f4fd8);outline-offset:2px}"
+      "description": "The signature component: one scrolling line with a muted $ and Copy kept in view; Copied shows in ok green.",
+      "html": "<div class=\"ds-cmd\"><code>curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash</code><button class=\"ds-copy\" type=\"button\" onclick=\"this.toggleAttribute('data-copied');this.textContent=this.hasAttribute('data-copied')?'Copied':'Copy'\">Copy</button></div>",
+      "css": ".ds-cmd{display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;overflow:hidden;font:400 16px/24px var(--font-mono);background:var(--surface-sunk);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--ink)}.ds-cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:8px 0;font:inherit}.ds-cmd code::before{content:\"$ \";color:var(--ink-muted)}.ds-copy{flex:none;height:44px;padding:0 18px;font:500 15px/20px var(--font-sans);color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:var(--radius-md);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out,border-color .12s ease-out}.ds-copy[data-copied]{color:var(--ok);background:var(--ok-tint);border-color:var(--ok)}.ds-copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
-      "name": "Fact Property",
+      "name": "Facts Grid",
+      "kind": "card",
+      "refersTo": "fact",
+      "description": "The security claim as properties: label, mono value, one sans sentence, source and verify lines.",
+      "html": "<dl class=\"ds-facts\"><div><dt>Web app runs as</dt><dd class=\"ds-fact\">lxcui</dd><dd class=\"ds-why\">No groups, no sudo, no login shell, in a sandboxed systemd unit.</dd><dd class=\"ds-src\"><a href=\"#\">deploy/lxc-ui.service</a></dd><dd class=\"ds-src\">verify: <a href=\"#\">Privilege</a></dd></div><div><dt>Listens on</dt><dd class=\"ds-fact\">/run/lxc-ui/http.sock</dd><dd class=\"ds-why\">A unix socket only. No TCP port.</dd><dd class=\"ds-src\"><a href=\"#\">deploy/lxc-ui.socket</a></dd></div></dl>",
+      "css": ".ds-facts{display:grid;grid-template-columns:repeat(2,1fr);margin:0;color:var(--ink)}.ds-facts>div{display:grid;align-content:start;gap:2px;padding:20px 24px 20px 0;border-bottom:1px solid var(--border)}.ds-facts dt{font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}.ds-facts dd{margin:0}.ds-fact{margin-top:4px!important;font:500 20px/28px var(--font-mono);overflow-wrap:anywhere}.ds-why{font:400 14px/20px var(--font-sans);color:var(--ink-muted)}.ds-src{margin-top:8px!important;font:400 12px/16px var(--font-mono);color:var(--ink)}.ds-src a{color:var(--ink-muted);text-underline-offset:2px}.ds-src a:hover{color:var(--accent)}"
+    },
+    {
+      "name": "Request Path",
       "kind": "custom",
-      "refersTo": "panel",
-      "description": "A landing-page fact: label, mono value, one explanation line.",
-      "html": "<dl class=\"ds-fact\"><dt>Web app runs as</dt><dd>lxcui<span>No groups, no sudo, no login shell.</span></dd></dl>",
-      "css": ".ds-fact{margin:0;padding:18px 0;border-bottom:1px solid var(--border,#d5dae4)}.ds-fact dt{font:500 11px/16px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted,#4b5568)}.ds-fact dd{margin:6px 0 0;font:500 20px/28px ui-monospace,Menlo,monospace;color:var(--ink,#111827)}.ds-fact dd span{display:block;margin-top:2px;font:400 14px/20px system-ui,sans-serif;color:var(--ink-muted,#4b5568)}"
+      "refersTo": "hop",
+      "description": "Hops on a hairline with hollow markers; horizontal at 900px and up, vertical below.",
+      "html": "<ol class=\"ds-path\"><li><span class=\"ds-hop\">Cloudflare Access</span><ul><li>login</li><li>signs a JWT</li></ul></li><li><span class=\"ds-hop\">cloudflared</span><ul><li>outbound only</li></ul></li><li><span class=\"ds-hop\">lxc-ui</span><ul><li class=\"ds-code\">uid lxcui</li><li>unix socket</li></ul></li><li><span class=\"ds-hop\">Incus daemon</span><ul><li class=\"ds-code\">uid 0</li></ul></li></ol>",
+      "css": ".ds-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:24px 0 0;list-style:none}.ds-path>li{position:relative;display:grid;align-content:start;gap:8px;padding:24px 16px 0 0;border-top:1px solid var(--border-strong)}.ds-path>li::before{content:\"\";position:absolute;top:-5px;left:0;width:9px;height:9px;background:var(--bg);border:1.5px solid var(--border-strong);border-radius:50%;box-sizing:border-box}.ds-path>li:last-child{border-top-color:transparent}.ds-hop{font:600 15px/22px var(--font-mono);color:var(--ink)}.ds-path ul{display:grid;gap:2px;margin:0;padding:0;list-style:none;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}.ds-code{font:400 13px/20px var(--font-mono)}"
     },
     {
       "name": "Top Bar",
       "kind": "nav",
       "refersTo": "topbar",
-      "description": "The console top bar, 56px on the site.",
-      "html": "<header class=\"ds-top\"><span class=\"ds-brand\">lxc-ui</span><nav><a aria-current=\"page\" href=\"#\">Overview</a><a href=\"#\">Install</a><a href=\"#\">Verify</a></nav></header>",
-      "css": ".ds-top{display:flex;align-items:stretch;gap:16px;height:56px;padding:0 24px;background:var(--surface,#fff);border-bottom:1px solid var(--border,#d5dae4)}.ds-brand{display:flex;align-items:center;font:600 15px/20px ui-monospace,Menlo,monospace;color:var(--ink,#111827)}.ds-top nav{display:flex;gap:4px}.ds-top a{display:flex;align-items:center;padding:0 12px;font:400 14px/20px system-ui,sans-serif;color:var(--ink-muted,#4b5568);text-decoration:none;border-bottom:2px solid transparent}.ds-top a:hover{color:var(--ink,#111827)}.ds-top a[aria-current]{color:var(--ink,#111827);font-weight:600;border-bottom-color:var(--accent,#1f4fd8)}.ds-top a:focus-visible{outline:2px solid var(--accent,#1f4fd8);outline-offset:-2px}"
+      "description": "The console top bar at 56px: mono wordmark, nav with accent underline, release tag and GitHub.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\">lxc-ui</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Install</a><a href=\"#\">Verify</a></nav><div class=\"ds-end\"><span>v0.1.1</span><a class=\"ds-gh\" href=\"#\">GitHub</a></div></header>",
+      "css": ".ds-topbar{display:flex;align-items:stretch;gap:16px;height:56px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);font:400 14px/20px var(--font-sans)}.ds-brand{display:flex;align-items:center;margin-right:16px;font:600 15px/20px var(--font-mono);color:var(--ink);text-decoration:none}.ds-nav{display:flex;gap:4px}.ds-nav a{display:flex;align-items:center;padding:0 12px;color:var(--ink-muted);text-decoration:none;border-bottom:2px solid transparent}.ds-nav a:hover{color:var(--ink)}.ds-nav a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}.ds-end{margin-left:auto;display:flex;align-items:center;gap:12px;font:400 13px/20px var(--font-mono);color:var(--ink-muted)}.ds-gh{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);text-decoration:none}.ds-gh:hover{background:var(--surface-sunk)}.ds-nav a:focus-visible,.ds-gh:focus-visible,.ds-brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
-      "name": "Status",
-      "kind": "chip",
-      "description": "A shape and a word, never colour alone.",
-      "html": "<span class=\"ds-status ds-run\">running</span> <span class=\"ds-status ds-stop\">stopped</span>",
-      "css": ".ds-status{display:inline-flex;align-items:center;gap:6px;font:500 12px/16px ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase}.ds-status::before{content:\"\";width:8px;height:8px;background:currentColor}.ds-run{color:var(--ok,#0b7a5f)}.ds-run::before{border-radius:50%}.ds-stop{color:var(--ink-muted,#4b5568)}.ds-stop::before{background:none;border:1.5px solid currentColor}"
+      "name": "In-page Tabs",
+      "kind": "nav",
+      "refersTo": "tab-site",
+      "description": "Sticky anchors to the page sections; the section in view gets the current-tab underline.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"true\">Rights</a><a href=\"#\">Request path</a><a href=\"#\">Install phases</a><a href=\"#\">19 checks</a></nav>",
+      "css": ".ds-tabs{position:sticky;top:0;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none}.ds-tabs a{padding:12px;font:400 15px/20px var(--font-sans);color:var(--ink-muted);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}.ds-tabs a:hover{color:var(--ink)}.ds-tabs a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}.ds-tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Site Table",
+      "kind": "card",
+      "refersTo": "table-site",
+      "description": "Rows to read: mono first column, wrapping sans explanation, in a 10px surface panel.",
+      "html": "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead><tr><th>Group</th><th>Checks</th></tr></thead><tbody><tr><td>Edge</td><td class=\"ds-prose\">No TCP listener outside loopback except <code>sshd</code>. nftables input policy is drop.</td></tr><tr><td>Identity</td><td class=\"ds-prose\">A request with no JWT gets 403.</td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}.ds-table{width:100%;border-collapse:collapse;font:400 14px/22px var(--font-mono);color:var(--ink)}.ds-table th{padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}.ds-table td{padding:12px 16px;vertical-align:top;border-bottom:1px solid var(--border)}.ds-table td:first-child{white-space:nowrap}.ds-table tbody tr:last-child td{border-bottom:0}.ds-table tbody tr:hover{background:var(--surface-sunk)}.ds-prose{font-family:var(--font-sans)}.ds-prose code{font:400 .875em/1 var(--font-mono)}"
     },
     {
       "name": "Limit Empty State",
       "kind": "card",
-      "description": "One \"Not in v0.1\" limit, drawn as the console empty state.",
-      "html": "<div class=\"ds-empty\"><h3>No in-browser console</h3><p>Use incus exec on the host.</p></div>",
-      "css": ".ds-empty{display:grid;gap:8px;padding:32px 24px;background:var(--surface,#fff);border:1px dashed var(--border-strong,#8791a5);border-radius:10px}.ds-empty h3{margin:0;font:600 15px/22px system-ui,sans-serif;color:var(--ink,#111827)}.ds-empty p{margin:0;font:400 14px/20px system-ui,sans-serif;color:var(--ink-muted,#4b5568)}"
+      "refersTo": "empty-limit",
+      "description": "Each Not in v0.1 limit as the console dashed empty state.",
+      "html": "<div class=\"ds-empty\"><h3>No volumes yet</h3><p>Volumes is an empty state in the console.</p></div>",
+      "css": ".ds-empty{display:grid;gap:12px;align-content:start;padding:24px;background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius-lg)}.ds-empty h3{margin:0;font:600 16px/24px var(--font-sans);color:var(--ink)}.ds-empty p{margin:0;font:400 14px/21px var(--font-sans);color:var(--ink-muted)}"
+    },
+    {
+      "name": "Info Callout (site)",
+      "kind": "card",
+      "refersTo": "callout-info-site",
+      "description": "Body-size callout with the console mono i glyph and a semibold lead-in.",
+      "html": "<div class=\"ds-callout\"><p><strong>If the web app is taken over,</strong> the attacker holds tenant certificates and nothing more.</p></div>",
+      "css": ".ds-callout{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:16px 20px;font:400 16px/26px var(--font-sans);color:var(--ink);background:var(--accent-tint);border:1px solid var(--border);border-radius:var(--radius-md)}.ds-callout::before{content:\"i\";font:600 15px/26px var(--font-mono);color:var(--accent)}.ds-callout p{margin:0;max-width:78ch}.ds-callout strong{font-weight:600}"
     }
   ],
   "narrative": {
     "northStar": "The Console, Read Aloud",
-    "overview": "The website is the LXC UI console speaking at reading scale. It uses the console's own design system (`lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json`) and changes none of it. Where the console is dense because people operate it, the site keeps the same parts and gives them more room: a display size for the one headline, a lead paragraph, wider section spacing, a bigger command line. Every addition is additive, so the console could adopt any of them without changing a screen it already has.\n\nThe system's character comes from what the product is: a tool for operators who read install scripts before they pipe them into `sudo bash`. So the site states facts the way the console shows data, as labelled properties in monospace that a reader can copy and check. Colour is restrained: cool grey ground, white surfaces, hairline borders and one blue for the single primary action. Status colours mean what they mean in the console and nothing else.\n\nThis file records the system as of the approved direction (2026-12-01). The console tokens are normative and match `lxc-ui` v0.1.1 byte for byte. The site additions (display, headline, lead, body, fact and command type; `space-12` to `space-24`; the 56px top bar; the 44px large button) are the approved direction and get confirmed or adjusted from the built landing page by `/impeccable document`.",
+    "overview": "The website is the LXC UI console speaking at reading scale. It uses the console's own design system (`lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json`) and changes none of it. Where the console is dense because people operate it, the site keeps the same parts and gives them more room: a display size for the one headline, a lead paragraph, wider section spacing, a bigger command line. Every addition is additive, so the console could adopt any of them without changing a screen it already has.\n\nThe system's character comes from what the product is: a tool for operators who read install scripts before they pipe them into `sudo bash`. So the site states facts the way the console shows data, as labelled properties in monospace that a reader can copy and check. Colour is restrained: cool grey ground, white surfaces, hairline borders and one blue for the single primary action. Status colours mean what they mean in the console and nothing else.\n\nThis file records the system as built on the landing page (2026-12-01), refreshed from the approved direction. The console tokens are normative and match `lxc-ui` v0.1.1 byte for byte (`src/styles/tokens.css` and `console.css` are copies of the console's `tokens.css` and `bundle.css`). The site additions live in `src/styles/site.css`: the display, headline, lead, body, fact and command type the direction set, confirmed by the build; the 15px Control Large and Mark steps, Title Small, Caption, Data Large and Source type the build added; `space-5` and `space-12` to `space-24`; the 56px top bar; the 44px large buttons; and the site variants under Components.",
     "keyCharacteristics": [
       "One brand with the console: same tokens, same component vocabulary, same mono wordmark `lxc-ui`.",
       "Facts set as console properties: uppercase mono label, mono value, one sans line of explanation.",
