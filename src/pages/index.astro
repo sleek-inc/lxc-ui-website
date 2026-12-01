@@ -11,18 +11,21 @@ const facts = [
 		value: 'lxcui',
 		why: 'No groups, no sudo, no login shell, in a sandboxed systemd unit.',
 		src: 'deploy/lxc-ui.service',
+		check: 'Privilege',
 	},
 	{
 		label: 'Listens on',
 		value: '/run/lxc-ui/http.sock',
 		why: 'A unix socket only. No TCP port.',
 		src: 'deploy/lxc-ui.socket',
+		check: 'Edge, Privilege',
 	},
 	{
 		label: 'Inbound ports',
 		value: 'SSH only',
 		why: 'cloudflared dials out to Cloudflare. Everything else inbound is dropped.',
 		src: 'deploy/firewall.nft.in',
+		check: 'Edge',
 	},
 	{
 		label: 'Runs as root',
@@ -35,6 +38,7 @@ const facts = [
 		value: 'Go standard library',
 		why: 'One binary, no third-party module, no os/exec.',
 		src: 'scripts/check.sh',
+		check: 'Supply chain',
 	},
 	{
 		label: 'API token stored',
@@ -46,11 +50,11 @@ const facts = [
 ];
 
 const path = [
-	{ name: 'browser', notes: [] },
-	{ name: 'Cloudflare Access', notes: ['login', 'signs a JWT'] },
-	{ name: 'cloudflared', notes: ['outbound only'] },
-	{ name: 'lxc-ui', notes: ['uid lxcui', 'unix socket', 'no TCP port'] },
-	{ name: 'Incus daemon', notes: ['uid 0', '127.0.0.1:8443', 'enforces each project’s policy'] },
+	{ name: 'browser', notes: [] as { t: string; code?: boolean }[] },
+	{ name: 'Cloudflare Access', notes: [{ t: 'login' }, { t: 'signs a JWT' }] },
+	{ name: 'cloudflared', notes: [{ t: 'outbound only' }] },
+	{ name: 'lxc-ui', notes: [{ t: 'uid lxcui', code: true }, { t: 'unix socket' }, { t: 'no TCP port' }] },
+	{ name: 'Incus daemon', notes: [{ t: 'uid 0', code: true }, { t: '127.0.0.1:8443', code: true }, { t: 'enforces each project’s policy' }] },
 	{ name: 'kernel', notes: [] },
 ];
 
@@ -179,6 +183,7 @@ const tabs = [
 					<dd class="lx-fact">{f.value}</dd>
 					<dd class="lx-why" set:html={withCode(f.why)} />
 					<dd class="lx-src"><a href={atRelease(f.src) + (f.anchor ?? '')}>{f.src}</a></dd>
+					{f.check && <dd class="lx-src">verify: <a href="#checks">{f.check}</a></dd>}
 				</div>
 			))}
 		</dl>
@@ -197,7 +202,7 @@ const tabs = [
 				<li>
 					<span class="lx-hop">{hop.name}</span>
 					{hop.notes.length > 0 && (
-						<ul>{hop.notes.map((n) => <li>{n}</li>)}</ul>
+						<ul>{hop.notes.map((n) => <li class={n.code ? 'lx-note-code' : undefined}>{n.t}</li>)}</ul>
 					)}
 				</li>
 			))}
@@ -301,7 +306,7 @@ const tabs = [
 	<section class="lx-section lx-close" aria-labelledby="close-h">
 		<div class="lx-section-head">
 			<h2 id="close-h" class="lx-headline">Read it, then run it.</h2>
-			<p class="lx-body lx-body--muted">The installer, the systemd units, the firewall table and the 19 checks are all in the repository at {RELEASE}. LXC UI is MIT licensed.</p>
+			<p class="lx-body lx-body--muted">The installer, the systemd units, the firewall table and the 19 checks are all in the repository at {RELEASE}. LXC UI is open source under the <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>.</p>
 		</div>
 		<div class="lx-act">
 			<div class="lx-cmd lx-cmd--site">
@@ -332,7 +337,7 @@ const tabs = [
 				const sel = getSelection();
 				sel?.removeAllRanges();
 				sel?.addRange(range);
-				btn.textContent = 'Selected, press Ctrl+C';
+				btn.textContent = 'Selected. Copy it with your keyboard';
 			}
 			clearTimeout(timer);
 			timer = window.setTimeout(() => {
