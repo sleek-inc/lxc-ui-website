@@ -1,0 +1,14 @@
+---
+// A titled block of a docs page. The heading links to itself.
+interface Props {
+	title: string;
+	id: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<section class="lx-docs-sec" aria-labelledby={id}>
+	<h2 class="lx-title lx-docs-h" id={id}><a href={`#${id}`}>{title}</a></h2>
+	<slot />
+</section>

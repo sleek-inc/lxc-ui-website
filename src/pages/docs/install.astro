@@ -1,0 +1,70 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Section from '../../components/docs/Section.astro';
+import Step from '../../components/docs/Step.astro';
+import Command from '../../components/docs/Command.astro';
+import { INSTALL_COMMAND, INSTALL_URL, RELEASE, atRelease } from '../../release';
+
+const agentPrompt = `Install lxc-ui on this machine. I have sudo.
+
+1. Fetch ${INSTALL_URL} and read it. Tell me in a few lines what it will change before you run anything.
+2. Ask me for three things: the hostname to serve on, the first admin's email, and a Cloudflare API token scoped to Cloudflare Tunnel: Edit, Access: Apps and Policies: Edit and Access: Organizations, Identity Providers, and Groups: Read on the account, and Zone: Read and DNS: Edit for that zone. If I do not have a token, walk me through creating one. Do not echo the token or write it to a file.
+3. Run the installer with those answers. Do not perform by hand any step the installer performs. If a step fails, show me the step and its output, then stop.
+4. Run \`sudo lxc-uictl verify\` and show me every line. If any check fails, the install is not complete. Say so and help me fix that check only.
+5. Remind me to revoke the API token. Then have me open the hostname, log in through Cloudflare Access, and add the first tenant with /lxc-tenant-add.
+
+From then on, administer this machine only through the lxc-ui skill and its commands.`;
+---
+
+<Docs
+	id="install"
+	title="Install"
+	description={`Install LXC UI ${RELEASE} with one pinned command: what it asks for, its seven phases, and how to let Claude Code run it for you.`}
+	lead={`One pinned command. The script installs exactly ${RELEASE} after checking its SHA-256, and it is idempotent: run it again and it repairs drift and changes nothing else.`}
+	facts={[
+		{ label: 'Release', value: RELEASE },
+		{ label: 'Asks for', value: 'hostname, email, token' },
+		{ label: 'Phases', value: '7' },
+		{ label: 'Ends with', value: 'lxc-uictl verify' },
+	]}
+>
+	<Fragment slot="command">
+		<Command id="install-command" text={INSTALL_COMMAND} primary label="Copy the install command" />
+		<p class="lx-docs-aside">Read it first: <a href={atRelease('install.sh')}>install.sh at {RELEASE}</a>. Check the <a href="/docs/requirements/">requirements</a> before you run it.</p>
+	</Fragment>
+
+	<Section title="The seven phases" id="phases">
+		<ol class="lx-steps">
+			<Step n={1} title="Preflight" id="preflight">
+				<p>Checks systemd, cgroup v2, architecture, distribution and free subuid ranges. Stops before changing anything if one is missing.</p>
+			</Step>
+			<Step n={2} title="Packages" id="packages">
+				<p>Incus, cloudflared and nftables from signed repositories whose keys are pinned by fingerprint.</p>
+			</Step>
+			<Step n={3} title="Engine" id="engine">
+				<p><code class="lx-inline">incus admin init --preseed</code> from a fixed YAML on a fresh machine; the API on <code class="lx-inline">127.0.0.1:8443</code> either way.</p>
+			</Step>
+			<Step n={4} title="App" id="app">
+				<p>Users <code class="lx-inline">lxcui</code> and <code class="lx-inline">cloudflared</code>, the two binaries after their SHA-256 matches, the systemd units, the unix socket.</p>
+			</Step>
+			<Step n={5} title="Edge" id="edge">
+				<p>Firewall: inbound dropped, SSH kept on the port it had. LLMNR and mDNS switched off where systemd-resolved runs, so it stops listening on every address. Then, through the Cloudflare API: tunnel, Access policy and application, and the DNS record last.</p>
+			</Step>
+			<Step n={6} title="Claude Code kit" id="kit">
+				<p>Skill, commands and auditor agent into <code class="lx-inline">~/.claude</code> of the user who ran sudo.</p>
+			</Step>
+			<Step n={7} title="Verify" id="verify">
+				<p><code class="lx-inline">lxc-uictl verify</code>. One failed check makes the install exit non-zero. See <a href="/docs/verify/">what verify checks</a>.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="What it asks for" id="asks-for">
+		<p class="lx-body">Three things: the hostname, the first admin's email, and the <a href="/docs/requirements/#api-token">API token</a>. It takes its answers from the terminal, or from <code class="lx-inline">LXCUI_HOSTNAME</code>, <code class="lx-inline">LXCUI_ADMIN_EMAIL</code> and <code class="lx-inline">CLOUDFLARE_API_TOKEN</code> in the environment.</p>
+	</Section>
+
+	<Section title="Let an agent do it" id="agent">
+		<p class="lx-body">Paste this into Claude Code on the host:</p>
+		<Command id="agent-prompt" text={agentPrompt} block label="Copy the agent prompt" />
+	</Section>
+</Docs>

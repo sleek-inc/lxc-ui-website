@@ -1,0 +1,24 @@
+:root{color-scheme:light;--bg:#f6f7f9;--surface:#ffffff;--sunk:#eceff4;--border:#d5dae4;--strong:#8791a5;--ink:#111827;--muted:#4b5568;--accent:#1f4fd8;--on-accent:#fff;--tint:#e4ebfc;--ok:#0b7a5f;--warn:#9a5b00;--warn-tint:#f8ecd6;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;width:1440px;height:900px;overflow:hidden}
+body{font:400 16px/26px var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-underline-offset:2px}
+.top{display:flex;align-items:stretch;gap:16px;height:56px;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--border);font-size:14px}
+.brand{display:flex;align-items:center;font:600 15px/20px var(--mono);margin-right:16px;color:var(--ink)}
+.nav{display:flex;gap:4px}.nav a{display:flex;align-items:center;padding:0 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.nav a.cur{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.end{margin-left:auto;display:flex;align-items:center;gap:12px;font:400 13px/20px var(--mono);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--strong);border-radius:6px;text-decoration:none}
+.btn.p{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.crumbs{font:400 13px/16px var(--mono);color:var(--muted)}.crumbs b{font-weight:400;color:var(--ink)}
+.label{font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:600 32px/38px var(--sans);letter-spacing:-.015em}
+h2{margin:0;font:600 20px/28px var(--sans)}
+p{margin:0}
+.mono,code{font:400 14px/20px var(--mono)}
+.cmd{display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px;font:400 14px/22px var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:6px}
+.cmd code{flex:1;font:inherit;white-space:nowrap;overflow:hidden}.cmd code::before{content:"$ ";color:var(--muted)}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}

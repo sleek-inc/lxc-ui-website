@@ -1,0 +1,54 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Section from '../../components/docs/Section.astro';
+import Step from '../../components/docs/Step.astro';
+
+const diagram = `browser ── Cloudflare Access ── cloudflared ── lxc-ui ──────── Incus daemon ── kernel
+           login, signs a JWT   outbound only  uid lxcui       uid 0
+                                               unix socket     127.0.0.1:8443
+                                               no TCP port     enforces each project's policy`;
+---
+
+<Docs
+	id="how-it-works"
+	title="How it works"
+	description="How LXC UI is put together: Cloudflare Access in front, a web app with no rights of its own, and Incus enforcing each tenant's project."
+	lead="Each tenant logs in through Cloudflare Access and manages their own containers: launch, start, stop, snapshot, delete. A tenant sees one project and nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, lxc-uictl."
+	facts={[
+		{ label: 'Runs as root', value: 'Incus daemon only', mono: false },
+		{ label: 'Web app runs as', value: 'lxcui' },
+		{ label: 'Web app listens on', value: '/run/lxc-ui/http.sock' },
+		{ label: 'Inbound ports', value: 'SSH only', mono: false },
+	]}
+>
+	<Fragment slot="lead">Each tenant logs in through Cloudflare Access and manages their own containers: launch, start, stop, snapshot, delete. A tenant sees one project and nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, <code class="lx-inline">lxc-uictl</code>.</Fragment>
+
+	<Section title="The request path" id="request-path">
+		<figure class="lx-figure">
+			<pre aria-describedby="request-path-caption">{diagram}</pre>
+			<figcaption id="request-path-caption">A request from the browser to the kernel, as the README draws it. Each hop is a step below.</figcaption>
+		</figure>
+		<ol class="lx-steps">
+			<Step n={1} title="Cloudflare Access" id="cloudflare-access">
+				<p>Cloudflare is the only door. The browser logs in at Cloudflare Access, which signs a JWT for the request.</p>
+			</Step>
+			<Step n={2} title={`<code class="lx-inline">cloudflared</code>`} id="cloudflared">
+				<p><code class="lx-inline">cloudflared</code> dials out, so the host has no inbound port besides SSH.</p>
+			</Step>
+			<Step n={3} title={`<code class="lx-inline">lxc-ui</code>, the web app`} id="lxc-ui">
+				<p>The app verifies the signature, issuer, audience and expiry of the <code class="lx-inline">Cf-Access-Jwt-Assertion</code> token on every request, maps the email to exactly one project, and answers 403 to everything else.</p>
+				<p>It has no rights of its own. It runs as user <code class="lx-inline">lxcui</code> (no groups, no sudo, no shell) under a sandboxed systemd unit, and listens on the unix socket <code class="lx-inline">/run/lxc-ui/http.sock</code> only. It is a single Go binary built from the standard library alone, with no <code class="lx-inline">os/exec</code>.</p>
+			</Step>
+			<Step n={4} title="Incus daemon" id="incus">
+				<p>Incus is the engine, and its daemon is the only thing that runs as root. Its API is on <code class="lx-inline">127.0.0.1:8443</code>, and it enforces each project's policy.</p>
+				<p>Every tenant is one restricted Incus project with its own bridge and its own restricted client certificate.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="If the web app is taken over" id="taken-over">
+		<div class="lx-callout">
+			<p>The attacker holds tenant certificates and nothing more. The daemon still refuses privileged containers, host paths, nesting and any other project.</p>
+		</div>
+	</Section>
+</Docs>

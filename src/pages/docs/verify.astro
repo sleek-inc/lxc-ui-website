@@ -1,0 +1,81 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Section from '../../components/docs/Section.astro';
+import Command from '../../components/docs/Command.astro';
+
+const groups: [string, string[]][] = [
+	['Edge', [
+		'No TCP listener outside loopback except sshd.',
+		'<code class="lx-inline">lxc-ui.service</code> owns no TCP socket.',
+		'nftables input policy is drop.',
+		'The hostname without a session redirects to Access.',
+	]],
+	['Identity', [
+		'A request with no JWT, with a JWT signed by an unknown key, and with only an email header each get 403.',
+	]],
+	['Privilege', [
+		'<code class="lx-inline">lxcui</code> has no groups, no sudo rule, no login shell.',
+		'<code class="lx-inline">http.sock</code> is 0660 <code class="lx-inline">lxcui:cloudflared</code>.',
+		'The Incus API is bound to 127.0.0.1 only.',
+		'The systemd sandbox matches the release.',
+	]],
+	['Tenancy', [
+		'Two throwaway projects are built the way tenants are; one’s certificate cannot read the other’s container, create a privileged container, or attach host path <code class="lx-inline">/</code>.',
+		'Every tenant project is restricted.',
+		'No two containers share a uid range.',
+	]],
+	['Supply chain', [
+		'Both binaries match the release manifest and embed no third-party module.',
+		'The installed kit matches the release manifest.',
+	]],
+];
+---
+
+<Docs
+	id="verify"
+	title="What verify checks"
+	description="lxc-uictl verify runs 19 checks against procfs, cgroupfs, netlink, /etc and the Incus API, not against what the agent says."
+	lead="lxc-uictl verify asks the system, not the agent. It reads procfs, cgroupfs, netlink, /etc and the Incus API directly, and compares each answer with a fixed expectation."
+	facts={[
+		{ label: 'Checks', value: '19' },
+		{ label: 'Groups', value: '5' },
+		{ label: 'In Claude Code', value: '/lxc-verify' },
+		{ label: 'On a failure', value: 'lxc-uictl repair' },
+	]}
+>
+	<Fragment slot="lead"><code class="lx-inline">lxc-uictl verify</code> asks the system, not the agent. It reads procfs, cgroupfs, netlink, <code class="lx-inline">/etc</code> and the Incus API directly, and compares each answer with a fixed expectation.</Fragment>
+
+	<Fragment slot="command">
+		<Command id="verify-command" text="sudo lxc-uictl verify" primary label="Copy the verify command" />
+	</Fragment>
+
+	<Section title="The checks" id="checks">
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Group</th><th scope="col">Checks</th></tr></thead>
+				<tbody>
+					{groups.map(([group, checks]) => (
+						<tr id={group.toLowerCase().replace(' ', '-')}>
+							<td data-label="Group"><a class="lx-row-link" href={`#${group.toLowerCase().replace(' ', '-')}`}>{group}</a></td>
+							<td class="lx-prose" data-label="Checks">
+								{checks.length === 1 ? <Fragment set:html={checks[0]} /> : (
+									<ul class="lx-cell-list">{checks.map((c) => <li set:html={c} />)}</ul>
+								)}
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</Section>
+
+	<Section title="What it cannot probe" id="cannot-probe">
+		<div class="lx-callout">
+			<p>Audience, issuer and expiry handling of the token cannot be probed on a live host without Cloudflare's signing key. Those cases are unit tests that run with a test key when the binary is built.</p>
+		</div>
+	</Section>
+
+	<Section title="When it runs" id="when">
+		<p class="lx-body">The installer ends with it: one failed check makes the install exit non-zero. After that, <code class="lx-inline">/lxc-verify</code> runs the 19 checks and offers <code class="lx-inline">lxc-uictl repair</code> when one fails, and <code class="lx-inline">/lxc-upgrade</code> verifies the new release and rolls back on its own if a check fails.</p>
+	</Section>
+</Docs>

@@ -1,0 +1,47 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Section from '../../components/docs/Section.astro';
+import { RELEASE, atRelease } from '../../release';
+---
+
+<Docs
+	id="limits"
+	title="Not in v0.1"
+	description={`What LXC UI ${RELEASE} does not do yet: no real-Cloudflare install so far, no in-browser console, no per-instance disk quota, Debian and Ubuntu only.`}
+	lead={`What ${RELEASE} does not do yet, stated as plainly as what it does.`}
+	facts={[
+		{ label: 'Real Cloudflare install', value: 'not yet', mono: false },
+		{ label: 'In-browser console', value: 'none', mono: false },
+		{ label: 'Storage driver', value: 'dir' },
+		{ label: 'Distributions', value: 'Debian, Ubuntu', mono: false },
+	]}
+>
+	<Section title="The limits" id="limits-list">
+		<div class="lx-empties">
+			<div class="lx-empty" id="cloudflare">
+				<h3>Not yet installed against a real Cloudflare account</h3>
+				<p>The tunnel, the Access application and a login through Access are tested against stand-ins only. The README's <a href={`${atRelease('README.md')}#development`}>Development</a> section says how.</p>
+			</div>
+			<div class="lx-empty" id="console">
+				<h3>No in-browser console</h3>
+				<p>Use <code class="lx-inline">incus exec</code> on the host.</p>
+			</div>
+			<div class="lx-empty" id="volumes">
+				<h3>Volumes is an empty state</h3>
+				<p>The console's Volumes page shows an empty state in this release.</p>
+			</div>
+			<div class="lx-empty" id="storage">
+				<h3>No per-instance disk quota</h3>
+				<p>The storage pool is the <code class="lx-inline">dir</code> driver, which has no per-instance disk quota. Limits cover instances and memory.</p>
+			</div>
+			<div class="lx-empty" id="upgrade">
+				<h3>Upgrade covers binaries and the kit</h3>
+				<p><code class="lx-inline">lxc-uictl upgrade</code> replaces binaries and the kit. A release that changes a systemd unit, the firewall table or an install step is installed by re-running its pinned installer.</p>
+			</div>
+			<div class="lx-empty" id="distributions">
+				<h3>Debian and Ubuntu only</h3>
+				<p>The installer supports these two distributions and no others.</p>
+			</div>
+		</div>
+	</Section>
+</Docs>

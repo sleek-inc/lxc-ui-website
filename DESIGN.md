@@ -391,6 +391,18 @@ Surface White with a Hairline top border, 96px below the last section. One row t
 ### Screenshots
 Real captures of the console from the `lxc-ui` dev server at the pinned release, in the theme that matches the page, with a caption saying they show the dev server's test data. Never a drawn or mocked console. Each is a `picture` with four captures: 390px-wide captures below 640px, desktop captures above, and the dark capture of each under `prefers-color-scheme: dark`. The image sits on Surface White in a 1px Hairline frame with the large radius and no device chrome, loads lazily, and carries a full description as its alt text. One Caption (sans 13px/20px, Muted Ink, at most 68ch) follows a set of captures and names the release, the dev server and the test tenant.
 
+### Docs pages (the runbook)
+Approved 2026-12-01 (layout B, "runbook"); the contract is in `.impeccable/surfaces/src-layouts-docs-astro.md`, the classes in `src/styles/docs.css`. Every docs page is the same runbook, top to bottom:
+- **Wayfinding:** mono breadcrumb (`docs / install`), then the console's tab row listing the six docs pages (How it works, Requirements, Install, Day to day, What verify checks, Not in v0.1), the current one Ink with the accent underline. On phones the tab row runs edge to edge and scrolls inside itself.
+- **Opening:** Headline h1, one Lead paragraph that answers the page's question, then the page's command line where it has one. The page's main command (install, verify) takes the large primary Copy, so it is the screen's one blue button; any other copyable block (the agent prompt) uses a default Copy button. Copy buttons render only once the script runs. The command line follows the site rule (it scrolls inside itself from 640px up and wraps below); a multi-line block wraps, breaking long URLs. On phones the script scrolls the current tab into view.
+- **Summary panel (`lx-panel`):** four console properties in a 10px Surface panel, divided by 1px Hairline gaps; Label over a Data-type value (Data at 14px). Four across from 900px, two by two below. Values are things a reader could check, from the README.
+- **Steps (`lx-steps`):** numbered only where order matters (install phases, the request path, requirements, adding and removing a tenant). A 28px hollow number disc in Muted Ink with a Strong Hairline ring (accent when the step is the URL target), a step title, then body in Ink (not the sketch's Muted Ink: steps are the reading column). Hairline between steps. Step headings link to themselves, and a step title set in code keeps weight 600.
+- **Step title (docs addition):** sans 600, 17px/24px, between Body and Title; used only for step names.
+- **Body:** 880px column; prose at Body (16px/26px) and 68ch; callouts take Body type in docs; section headings are Title (20px) and link to themselves.
+- **Tables:** the site table in the console panel. A row's first cell links to the row (kit commands, verify groups). Command cells never wrap; below 640px docs tables stack, each row a block and each cell led by its column's Label.
+- **Limits:** each "Not in v0.1" item is a dashed empty state, two columns from 768px.
+- **Foot:** a muted line naming the README section the page mirrors, linked at the pinned release, then Previous and Next as Surface tiles with a Label over the page name.
+
 ## Do's and Don'ts
 
 ### Do:

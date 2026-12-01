@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Docs B: runbook</title><style>:root{color-scheme:light;--bg:#f6f7f9;--surface:#ffffff;--sunk:#eceff4;--border:#d5dae4;--strong:#8791a5;--ink:#111827;--muted:#4b5568;--accent:#1f4fd8;--on-accent:#fff;--tint:#e4ebfc;--ok:#0b7a5f;--warn:#9a5b00;--warn-tint:#f8ecd6;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;width:1440px;height:900px;overflow:hidden}
+body{font:400 16px/26px var(--sans);color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-underline-offset:2px}
+.top{display:flex;align-items:stretch;gap:16px;height:56px;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--border);font-size:14px}
+.brand{display:flex;align-items:center;font:600 15px/20px var(--mono);margin-right:16px;color:var(--ink)}
+.nav{display:flex;gap:4px}.nav a{display:flex;align-items:center;padding:0 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.nav a.cur{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.end{margin-left:auto;display:flex;align-items:center;gap:12px;font:400 13px/20px var(--mono);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px var(--sans);color:var(--ink);background:var(--surface);border:1px solid var(--strong);border-radius:6px;text-decoration:none}
+.btn.p{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.crumbs{font:400 13px/16px var(--mono);color:var(--muted)}.crumbs b{font-weight:400;color:var(--ink)}
+.label{font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:600 32px/38px var(--sans);letter-spacing:-.015em}
+h2{margin:0;font:600 20px/28px var(--sans)}
+p{margin:0}
+.mono,code{font:400 14px/20px var(--mono)}
+.cmd{display:flex;align-items:center;gap:16px;padding:6px 6px 6px 16px;font:400 14px/22px var(--mono);background:var(--sunk);border:1px solid var(--border);border-radius:6px}
+.cmd code{flex:1;font:inherit;white-space:nowrap;overflow:hidden}.cmd code::before{content:"$ ";color:var(--muted)}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+th{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);font:500 11px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.tw{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.wrap{max-width:1248px;margin:0 auto;padding:24px 24px}
+.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--border);font-size:14px}
+.tabs a{padding:8px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.cur{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.head{display:grid;gap:12px;margin-top:16px}
+.panel{display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.panel div{padding:14px 18px;border-right:1px solid var(--border)}.panel div:last-child{border:0}
+.panel dd{margin:4px 0 0;font:400 14px/20px var(--mono)}
+.steps{display:grid;gap:0;margin-top:28px;max-width:820px;counter-reset:s}
+.step{display:grid;grid-template-columns:40px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--border)}
+.n{width:28px;height:28px;display:grid;place-items:center;font:500 13px/1 var(--mono);border:1px solid var(--strong);border-radius:50%;color:var(--muted)}
+.step h2{font-size:17px;line-height:24px}.step p{margin-top:4px;color:var(--muted);max-width:68ch}
+</style></head><body><header class="top"><span class="brand">lxc-ui</span><nav class="nav"><a>Overview</a><a class="cur">Install</a><a>Day to day</a><a>Verify</a><a>Limits</a></nav><div class="end">v0.1.1 <a class="btn">GitHub</a></div></header>
+<div class="wrap"><div class="crumbs">docs / <b>install</b></div>
+<nav class="tabs"><a>Requirements</a><a class="cur">Install</a><a>Day to day</a><a>What verify checks</a><a>Not in v0.1</a></nav>
+<div class="head"><h1>Install</h1><p class="muted" style="max-width:68ch">Run one pinned command as root. It installs exactly v0.1.1 after checking its SHA-256, and running it again repairs drift and changes nothing else.</p><div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash</code><a class="btn p">Copy</a></div></div>
+<dl class="panel" style="margin-bottom:0"><div><dt class="label">Release</dt><dd>v0.1.1</dd></div><div><dt class="label">Asks for</dt><dd>hostname, email, token</dd></div><div><dt class="label">Phases</dt><dd>7</dd></div><div><dt class="label">Ends with</dt><dd>lxc-uictl verify</dd></div></dl>
+<div class="steps">
+<div class="step"><span class="n">1</span><div><h2>Preflight</h2><p>Checks systemd, cgroup v2, architecture, distribution and free subuid ranges. Stops before changing anything if one is missing.</p></div></div>
+<div class="step"><span class="n">2</span><div><h2>Packages</h2><p>Incus, cloudflared and nftables from signed repositories whose keys are pinned by fingerprint.</p></div></div>
+<div class="step"><span class="n">3</span><div><h2>Engine</h2><p><code>incus admin init --preseed</code> from a fixed YAML on a fresh machine; the API on <code>127.0.0.1:8443</code> either way.</p></div></div>
+<div class="step"><span class="n">4</span><div><h2>App</h2><p>Users <code>lxcui</code> and <code>cloudflared</code>, the two binaries after their SHA-256 matches, the systemd units, the unix socket.</p></div></div>
+</div></div></body></html>

@@ -1,0 +1,102 @@
+/* LXC UI website: the docs pages (the "runbook" direction).
+   Uses console tokens, the console's lx- classes and the site additions in
+   site.css; DESIGN.md records every class here. */
+
+.lx-docs{display:grid;padding-top:var(--space-6)}
+.lx-docs>*{min-width:0}
+
+/* ---- wayfinding: crumbs, then the docs tab row ---- */
+.lx-docs-crumbs{font-size:13px}
+.lx-docs-tabs{margin-top:var(--space-4);scrollbar-width:none}
+.lx-docs-tabs::-webkit-scrollbar{display:none}
+.lx .lx-docs-tabs a{font-size:14px}
+@media (max-width:640px){
+  .lx-docs-tabs{margin-left:calc(-1 * var(--site-gutter));margin-right:calc(-1 * var(--site-gutter));padding:0 calc(var(--site-gutter) - var(--space-3))}
+}
+
+/* ---- the page's opening: title, the answer, the command ---- */
+.lx-docs-head{display:grid;gap:var(--space-3);margin-top:var(--space-8)}
+.lx-docs-head .lx-lead{color:var(--ink-muted)}
+.lx-docs-head .lx-cmd{margin-top:var(--space-2)}
+.lx-docs-aside{margin:0;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
+
+/* ---- summary panel: four console properties ---- */
+.lx-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:var(--space-6) 0 0;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.lx-panel>div{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-3) var(--space-4) var(--space-4);background:var(--surface)}
+.lx-panel dt{font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+.lx-panel dd{margin:0;font:400 14px/20px var(--font-mono);overflow-wrap:anywhere}
+.lx-panel dd.lx-panel-phrase{font-family:var(--font-sans)}
+@media (min-width:900px){.lx-panel{grid-template-columns:repeat(4,minmax(0,1fr))}.lx-panel>div{padding:var(--space-4) 18px}}
+
+/* ---- body: sections, steps, prose ---- */
+.lx-docs-body{display:grid;max-width:880px}
+.lx-docs-sec{display:grid;gap:var(--space-4);padding-top:var(--space-12)}
+.lx-docs-sec>*{min-width:0}
+.lx-docs-h a,.lx-step-title a{color:inherit;text-decoration:none}
+.lx-docs-h a:hover,.lx-step-title a:hover{text-decoration:underline;text-decoration-color:var(--border-strong)}
+.lx-docs-body p{margin:0;max-width:68ch}
+.lx-docs-body .lx-body+.lx-body{margin-top:calc(-1 * var(--space-1))}
+
+.lx-steps{display:grid;margin:0;padding:0;list-style:none;border-bottom:1px solid var(--border)}
+.lx-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--space-4);padding:var(--space-4) 0 var(--space-6);border-top:1px solid var(--border)}
+.lx-step:target .lx-step-n{color:var(--accent);border-color:var(--accent)}
+.lx-step-n{display:grid;place-items:center;width:28px;height:28px;font:500 13px/1 var(--font-mono);color:var(--ink-muted);border:1px solid var(--border-strong);border-radius:50%}
+.lx-step-main{display:grid;gap:var(--space-1);min-width:0}
+.lx-step-title{margin:2px 0 0;font:600 17px/24px var(--font-sans);text-wrap:balance}
+.lx-step-body{display:grid;gap:var(--space-3);font:400 16px/26px var(--font-sans)}
+.lx-step-body>*{min-width:0}
+.lx-step-body ul{margin:0;padding-left:1.25em;max-width:68ch}
+.lx-step-body .lx-table-wrap{margin-top:var(--space-1)}
+
+/* lists of README sentences inside a table cell */
+.lx-cell-list{margin:0;padding-left:1.1em;display:grid;gap:var(--space-1)}
+
+/* the request path, as the README draws it */
+.lx-figure{margin:0;display:grid;gap:var(--space-2)}
+.lx-figure pre{margin:0;padding:var(--space-4) 20px;overflow-x:auto;font:400 13px/20px var(--font-mono);color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.lx-figure figcaption{font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
+
+/* callouts in docs take body type */
+.lx-docs .lx-callout p{max-width:68ch;font-size:16px;line-height:26px}
+.lx-docs .lx-callout::before{line-height:26px}
+
+/* limits: one empty state each */
+.lx-docs .lx-empties{grid-template-columns:1fr}
+@media (min-width:768px){.lx-docs .lx-empties{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lx-docs .lx-empties .lx-empty p{max-width:none}
+
+/* ---- foot: the README source line, then previous and next ---- */
+.lx-docs-foot{display:grid;gap:var(--space-6);max-width:880px;margin-top:var(--space-16)}
+.lx-docs-source{margin:0;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
+.lx-docs-pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.lx .lx-docs-pager a{display:grid;gap:2px;padding:var(--space-3) var(--space-4);font:600 16px/24px var(--font-sans);color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.lx .lx-docs-pager a:hover{border-color:var(--border-strong);background:var(--surface-sunk)}
+.lx-docs-pager span{font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+.lx-docs-pager-next{grid-column:2;text-align:right}
+
+/* ---- screen-reader-only status for copy buttons ---- */
+.lx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.lx-docs .lx-empty h3{margin:0;font:600 15px/22px var(--font-sans);text-wrap:balance}
+/* commands in docs tables stay on one line; the table scrolls inside its panel */
+.lx-docs .lx-table--site td:not(.lx-prose){white-space:nowrap}
+.lx-docs button[data-copy][hidden]{display:none}
+
+/* below 640px a docs table stacks: each row becomes a block, each cell takes its column label */
+@media (max-width:640px){
+  .lx-table--stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .lx-table--stack,.lx-table--stack tbody,.lx-table--stack tr,.lx-table--stack td{display:block}
+  .lx-table--stack tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--border)}
+  .lx-table--stack tbody tr:last-child{border-bottom:0}
+  .lx-table--stack tbody tr:hover{background:none}
+  .lx-docs .lx-table--stack td,.lx-docs .lx-table--stack td:not(.lx-prose){padding:var(--space-1) 0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
+  .lx-table--stack td::before{content:attr(data-label);display:block;font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+}
+
+/* step names set in code keep the step title's weight */
+.lx-step-title code{font-weight:600}
+/* self-links on table rows: Ink, underline on hover */
+.lx .lx-row-link{color:var(--ink);text-decoration:none}
+.lx .lx-row-link:hover{text-decoration:underline;text-decoration-color:var(--border-strong)}
+.lx-table--site tr:target{background:var(--accent-tint)}
+/* long URLs in a copyable block break rather than clip */
+.lx-docs .lx-cmd--block pre{overflow-wrap:anywhere}

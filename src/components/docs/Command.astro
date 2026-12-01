@@ -1,0 +1,24 @@
+---
+// A copyable command line, or a copyable block of text when `block` is set.
+interface Props {
+	/** The text to show and copy. */
+	text: string;
+	/** Unique on the page; the copy button reads the text from this id. */
+	id: string;
+	/** The page's one filled button. Only the page's main command sets this. */
+	primary?: boolean;
+	/** A multi-line block (a prompt) instead of a one-line shell command. */
+	block?: boolean;
+	/** Accessible name for the copy button. */
+	label?: string;
+}
+
+const { text, id, primary = false, block = false, label = 'Copy command' } = Astro.props;
+const buttonClass = ['lx-btn', primary && 'lx-btn--primary lx-btn--lg'].filter(Boolean).join(' ');
+---
+
+<div class:list={['lx-cmd', 'lx-cmd--site', block && 'lx-cmd--block']}>
+	{block ? <pre id={id}>{text}</pre> : <code id={id}>{text}</code>}
+	<button type="button" class={buttonClass} data-copy={id} aria-label={label} hidden>Copy</button>
+	<span class="lx-sr" data-copy-status aria-live="polite"></span>
+</div>
