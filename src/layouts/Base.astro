@@ -18,9 +18,9 @@ interface Props {
 const { title, description, current, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · LXC UI` : 'LXC UI';
 
-// Canonical and og:url need the production domain, set as `site` in
-// astro.config.mjs. Until it is set they are left out, and the share image
-// goes out root-relative, which most link previews will not load.
+// Canonical, og:url and the absolute share image URL come from `site` in
+// astro.config.mjs. Without it they fall back: no canonical or og:url, and a
+// root-relative share image.
 const site = Astro.site;
 const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
 const socialImage = site ? new URL('/social-preview.png', site).href : '/social-preview.png';
