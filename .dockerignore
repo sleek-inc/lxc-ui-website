@@ -1,0 +1,27 @@
+# Keep the build context to what `npm ci && npm run build` needs.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+
+# Rebuilt inside the image
+node_modules
+dist
+.astro
+
+# Editor, design-tool and agent files the build never reads
+.vscode
+.idea
+.claude
+.impeccable
+*.md
+scripts
+
+# Local env files and logs
+.env
+.env.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store

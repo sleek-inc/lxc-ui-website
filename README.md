@@ -31,3 +31,14 @@ All commands are run from the root of the project:
 ├── package.json
 └── tsconfig.json
 ```
+
+## Deploy
+
+The `Dockerfile` builds the site with Node and serves `dist/` from nginx on port 80 (config in `docker/nginx.conf`). Unknown paths get the site's 404 page with a 404 status, files under `/_astro/` are cached for a year as immutable, and pages are served with `Cache-Control: no-cache`.
+
+```sh
+docker build -t lxc-ui-website .
+docker run --rm -p 8080:80 lxc-ui-website   # http://localhost:8080
+```
+
+On Coolify, use the Dockerfile build pack, set the exposed port to 80, and point the domain at `https://lxc-ui.sleek-inc.app`. Coolify's proxy terminates TLS; the container speaks plain HTTP.
