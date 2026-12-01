@@ -80,6 +80,15 @@ const next = DOCS[index + 1];
 </Base>
 
 <script>
+	// On a narrow screen the docs tab row scrolls; bring the current tab into view.
+	const tabs = document.querySelector<HTMLElement>('.lx-docs-tabs');
+	const currentTab = tabs?.querySelector<HTMLElement>('[aria-current="page"]');
+	if (tabs && currentTab && tabs.scrollWidth > tabs.clientWidth) {
+		const t = tabs.getBoundingClientRect();
+		const c = currentTab.getBoundingClientRect();
+		tabs.scrollLeft += c.left - t.left - (t.width - c.width) / 2;
+	}
+
 	// Copy buttons stay hidden until this runs, so a page without JavaScript shows no dead control.
 	for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
 		const source = document.getElementById(button.dataset.copy ?? '');

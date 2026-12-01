@@ -10,10 +10,10 @@ import { RELEASE, atRelease } from '../../release';
 	description={`What LXC UI ${RELEASE} does not do yet: no real-Cloudflare install so far, no in-browser console, no per-instance disk quota, Debian and Ubuntu only.`}
 	lead={`What ${RELEASE} does not do yet, stated as plainly as what it does.`}
 	facts={[
-		{ label: 'Real Cloudflare install', value: 'not yet' },
-		{ label: 'In-browser console', value: 'none' },
+		{ label: 'Real Cloudflare install', value: 'not yet', mono: false },
+		{ label: 'In-browser console', value: 'none', mono: false },
 		{ label: 'Storage driver', value: 'dir' },
-		{ label: 'Distributions', value: 'Debian, Ubuntu' },
+		{ label: 'Distributions', value: 'Debian, Ubuntu', mono: false },
 	]}
 >
 	<Section title="The limits" id="limits-list">

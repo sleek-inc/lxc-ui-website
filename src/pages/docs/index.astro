@@ -15,10 +15,10 @@ const diagram = `browser ── Cloudflare Access ── cloudflared ── lxc-
 	description="How LXC UI is put together: Cloudflare Access in front, a web app with no rights of its own, and Incus enforcing each tenant's project."
 	lead="Each tenant logs in through Cloudflare Access and manages their own containers: launch, start, stop, snapshot, delete. A tenant sees one project and nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, lxc-uictl."
 	facts={[
-		{ label: 'Runs as root', value: 'Incus daemon only' },
+		{ label: 'Runs as root', value: 'Incus daemon only', mono: false },
 		{ label: 'Web app runs as', value: 'lxcui' },
 		{ label: 'Web app listens on', value: '/run/lxc-ui/http.sock' },
-		{ label: 'Inbound ports', value: 'SSH only' },
+		{ label: 'Inbound ports', value: 'SSH only', mono: false },
 	]}
 >
 	<Fragment slot="lead">Each tenant logs in through Cloudflare Access and manages their own containers: launch, start, stop, snapshot, delete. A tenant sees one project and nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, <code class="lx-inline">lxc-uictl</code>.</Fragment>

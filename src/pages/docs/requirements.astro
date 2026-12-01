@@ -16,12 +16,12 @@ const scopes = [
 	id="requirements"
 	title="Requirements"
 	description="What LXC UI needs before you install it: a tested Linux host, root through sudo, a domain on Cloudflare, a one-time API token and Claude Code."
-	lead="A Linux host you have root on, a domain on Cloudflare with Zero Trust, a Cloudflare API token for the install, and Claude Code on the host. Have all five before you run the installer."
+	lead="A tested Linux host, root through sudo, a domain on Cloudflare with Zero Trust, a Cloudflare API token for the install, and Claude Code on the host. Have all five before you run the installer."
 	facts={[
 		{ label: 'Distributions', value: 'Debian 13, Ubuntu 24.04' },
 		{ label: 'Architectures', value: 'x86_64, aarch64' },
 		{ label: 'Needs', value: 'systemd, cgroup v2' },
-		{ label: 'API token stored', value: 'nowhere' },
+		{ label: 'API token stored', value: 'nowhere', mono: false },
 	]}
 >
 	<Section title="Before you install" id="before-you-install">

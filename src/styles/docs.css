@@ -91,3 +91,12 @@
   .lx-docs .lx-table--stack td,.lx-docs .lx-table--stack td:not(.lx-prose){padding:var(--space-1) 0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
   .lx-table--stack td::before{content:attr(data-label);display:block;font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
 }
+
+/* step names set in code keep the step title's weight */
+.lx-step-title code{font-weight:600}
+/* self-links on table rows: Ink, underline on hover */
+.lx .lx-row-link{color:var(--ink);text-decoration:none}
+.lx .lx-row-link:hover{text-decoration:underline;text-decoration-color:var(--border-strong)}
+.lx-table--site tr:target{background:var(--accent-tint)}
+/* long URLs in a copyable block break rather than clip */
+.lx-docs .lx-cmd--block pre{overflow-wrap:anywhere}

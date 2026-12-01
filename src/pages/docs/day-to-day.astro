@@ -22,7 +22,7 @@ const kit = [
 		{ label: 'Kit commands', value: '5' },
 		{ label: 'Auditor agent', value: 'lxc-ui-auditor' },
 		{ label: 'Admin program', value: 'lxc-uictl' },
-		{ label: 'Cloudflare token on host', value: 'none' },
+		{ label: 'Cloudflare token on host', value: 'none', mono: false },
 	]}
 >
 	<Fragment slot="lead">Tenants use the web UI. Everything above a tenant runs through the kit in Claude Code on the host: five commands over <code class="lx-inline">lxc-uictl</code>, and an auditor agent that never writes.</Fragment>
@@ -33,7 +33,7 @@ const kit = [
 				<thead><tr><th scope="col">In Claude Code</th><th scope="col">Runs</th><th scope="col">Effect</th></tr></thead>
 				<tbody>
 					{kit.map(([command, runs, effect]) => (
-						<tr><td data-label="In Claude Code">{command}</td><td data-label="Runs">{runs}</td><td class="lx-prose" data-label="Effect" set:html={effect} /></tr>
+						<tr id={command.replace(/^\//, '').split(' ')[0]}><td data-label="In Claude Code"><a class="lx-row-link" href={`#${command.replace(/^\//, '').split(' ')[0]}`}>{command}</a></td><td data-label="Runs">{runs}</td><td class="lx-prose" data-label="Effect" set:html={effect} /></tr>
 					))}
 				</tbody>
 			</table>

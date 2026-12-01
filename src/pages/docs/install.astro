@@ -33,10 +33,6 @@ From then on, administer this machine only through the lxc-ui skill and its comm
 		<p class="lx-docs-aside">Read it first: <a href={atRelease('install.sh')}>install.sh at {RELEASE}</a>. Check the <a href="/docs/requirements/">requirements</a> before you run it.</p>
 	</Fragment>
 
-	<Section title="What it asks for" id="asks-for">
-		<p class="lx-body">Three things: the hostname, the first admin's email, and the <a href="/docs/requirements/#api-token">API token</a>. It takes its answers from the terminal, or from <code class="lx-inline">LXCUI_HOSTNAME</code>, <code class="lx-inline">LXCUI_ADMIN_EMAIL</code> and <code class="lx-inline">CLOUDFLARE_API_TOKEN</code> in the environment.</p>
-	</Section>
-
 	<Section title="The seven phases" id="phases">
 		<ol class="lx-steps">
 			<Step n={1} title="Preflight" id="preflight">
@@ -61,6 +57,10 @@ From then on, administer this machine only through the lxc-ui skill and its comm
 				<p><code class="lx-inline">lxc-uictl verify</code>. One failed check makes the install exit non-zero. See <a href="/docs/verify/">what verify checks</a>.</p>
 			</Step>
 		</ol>
+	</Section>
+
+	<Section title="What it asks for" id="asks-for">
+		<p class="lx-body">Three things: the hostname, the first admin's email, and the <a href="/docs/requirements/#api-token">API token</a>. It takes its answers from the terminal, or from <code class="lx-inline">LXCUI_HOSTNAME</code>, <code class="lx-inline">LXCUI_ADMIN_EMAIL</code> and <code class="lx-inline">CLOUDFLARE_API_TOKEN</code> in the environment.</p>
 	</Section>
 
 	<Section title="Let an agent do it" id="agent">
