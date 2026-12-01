@@ -62,7 +62,10 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-variant-numeric
 .lx-cmd--site .lx-btn{flex:none}
 .lx-cmd--block{align-items:flex-start;padding:var(--space-4) var(--space-2) var(--space-4) 20px}
 .lx-cmd--block pre{flex:1;min-width:0;margin:0;overflow-x:auto;font:400 14px/22px var(--font-mono);white-space:pre-wrap}
-@media (max-width:640px){.lx-cmd.lx-cmd--site{font-size:14px;line-height:20px;padding-left:var(--space-3);gap:var(--space-3)}}
+@media (max-width:640px){
+  .lx-cmd.lx-cmd--site{align-items:flex-start;font-size:14px;line-height:20px;padding-left:var(--space-3);gap:var(--space-3)}
+  .lx-cmd--site code{white-space:normal;overflow-wrap:anywhere;overflow-x:visible;padding:var(--space-3) 0}
+}
 
 /* ---- tabs (site: in-page anchors, the row stays in view) ---- */
 .lx-tabs--site{position:sticky;top:0;z-index:5;margin:0 calc(-1 * var(--site-gutter));padding:0 calc(var(--site-gutter) - var(--space-3));background:var(--bg);scrollbar-width:none}
