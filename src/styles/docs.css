@@ -71,8 +71,12 @@
 
 /* ---- screen-reader-only status for copy buttons ---- */
 .lx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* commands in docs tables stay on one line; the table scrolls inside its panel */
+/* commands in docs tables stay on one line; the table scrolls inside its panel.
+   A Runs cell (lx-cmd-cell) may break between words, so the longest lxc-uictl calls do not push Effect out of view */
 .lx-docs .lx-table--site td:not(.lx-prose){white-space:nowrap}
+.lx-docs .lx-table--site td.lx-cmd-cell{white-space:normal;min-width:18.5rem}
+/* a flag such as --range never breaks after its dashes when a command wraps */
+.lx-docs .lx-flag{white-space:nowrap}
 .lx-docs button[data-copy][hidden]{display:none}
 
 /* below 640px a docs table stacks: each row becomes a block, each cell takes its column label */

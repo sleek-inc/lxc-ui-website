@@ -9,10 +9,11 @@ export const LATEST_RELEASE_URL = `${REPO}/releases/latest`;
 export const INSTALL_URL = `${REPO}/releases/latest/download/install.sh`;
 export const INSTALL_COMMAND = `curl -fsSL ${INSTALL_URL} | sudo bash`;
 
-// The README release the docs pages mirror, and that fact source links and
-// console screenshots are taken from. It is not shown as the release people
-// install; move it forward when the docs are mirrored from a newer README.
-export const DOCS_RELEASE = 'v0.1.1';
+// The product release whose README and docs/ the docs pages mirror, and that
+// fact source links and console screenshots point into. It is not shown as the
+// release people install, and no page names it; move it forward when the docs
+// are mirrored from a newer release.
+export const DOCS_RELEASE = 'v0.2.0';
 
 /** A file in the product repo at the release the docs mirror. */
 export const atRelease = (path: string) => `${REPO}/blob/${DOCS_RELEASE}/${path}`;
