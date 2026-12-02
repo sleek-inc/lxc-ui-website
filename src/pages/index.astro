@@ -76,35 +76,6 @@ const checks = [
 	['Supply chain', 'Both binaries match the release manifest and embed no third-party module. The installed kit matches the release manifest.'],
 ];
 
-const limits = [
-	{
-		title: 'Not yet installed against a real Cloudflare account',
-		body: 'The tunnel, the Access application and a login through Access are tested against stand-ins only.',
-	},
-	{
-		title: 'No in-browser console',
-		body: 'Use incus exec on the host.',
-		code: 'incus exec',
-	},
-	{
-		title: 'No volumes yet',
-		body: 'Volumes is an empty state in the console.',
-	},
-	{
-		title: 'No per-instance disk quota',
-		body: 'The storage pool is the dir driver, which has no per-instance disk quota. Limits cover instances and memory.',
-		code: 'dir',
-	},
-	{
-		title: 'Upgrade covers binaries and the kit',
-		body: 'A release that changes a systemd unit, the firewall table or an install step is installed by re-running its pinned installer.',
-	},
-	{
-		title: 'Debian and Ubuntu only',
-		body: 'Debian 13 and Ubuntu 24.04 are tested. Debian 12 and Ubuntu 22.04 take Incus from Zabbly; that path has not been run end to end.',
-	},
-];
-
 // Words the page sets in mono inside sans sentences: things a reader could type.
 const codeWords = /(incus admin init --preseed|lxc-uictl verify|lxc-ui\.service|http\.sock|0660 lxcui:cloudflared|lxcui:cloudflared|127\.0\.0\.1:8443|127\.0\.0\.1|~\/\.claude|incus exec|lxcui|cloudflared|nftables|sshd|os\/exec|\bdir\b|host path \/)/g;
 const withCode = (text: string) =>
@@ -143,7 +114,6 @@ const tabs = [
 	['request-path', 'Request path'],
 	['install', 'Install phases'],
 	['checks', '19 checks'],
-	['limits', 'Not in v0.1'],
 ];
 ---
 
@@ -286,21 +256,6 @@ const tabs = [
 			</table>
 		</div>
 		<p class="lx-body lx-body--muted">Audience, issuer and expiry handling of the token cannot be probed on a live host without Cloudflare’s signing key. Those cases are unit tests that run with a test key when the binary is built. <a href="/docs/verify/">All 19 checks</a></p>
-	</section>
-
-	<section id="limits" class="lx-section" aria-labelledby="limits-h">
-		<div class="lx-section-head">
-			<h2 id="limits-h" class="lx-headline">Not in v0.1</h2>
-			<p class="lx-body lx-body--muted">What this release does not do yet, stated as plainly as what it does.</p>
-		</div>
-		<ul class="lx-empties">
-			{limits.map((l) => (
-				<li class="lx-empty">
-					<h3>{l.title}</h3>
-					<p set:html={withCode(l.body)} />
-				</li>
-			))}
-		</ul>
 	</section>
 
 	<section class="lx-section lx-close" aria-labelledby="close-h">

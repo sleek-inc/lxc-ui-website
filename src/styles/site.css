@@ -99,13 +99,6 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-variant-numeric
 .lx-table--site td:first-child{white-space:nowrap}
 .lx-table--site .lx-prose{font-family:var(--font-sans);min-width:18rem}
 
-/* ---- empty states (site: one per limit) ---- */
-.lx-empties{display:grid;gap:var(--space-4);grid-template-columns:1fr}
-@media (min-width:768px){.lx-empties{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1024px){.lx-empties{grid-template-columns:repeat(3,1fr)}}
-.lx-empties .lx-empty{align-content:start;padding:var(--space-6)}
-.lx-empties .lx-empty p{font-size:14px;line-height:21px}
-
 /* ---- screenshots ---- */
 .lx-shot{display:grid;gap:var(--space-3);margin:0}
 .lx-shot img{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
@@ -161,11 +154,9 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-variant-numeric
 .lx-shots{display:grid;gap:var(--space-4);padding-top:var(--space-8)}
 .lx-shots .lx-title{margin-bottom:var(--space-1)}
 
-/* ---- landing: install, checks, limits, close ---- */
+/* ---- landing: install, checks, close ---- */
 .lx-agent,.lx-daytoday{display:grid;gap:var(--space-3);padding-top:var(--space-8)}
 
-.lx-empties{margin:0;padding:0;list-style:none}
-.lx-empties .lx-empty h3{margin:0;font:600 16px/24px var(--font-sans);text-wrap:balance}
 .lx-close .lx-act{margin-top:0}
 .lx-shots,.lx-hero,.lx-section,.lx-rights,.lx-agent,.lx-daytoday,.lx-section-head{grid-template-columns:minmax(0,1fr)}
 .lx-shot-caption{margin:0;max-width:68ch;font:400 13px/20px var(--font-sans);color:var(--ink-muted)}

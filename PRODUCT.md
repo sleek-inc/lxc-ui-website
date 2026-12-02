@@ -46,9 +46,9 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 ## Capabilities and Constraints
 
 - **Site stack:** Astro (TypeScript), Node 22.23.4+. Currently a bare scaffold (`src/pages/index.astro`).
-- **Docs scope for now:** mirror the README. Requirements, install, day to day, what verify checks, known limits. No separate per-topic guides yet.
+- **Docs scope for now:** mirror the README. Requirements, install, day to day, what verify checks. No separate per-topic guides yet.
 - **Current release:** v0.1.1. Install commands and URLs are pinned to a release tag; the site must keep that pin in step with the product's README.
-- **Known limits in v0.1, to be stated honestly, not hidden:** not yet installed against a real Cloudflare account (tunnel, Access application and login tested against stand-ins only); no in-browser console (use `incus exec`); Volumes is an empty state; `dir` storage driver with no per-instance disk quota; `upgrade` does not cover unit, firewall or install-step changes; Debian and Ubuntu only.
+- **Known limits in v0.1 (README facts; decided 2026-12-02 by Tista: the site has no limits section, because a release-numbered section like "Not in v0.1" goes stale as releases bump):** not yet installed against a real Cloudflare account (tunnel, Access application and login tested against stand-ins only); no in-browser console (use `incus exec`); Volumes is an empty state; `dir` storage driver with no per-instance disk quota; `upgrade` does not cover unit, firewall or install-step changes; Debian and Ubuntu only.
 - **Terminology:** LXC UI (product), `lxc-ui` (web app binary), `lxc-uictl` (admin program), Incus (engine), tenant, project, operator, the kit (Claude Code skill, commands and auditor agent), verify, Cloudflare Access, `cloudflared`.
 - **Undecided:** deploy target and production domain for this website.
 
@@ -71,6 +71,6 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 
 1. **Show the mechanism, not the adjective.** Every security claim names the user, socket, port, certificate or check that makes it true, and links to where a reader can confirm it.
 2. **Trust is earned by reading.** The visitor's next step after the install line is the code: the script, the checks, the repo. Make reading it easy.
-3. **Honest about v0.1.** Limits from the README appear on the site, as plainly as the strengths.
+3. **Honest about the release.** Nothing on the site claims more than the README; the site does not carry a separate limits section (Tista, 2026-12-02).
 4. **One source of truth.** Product facts come from `../lxc-ui`'s README and release; the site never runs ahead of what the product has tested.
 5. **Install is the primary action.** The pinned command is always one copy away; GitHub is the path for those who want to check first.
