@@ -1,6 +1,8 @@
 // The docs pages, in reading order. Each mirrors one part of the product's
 // docs at DOCS_RELEASE (src/release.ts): `source` names the file in the lxc-ui
-// repository, the heading it is mirrored from, and that heading's anchor.
+// repository, the heading it is mirrored from, and that heading's anchor. It is
+// a record for whoever re-mirrors the docs; pages do not show it (Tista,
+// 2026-12-02: a "this page mirrors" line read as confusing).
 export type DocId = 'how-it-works' | 'requirements' | 'install' | 'day-to-day' | 'networking' | 'verify';
 
 export interface DocPage {

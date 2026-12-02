@@ -1,7 +1,6 @@
 ---
 import Base from './Base.astro';
 import { DOCS, type DocId } from '../components/docs/pages';
-import { atRelease } from '../release';
 import '../styles/docs.css';
 
 export interface Fact {
@@ -64,9 +63,6 @@ const next = DOCS[index + 1];
 		</div>
 
 		<footer class="lx-docs-foot">
-			<p class="lx-docs-source">
-				This page mirrors <a href={atRelease(page.source.file) + (page.source.anchor ? `#${page.source.anchor}` : '')}>{page.source.heading}</a> from <code class="lx-inline">{page.source.file}</code> in the lxc-ui repository.
-			</p>
 			<nav class="lx-docs-pager" aria-label="Previous and next">
 				{prev ? (
 					<a class="lx-docs-pager-prev" href={prev.href} rel="prev"><span>Previous</span>{prev.label}</a>

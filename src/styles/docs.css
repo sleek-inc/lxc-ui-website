@@ -1,12 +1,14 @@
 /* LXC UI website: the docs pages (the "runbook" direction).
    Uses console tokens, the console's lx- classes and the site additions in
-   site.css; DESIGN.md records every class here. */
+   site.css; DESIGN.md records every class here. Rules that override a
+   console or site rule carry .lx-docs, so they win whatever order the build
+   puts the stylesheets in. */
 
 .lx-docs{display:grid;padding-top:var(--space-6)}
 .lx-docs>*{min-width:0}
 
 /* ---- wayfinding: crumbs, then the docs tab row ---- */
-.lx-docs-crumbs{font-size:13px}
+.lx-docs .lx-docs-crumbs{font-size:13px}
 .lx-docs-tabs{margin-top:var(--space-4);scrollbar-width:none}
 .lx-docs-tabs::-webkit-scrollbar{display:none}
 .lx .lx-docs-tabs a{font-size:14px}
@@ -32,8 +34,8 @@
 .lx-docs-body{display:grid;max-width:880px}
 .lx-docs-sec{display:grid;gap:var(--space-4);padding-top:var(--space-12)}
 .lx-docs-sec>*{min-width:0}
-.lx-docs-h a,.lx-step-title a{color:inherit;text-decoration:none}
-.lx-docs-h a:hover,.lx-step-title a:hover{text-decoration:underline;text-decoration-color:var(--border-strong)}
+.lx-docs .lx-docs-h a,.lx-docs .lx-step-title a{color:inherit;text-decoration:none}
+.lx-docs .lx-docs-h a:hover,.lx-docs .lx-step-title a:hover{text-decoration:underline;text-decoration-color:var(--border-strong)}
 .lx-docs-body p{margin:0;max-width:68ch}
 .lx-docs-body .lx-body+.lx-body{margin-top:calc(-1 * var(--space-1))}
 
@@ -60,9 +62,8 @@
 .lx-docs .lx-callout p{max-width:68ch;font-size:16px;line-height:26px}
 .lx-docs .lx-callout::before{line-height:26px}
 
-/* ---- foot: the README source line, then previous and next ---- */
+/* ---- foot: previous and next ---- */
 .lx-docs-foot{display:grid;gap:var(--space-6);max-width:880px;margin-top:var(--space-16)}
-.lx-docs-source{margin:0;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
 .lx-docs-pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
 .lx .lx-docs-pager a{display:grid;gap:2px;padding:var(--space-3) var(--space-4);font:600 16px/24px var(--font-sans);color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md)}
 .lx .lx-docs-pager a:hover{border-color:var(--border-strong);background:var(--surface-sunk)}
@@ -86,7 +87,7 @@
   .lx-table--stack tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--border)}
   .lx-table--stack tbody tr:last-child{border-bottom:0}
   .lx-table--stack tbody tr:hover{background:none}
-  .lx-docs .lx-table--stack td,.lx-docs .lx-table--stack td:not(.lx-prose){padding:var(--space-1) 0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
+  .lx-docs .lx-table--stack tr td,.lx-docs .lx-table--stack td:not(.lx-prose){padding:var(--space-1) 0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
   .lx-table--stack td::before{content:attr(data-label);display:block;font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
 }
 

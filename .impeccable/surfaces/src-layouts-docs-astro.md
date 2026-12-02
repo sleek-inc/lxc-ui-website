@@ -21,7 +21,7 @@ THESIS: The docs are an operator's runbook for one host: each page opens with a 
 
 OWN-WORLD: LXC UI console system unchanged: cool ground, white surfaces, hairline rules, one blue, system sans for reading, ui-monospace for labels, commands, paths and check names, the `$` command line with Copy, Label-style column headers, the console tab row, dashed empty states for limits, tinted callouts. Flat. Light and dark follow the OS.
 
-STORY: The reader picks their page from the tab row, reads the one-line answer under the title, checks the summary panel, copies the command, follows the steps in order, and moves on with next and previous links; every page links the lxc-ui file and heading it mirrors.
+STORY: The reader picks their page from the tab row, reads the one-line answer under the title, checks the summary panel, copies the command, follows the steps in order, and moves on with next and previous links. Pages carry no "this page mirrors" source line (removed 2026-12-02 at Tista's request).
 
 FIRST VIEWPORT: Shared 56px top bar. Mono breadcrumb `docs / install`. The docs tab row (How it works, Requirements, Install, Day to day, Networking, What verify checks), current tab Ink with the 2px accent underline. Headline h1, one Lead paragraph at 62ch, the page's command line with Copy where it has one, a four-cell summary panel (Label over mono value, Hairline dividers, 10px Surface panel), then numbered steps: a 28px hollow number disc, a Title-weight step name, a 68ch body. At 390 the tab row scrolls inside itself, the panel goes two by two, steps keep their number column.
 
