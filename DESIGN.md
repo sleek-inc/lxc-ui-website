@@ -227,11 +227,6 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: "16px 20px"
-  empty-limit:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink-muted}"
-    rounded: "{rounded.lg}"
-    padding: "24px"
   screenshot-frame:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.lg}"
@@ -311,7 +306,7 @@ A cool, near-neutral palette with one working blue, inherited unchanged from the
 Site steps the build added:
 - **Control Large** (500, 15px/20px): text of the 44px buttons and of the in-page tabs. The one 15px sans step; the console's controls stay at 13–14px.
 - **Mark** (mono 600, 15px/22px): the top-bar wordmark and the hop names on the request path. The callout glyph also sits at 15px, on the callout's 26px line.
-- **Title Small** (600, 16px/24px): the heading of a limit's empty state.
+- **Title Small** (600, 16px/24px): no current use; it headed the limits grid, removed 2026-12-02.
 - **Caption** (400, 13px/20px, Muted Ink): the line under a set of screenshots.
 - **Data Large** (mono 400, 14px/22px): site table cells and the agent-prompt block.
 - **Source** (mono 400, 12px/16px): the repository path and `verify:` lines under a fact.
@@ -325,7 +320,7 @@ The crumbs and the top-bar release tag are set at 13px/20px on the site (the con
 
 Content sits in the console's 1200px column (`content-max`), centred, with a 16px gutter on phones and 24px from 768px up. The console's spacing scale (4, 8, 12, 16, 24, 32px) runs every component; the site adds 48, 64 and 96px for the gaps between landing-page sections, with more space above a heading than below it. The landing page is a single column of console-like blocks: top bar, breadcrumb, headline, lead, command line, then sections reached from a tab row. Property lists run three columns at 1024px and up, two at 640px, one below. From 640px up, command lines stay on one line and scroll horizontally inside themselves with the Copy button kept in view; below 640px they wrap, breaking anywhere, so the pinned tag and `| sudo bash` are visible before anyone copies (Tista's choice, 2026-12-01). Nothing scrolls the page sideways at 390px.
 
-As built: the first screen opens 48px below the top bar (32px below 640px) with 20px between crumbs, headline, lead and the action row, and 32px before the tab row. The action row puts the command line (at least 32rem, the whole row below 640px) and the large default button side by side and wraps them when they do not fit. Sections start 96px apart (64px below 640px); within a section the heading block (12px between heading and its muted sentence) sits 24px above its content, and sub-blocks such as screenshots, the agent prompt and "After the install" start 32px further down. The site uses 20px (`space-5`) where a block's inner left edge needs to clear a Hairline: fact padding, the command line's left padding, the callout's sides, the hero gap. Breakpoints are 640px (phone layout), 768px (gutter, tabs, limits grid), 900px (request path) and 1024px (three-column grids). Prose measures are 62ch for the lead, 68ch for body and captions, 72ch for property values and 78ch for callouts.
+As built: the first screen opens 48px below the top bar (32px below 640px) with 20px between crumbs, headline, lead and the action row, and 32px before the tab row. The action row puts the command line (at least 32rem, the whole row below 640px) and the large default button side by side and wraps them when they do not fit. Sections start 96px apart (64px below 640px); within a section the heading block (12px between heading and its muted sentence) sits 24px above its content, and sub-blocks such as screenshots, the agent prompt and "After the install" start 32px further down. The site uses 20px (`space-5`) where a block's inner left edge needs to clear a Hairline: fact padding, the command line's left padding, the callout's sides, the hero gap. Breakpoints are 640px (phone layout), 768px (gutter, tabs), 900px (request path) and 1024px (three-column grids). Prose measures are 62ch for the lead, 68ch for body and captions, 72ch for property values and 78ch for callouts.
 
 ## Elevation & Depth
 
@@ -382,8 +377,8 @@ The console's table in a 10px Surface White panel with Label column headers. The
 ### Callouts
 Tinted by meaning with a leading mono `i`, `!` or `×`, as in the console. The site variant sets its sentence in Body type with 16px by 20px padding, a 15px glyph on the 26px line, a 78ch measure and a semibold lead-in phrase.
 
-### Empty states (site: the limits grid)
-As in the console: dashed Strong Hairline outline, Surface White, 10px radius. The site renders each "Not in v0.1" limit as one, in a grid of one column, two at 768px and three at 1024px with a 16px gap. Each has 24px padding, a Title Small heading (sans 600, 16px/24px) and one Muted Ink sentence at 14px/21px. Absence is information, so a limit gets the same weight as a feature.
+### Empty states
+As in the console: dashed Strong Hairline outline, Surface White, 10px radius. The site uses one, on the 404 page. The "Not in v0.1" limits grid that rendered each limit as one was removed on 2026-12-02 (Tista: a release-numbered section goes stale as releases bump), along with its landing section, its in-page tab, the Limits top-bar item and the `/docs/limits/` page.
 
 ### Footer (site)
 Surface White with a Hairline top border, 96px below the last section. One row that wraps, in mono 13px/20px Muted Ink, 32px vertical padding and the page gutter at the sides: the wordmark and release in Ink, semibold, then links into the repository at the release (repository, install.sh, README, the release) plus the MIT license on `main` (the v0.1.1 tag has no LICENSE file), that turn Ink on hover, then the copyright line taken verbatim from LICENSE.
@@ -393,14 +388,13 @@ Real captures of the console from the `lxc-ui` dev server at the pinned release,
 
 ### Docs pages (the runbook)
 Approved 2026-12-01 (layout B, "runbook"); the contract is in `.impeccable/surfaces/src-layouts-docs-astro.md`, the classes in `src/styles/docs.css`. Every docs page is the same runbook, top to bottom:
-- **Wayfinding:** mono breadcrumb (`docs / install`), then the console's tab row listing the six docs pages (How it works, Requirements, Install, Day to day, What verify checks, Not in v0.1), the current one Ink with the accent underline. On phones the tab row runs edge to edge and scrolls inside itself.
+- **Wayfinding:** mono breadcrumb (`docs / install`), then the console's tab row listing the five docs pages (How it works, Requirements, Install, Day to day, What verify checks), the current one Ink with the accent underline. On phones the tab row runs edge to edge and scrolls inside itself.
 - **Opening:** Headline h1, one Lead paragraph that answers the page's question, then the page's command line where it has one. The page's main command (install, verify) takes the large primary Copy, so it is the screen's one blue button; any other copyable block (the agent prompt) uses a default Copy button. Copy buttons render only once the script runs. The command line follows the site rule (it scrolls inside itself from 640px up and wraps below); a multi-line block wraps, breaking long URLs. On phones the script scrolls the current tab into view.
 - **Summary panel (`lx-panel`):** four console properties in a 10px Surface panel, divided by 1px Hairline gaps; Label over a Data-type value (Data at 14px). Four across from 900px, two by two below. Values are things a reader could check, from the README.
 - **Steps (`lx-steps`):** numbered only where order matters (install phases, the request path, requirements, adding and removing a tenant). A 28px hollow number disc in Muted Ink with a Strong Hairline ring (accent when the step is the URL target), a step title, then body in Ink (not the sketch's Muted Ink: steps are the reading column). Hairline between steps. Step headings link to themselves, and a step title set in code keeps weight 600.
 - **Step title (docs addition):** sans 600, 17px/24px, between Body and Title; used only for step names.
 - **Body:** 880px column; prose at Body (16px/26px) and 68ch; callouts take Body type in docs; section headings are Title (20px) and link to themselves.
 - **Tables:** the site table in the console panel. A row's first cell links to the row (kit commands, verify groups). Command cells never wrap; below 640px docs tables stack, each row a block and each cell led by its column's Label.
-- **Limits:** each "Not in v0.1" item is a dashed empty state, two columns from 768px.
 - **Foot:** a muted line naming the README section the page mirrors, linked at the pinned release, then Previous and Next as Surface tiles with a Label over the page name.
 
 ### Not found (site: `404.astro`)

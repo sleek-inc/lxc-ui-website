@@ -60,11 +60,6 @@
 .lx-docs .lx-callout p{max-width:68ch;font-size:16px;line-height:26px}
 .lx-docs .lx-callout::before{line-height:26px}
 
-/* limits: one empty state each */
-.lx-docs .lx-empties{grid-template-columns:1fr}
-@media (min-width:768px){.lx-docs .lx-empties{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lx-docs .lx-empties .lx-empty p{max-width:none}
-
 /* ---- foot: the README source line, then previous and next ---- */
 .lx-docs-foot{display:grid;gap:var(--space-6);max-width:880px;margin-top:var(--space-16)}
 .lx-docs-source{margin:0;font:400 14px/20px var(--font-sans);color:var(--ink-muted)}
@@ -76,7 +71,6 @@
 
 /* ---- screen-reader-only status for copy buttons ---- */
 .lx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.lx-docs .lx-empty h3{margin:0;font:600 15px/22px var(--font-sans);text-wrap:balance}
 /* commands in docs tables stay on one line; the table scrolls inside its panel */
 .lx-docs .lx-table--site td:not(.lx-prose){white-space:nowrap}
 .lx-docs button[data-copy][hidden]{display:none}

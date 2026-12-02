@@ -1,7 +1,7 @@
 ---
 import { RELEASE, REPO } from '../release';
 
-export type NavItem = 'overview' | 'install' | 'day-to-day' | 'verify' | 'limits';
+export type NavItem = 'overview' | 'install' | 'day-to-day' | 'verify';
 
 interface Props {
 	/** The nav item to mark as the current page; anything else marks none. */
@@ -15,7 +15,6 @@ const items: { id: NavItem; label: string; href: string }[] = [
 	{ id: 'install', label: 'Install', href: '/docs/install/' },
 	{ id: 'day-to-day', label: 'Day to day', href: '/docs/day-to-day/' },
 	{ id: 'verify', label: 'Verify', href: '/docs/verify/' },
-	{ id: 'limits', label: 'Limits', href: '/docs/limits/' },
 ];
 ---
 
