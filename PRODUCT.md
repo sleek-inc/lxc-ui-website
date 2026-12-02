@@ -46,10 +46,10 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 ## Capabilities and Constraints
 
 - **Site stack:** Astro (TypeScript), Node 22.23.4+. Currently a bare scaffold (`src/pages/index.astro`).
-- **Docs scope for now:** mirror the README. Requirements, install, day to day, what verify checks. No separate per-topic guides yet.
+- **Docs scope for now:** mirror the README and the `docs/*.md` files it links to. How it works, requirements, install, day to day, networking, what verify checks.
 - **Install command follows the latest release (decided 2026-12-02 by Tista, replacing the earlier per-tag pin):** the site's install command, agent prompt and install.sh links use `releases/latest/download/install.sh`, and the site names no release as the one people install (top bar, breadcrumb, footer, 404 and share image say "latest" or nothing). A new product release needs no site change for install to keep working.
-- **Docs release:** the docs pages, fact source links and console screenshots still mirror the README at v0.1.1 (`DOCS_RELEASE` in `src/release.ts`), and say so on each docs page. The latest product release is v0.2.0 (2026-12-02), whose README was restructured into `docs/*.md` and adds LAN networking; re-mirroring the docs to it is separate work.
-- **Known limits in v0.1 (README facts; decided 2026-12-02 by Tista: the site has no limits section, because a release-numbered section like "Not in v0.1" goes stale as releases bump):** not yet installed against a real Cloudflare account (tunnel, Access application and login tested against stand-ins only); no in-browser console (use `incus exec`); Volumes is an empty state; `dir` storage driver with no per-instance disk quota; `upgrade` does not cover unit, firewall or install-step changes; Debian and Ubuntu only.
+- **Docs release:** the docs pages, fact source links and console screenshots mirror the README and `docs/*.md` at v0.2.0 (`DOCS_RELEASE` in `src/release.ts`, moved from v0.1.1 on 2026-12-02). Pages do not say what they mirror (Tista, 2026-12-02: a "this page mirrors … at v0.1.1" line was confusing and misleading); the source file of each page is recorded in `src/components/docs/pages.ts`. The v0.2.0 console captures are pixel-identical to the v0.1.1 ones.
+- **Known limits (the README's "Current limits" at v0.2.0; decided 2026-12-02 by Tista: the site has no limits section, because a release-numbered section like "Not in v0.1" goes stale as releases bump):** not yet installed against a real Cloudflare account (tunnel, Access application and login tested against stand-ins only); no in-browser console (use `incus exec`); Volumes is an empty state; `dir` storage driver with no per-instance disk quota; `upgrade` does not cover unit, firewall or install-step changes; Debian and Ubuntu only; LAN networking is IPv4 only, and the host reaches only LAN containers whose address is in the range (the docs Networking page states both, as part of how LAN networking works).
 - **Terminology:** LXC UI (product), `lxc-ui` (web app binary), `lxc-uictl` (admin program), Incus (engine), tenant, project, operator, the kit (Claude Code skill, commands and auditor agent), verify, Cloudflare Access, `cloudflared`.
 - **Undecided:** deploy target and production domain for this website.
 
@@ -61,7 +61,7 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 
 ## Evidence on Hand
 
-- `../lxc-ui/README.md`: architecture diagram, requirements, install phases, agent install prompt, day-to-day commands, verify checks, limits.
+- `../lxc-ui/README.md` and the `docs/` it links to (`install.md`, `operating.md`, `networking.md`, `security.md`, `development.md`): architecture diagram, requirements, install phases, agent install prompt, day-to-day commands, LAN networking, verify checks, limits.
 - `../lxc-ui/kit/`: the skill, five commands and the auditor agent.
 - The real console: `LXCUI_DEV_ADDR=127.0.0.1:8099 go test -run TestDevServer -timeout 0 ./internal/web` in `../lxc-ui` serves the real handlers against a fake daemon, so real screenshots can be taken.
 - `../lxc-ui/dist/`: release binaries for amd64 and arm64, `SHA256SUMS`, installer, kit tarball.

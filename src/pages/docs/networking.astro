@@ -1,0 +1,74 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Section from '../../components/docs/Section.astro';
+import Step from '../../components/docs/Step.astro';
+import Command from '../../components/docs/Command.astro';
+
+const choices = [
+	['LAN, fixed address (default)', 'An address from the tenant’s slice, prefilled with the first free one, plus the LAN’s prefix, gateway and DNS, written through <code class="lx-inline">cloud-init.network-config</code>. The image’s <code class="lx-inline">/cloud</code> variant is used for this.'],
+	['LAN, address from the LAN’s DHCP', 'The LAN’s own DHCP server picks.'],
+	['Private, behind NAT', 'The tenant’s bridge, as above.'],
+];
+---
+
+<Docs
+	id="networking"
+	title="Networking"
+	description="How LXC UI containers get their addresses: a private bridge behind NAT for each tenant by default, or the host's LAN for a tenant you trust on a private network."
+	lead="A container gets its address in one of two ways: privately, behind NAT on its tenant's own bridge, which is the default, or on the LAN itself, for a tenant the operator has granted it."
+	facts={[
+		{ label: 'Default', value: 'private, behind NAT', mono: false },
+		{ label: 'Tenant bridge', value: 'lxtN on 10.87.N.0/24' },
+		{ label: 'LAN network', value: 'lxcui-lan (macvlan)' },
+		{ label: 'Addresses per grant', value: '16 by default', mono: false },
+	]}
+>
+	<Section title="Private, behind NAT" id="private">
+		<p class="lx-body">Each tenant has its own Incus bridge <code class="lx-inline">lxtN</code> on <code class="lx-inline">10.87.N.0/24</code>. The engine's dnsmasq hands out addresses by DHCP and NATs traffic out through the host.</p>
+		<p class="lx-body">An ACL keeps tenants off each other's bridges, MAC and IPv4 filtering stops a container from borrowing another's address, and the host firewall lets containers reach only DHCP and DNS on their own bridge. This is the right choice on a public network.</p>
+	</Section>
+
+	<Section title="On the LAN" id="lan">
+		<p class="lx-body">On a private network the operator can let a tenant put containers on the LAN itself, in two steps on the host.</p>
+		<ol class="lx-steps">
+			<Step n={1} title="Give LAN networking a range" id="lan-enable">
+				<Command id="lan-enable-command" text="sudo lxc-uictl network lan enable --range 192.168.1.224/27 --dry-run" label="Copy the network lan enable command" />
+				<p>Run it with <code class="lx-inline lx-flag">--dry-run</code> first, then without. It reads the uplink, subnet, gateway and name servers from the kernel's default route, the uplink's address and the resolver (<code class="lx-inline">/run/systemd/resolve/resolv.conf</code> where systemd-resolved runs, so not <code class="lx-inline">127.0.0.53</code>). <code class="lx-inline lx-flag">--interface</code>, <code class="lx-inline lx-flag">--gateway</code> and <code class="lx-inline lx-flag">--dns</code> override what it finds.</p>
+				<p>It creates the Incus macvlan network <code class="lx-inline">lxcui-lan</code> on the uplink and records everything in <code class="lx-inline">/etc/lxc-ui/lan.json</code>.</p>
+				<div class="lx-callout lx-callout--warn">
+					<p>The range must lie outside the LAN's DHCP pool. lxc-ui cannot see the pool, so that part is on you. The uplink must be wired: macvlan does not work over Wi-Fi.</p>
+				</div>
+			</Step>
+			<Step n={2} title="Grant a tenant" id="lan-grant">
+				<Command id="lan-grant-command" text="sudo lxc-uictl tenant lan alice@example.com --grant" label="Copy the tenant lan grant command" />
+				<p>The tenant gets a slice of the range, 16 addresses unless <code class="lx-inline lx-flag">--addresses</code> says otherwise, and its launch form offers the LAN. <code class="lx-inline lx-flag">--revoke</code> undoes it.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="The launch form" id="launch-form">
+		<p class="lx-body">A granted tenant's launch form offers three networks:</p>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Choice</th><th scope="col">What the container gets</th></tr></thead>
+				<tbody>
+					{choices.map(([choice, gets]) => (
+						<tr><td class="lx-prose" data-label="Choice">{choice}</td><td class="lx-prose" data-label="What the container gets" set:html={gets} /></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</Section>
+
+	<Section title="Reaching LAN containers from the host" id="host-shim">
+		<p class="lx-body">A macvlan host cannot talk to its own macvlan containers over the uplink, so <code class="lx-inline">lxc-uictl</code> also creates <code class="lx-inline">lxcui-shim</code>, a macvlan interface of the host's on the same uplink. It takes the first address of the range and routes the rest of the range through itself, over rtnetlink, with no change to the host's own address or routes. <code class="lx-inline">lxc-ui-lan.service</code> puts it back at boot.</p>
+		<p class="lx-body">Containers that took a DHCP address outside the range are reachable from the LAN but not from the host. LAN networking is IPv4 only.</p>
+	</Section>
+
+	<Section title="Who to grant it" id="trust">
+		<div class="lx-callout lx-callout--warn">
+			<p>LAN containers are on the LAN: they can reach every device there, and the tenant ACL, the address filters and the host firewall's bridge rules do not apply to them. Grant LAN access only to tenants you trust on that network.</p>
+		</div>
+		<p class="lx-body"><code class="lx-inline">lxc-uictl verify</code> fails if a project can reach <code class="lx-inline">lxcui-lan</code> without a grant in <code class="lx-inline">lan.json</code>, and <code class="lx-inline">lxc-uictl repair tenancy</code> takes such access away.</p>
+	</Section>
+</Docs>

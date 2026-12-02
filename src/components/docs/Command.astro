@@ -15,10 +15,13 @@ interface Props {
 
 const { text, id, primary = false, block = false, label = 'Copy command' } = Astro.props;
 const buttonClass = ['lx-btn', primary && 'lx-btn--primary lx-btn--lg'].filter(Boolean).join(' ');
+// Where a narrow screen wraps the line, a flag such as --range stays whole
+// instead of breaking after its dashes. The copied text is unchanged.
+const words = text.split(' ');
 ---
 
 <div class:list={['lx-cmd', 'lx-cmd--site', block && 'lx-cmd--block']}>
-	{block ? <pre id={id}>{text}</pre> : <code id={id}>{text}</code>}
+	{block ? <pre id={id}>{text}</pre> : <code id={id}>{words.map((w, i) => <>{i > 0 && ' '}{w.startsWith('-') ? <span class="lx-flag">{w}</span> : w}</>)}</code>}
 	<button type="button" class={buttonClass} data-copy={id} aria-label={label} hidden>Copy</button>
 	<span class="lx-sr" data-copy-status aria-live="polite"></span>
 </div>

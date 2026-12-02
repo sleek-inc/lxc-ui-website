@@ -3,21 +3,25 @@ import Docs from '../../layouts/Docs.astro';
 import Section from '../../components/docs/Section.astro';
 import Step from '../../components/docs/Step.astro';
 
-const kit = [
-	['/lxc-status', 'sudo lxc-uictl status', 'Read only: engine, app, tunnel, tenants, last verification.'],
-	['/lxc-verify', 'sudo lxc-uictl verify', 'Runs the 19 checks. Offers <code class="lx-inline">lxc-uictl repair</code> when one fails.'],
-	['/lxc-tenant-add EMAIL', 'sudo lxc-uictl tenant add EMAIL', 'Previews with <code class="lx-inline">--dry-run</code>, then creates the project, bridge, certificate and login mapping.'],
-	['/lxc-tenant-remove EMAIL', 'sudo lxc-uictl tenant remove EMAIL', 'Previews what will be destroyed, then needs the project name typed (<code class="lx-inline">--confirm NAME</code>).'],
-	['/lxc-upgrade', 'sudo lxc-uictl upgrade', 'Checks the new release’s SHA-256, replaces the binaries, verifies, and rolls back on its own if a check fails.'],
-	['lxc-ui-auditor agent', 'reads logs and state', 'Reviews what changed and whether anything was edited by hand. Never writes.'],
+// Rows in the order docs/operating.md lists them. `command` is the Claude Code
+// command; the two LAN rows have none and run lxc-uictl directly.
+const rows: { id: string; command?: string; runs: string; effect: string }[] = [
+	{ id: 'lxc-status', command: '/lxc-status', runs: 'sudo lxc-uictl status', effect: 'Read only: engine, app, tunnel, tenants, last verification.' },
+	{ id: 'lxc-verify', command: '/lxc-verify', runs: 'sudo lxc-uictl verify', effect: 'Runs the 19 checks. Offers <code class="lx-inline">lxc-uictl repair</code> when one fails.' },
+	{ id: 'lxc-tenant-add', command: '/lxc-tenant-add EMAIL', runs: 'sudo lxc-uictl tenant add EMAIL', effect: 'Previews with <code class="lx-inline lx-flag">--dry-run</code>, then creates the project, bridge, certificate and login mapping.' },
+	{ id: 'lxc-tenant-remove', command: '/lxc-tenant-remove EMAIL', runs: 'sudo lxc-uictl tenant remove EMAIL', effect: 'Previews what will be destroyed, then needs the project name typed (<code class="lx-inline lx-flag">--confirm NAME</code>).' },
+	{ id: 'network-lan-enable', runs: 'sudo lxc-uictl network lan enable --range CIDR', effect: 'Puts a macvlan network on the host’s LAN and a host shim to it. See <a href="/docs/networking/#lan">networking</a>.' },
+	{ id: 'tenant-lan-grant', runs: 'sudo lxc-uictl tenant lan EMAIL --grant', effect: 'Lets one tenant launch containers onto the LAN, from its own slice of the range. <code class="lx-inline lx-flag">--revoke</code> undoes it.' },
+	{ id: 'lxc-upgrade', command: '/lxc-upgrade', runs: 'sudo lxc-uictl upgrade', effect: 'Checks the new release’s SHA-256, replaces the binaries, verifies, and rolls back on its own if a check fails.' },
+	{ id: 'lxc-ui-auditor', command: 'lxc-ui-auditor agent', runs: 'reads logs and state', effect: 'Reviews what changed and whether anything was edited by hand. Never writes.' },
 ];
 ---
 
 <Docs
 	id="day-to-day"
 	title="Day to day"
-	description="Running an LXC UI host: the five Claude Code commands, the auditor agent, and the one Cloudflare step that stays with you."
-	lead="Tenants use the web UI. Everything above a tenant runs through the kit in Claude Code on the host: five commands over lxc-uictl, and an auditor agent that never writes."
+	description="Running an LXC UI host: the five Claude Code commands, the auditor agent, the lxc-uictl calls for LAN access, and the one Cloudflare step that stays with you."
+	lead="Tenants use the web UI. Everything above a tenant runs through the kit in Claude Code on the host: five commands over lxc-uictl, and an auditor agent that never writes. Putting containers on the LAN takes two lxc-uictl calls of your own."
 	facts={[
 		{ label: 'Kit commands', value: '5' },
 		{ label: 'Auditor agent', value: 'lxc-ui-auditor' },
@@ -25,15 +29,19 @@ const kit = [
 		{ label: 'Cloudflare token on host', value: 'none', mono: false },
 	]}
 >
-	<Fragment slot="lead">Tenants use the web UI. Everything above a tenant runs through the kit in Claude Code on the host: five commands over <code class="lx-inline">lxc-uictl</code>, and an auditor agent that never writes.</Fragment>
+	<Fragment slot="lead">Tenants use the web UI. Everything above a tenant runs through the kit in Claude Code on the host: five commands over <code class="lx-inline">lxc-uictl</code>, and an auditor agent that never writes. Putting containers on the LAN takes two <code class="lx-inline">lxc-uictl</code> calls of your own.</Fragment>
 
-	<Section title="The kit" id="kit">
+	<Section title="The kit and lxc-uictl" id="kit">
 		<div class="lx-table-wrap">
 			<table class="lx-table lx-table--site lx-table--stack">
 				<thead><tr><th scope="col">In Claude Code</th><th scope="col">Runs</th><th scope="col">Effect</th></tr></thead>
 				<tbody>
-					{kit.map(([command, runs, effect]) => (
-						<tr id={command.replace(/^\//, '').split(' ')[0]}><td data-label="In Claude Code"><a class="lx-row-link" href={`#${command.replace(/^\//, '').split(' ')[0]}`}>{command}</a></td><td data-label="Runs">{runs}</td><td class="lx-prose" data-label="Effect" set:html={effect} /></tr>
+					{rows.map((r) => (
+						<tr id={r.id}>
+							<td data-label="In Claude Code"><a class="lx-row-link" href={`#${r.id}`}>{r.command ?? <><span aria-hidden="true">—</span><span class="lx-sr">No kit command</span></>}</a></td>
+							<td class="lx-cmd-cell" data-label="Runs">{r.runs.split(' ').map((w, i) => <>{i > 0 && ' '}{w.startsWith('-') ? <span class="lx-flag">{w}</span> : w}</>)}</td>
+							<td class="lx-prose" data-label="Effect" set:html={r.effect} />
+						</tr>
 					))}
 				</tbody>
 			</table>
@@ -47,7 +55,7 @@ const kit = [
 	<Section title="Adding a tenant" id="adding">
 		<ol class="lx-steps">
 			<Step n={1} title={`Run <code class="lx-inline">/lxc-tenant-add EMAIL</code>`} id="add-run">
-				<p>It previews with <code class="lx-inline">--dry-run</code>, then creates the project, bridge, certificate and login mapping.</p>
+				<p>It previews with <code class="lx-inline lx-flag">--dry-run</code>, then creates the project, bridge, certificate and login mapping.</p>
 			</Step>
 			<Step n={2} title="Add the email to the Access policy" id="add-access">
 				<p>In Cloudflare Zero Trust, as the <code class="lx-inline">todo</code> line says. The project exists before the email is allowed in.</p>
@@ -58,7 +66,7 @@ const kit = [
 	<Section title="Removing a tenant" id="removing">
 		<ol class="lx-steps">
 			<Step n={1} title={`Run <code class="lx-inline">/lxc-tenant-remove EMAIL</code>`} id="remove-run">
-				<p>It previews what will be destroyed, then needs the project name typed (<code class="lx-inline">--confirm NAME</code>). The app answers 403 to that person at once.</p>
+				<p>It previews what will be destroyed, then needs the project name typed (<code class="lx-inline lx-flag">--confirm NAME</code>). The app answers 403 to that person at once.</p>
 			</Step>
 			<Step n={2} title="Remove the email from the Access policy" id="remove-access">
 				<p>In Cloudflare Zero Trust, as the <code class="lx-inline">todo</code> line says. The app already refuses that person, whether or not the Access entry is gone yet.</p>
