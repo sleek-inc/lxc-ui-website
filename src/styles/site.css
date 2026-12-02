@@ -30,6 +30,8 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-variant-numeric
 .lx-topbar--site .lx-nav::-webkit-scrollbar{display:none}
 .lx-topbar--site .lx-nav a{white-space:nowrap}
 .lx-topbar--site .lx-topbar-end{display:flex;font-size:13px;line-height:20px}
+.lx-topbar--site .lx-topbar-release{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-muted);text-decoration:none}
+.lx-topbar--site .lx-topbar-release:hover{color:var(--ink);text-decoration:underline}
 @media (max-width:640px){
   .lx-topbar.lx-topbar--site{display:grid;grid-template-columns:1fr auto;grid-template-rows:var(--site-topbar-height) 44px;height:auto;gap:0}
   .lx-topbar--site .lx-brand{grid-column:1;grid-row:1}

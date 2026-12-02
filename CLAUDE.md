@@ -16,7 +16,7 @@ npm run preview   # serve the built dist/
 node scripts/render-assets.mjs   # re-render the share image, favicon.ico and app icons into public/
 ```
 
-`scripts/render-assets.mjs` drives Chromium through Playwright, which is not a dependency (cloud sessions have it preinstalled). Run it after changing `public/favicon.svg`, the release pin in `src/release.ts`, or the landing page's headline, lead or first three facts, and commit the images.
+`scripts/render-assets.mjs` drives Chromium through Playwright, which is not a dependency (cloud sessions have it preinstalled). Run it after changing `public/favicon.svg` or the landing page's headline, lead or first three facts, and commit the images.
 
 There are no tests, linter or formatter configured. `npm run astro check` would type-check, but `@astrojs/check` is not a dependency yet.
 
@@ -29,7 +29,7 @@ Always use [Conventional Commits](https://www.conventionalcommits.org/): `<type>
 The product repo is checked out at `../lxc-ui`. Treat it as the source of truth for everything this site says:
 
 - `../lxc-ui/README.md` holds every product fact: architecture, requirements, the install command, install phases, the Claude Code kit commands, the 19 verify checks, and the "Not in v0.1" limits. Docs on this site mirror the README for now; they must not claim more than the README does.
-- The install command is pinned to a release tag (currently `v0.1.1`). When the product's release changes, the pin on this site must change with it.
+- The install command always fetches the installer from the latest GitHub release (`releases/latest/download/install.sh`, Tista's decision of 2026-12-02), so a new product release needs no change for install to work. The docs pages still mirror the README at `DOCS_RELEASE` in `src/release.ts` (currently `v0.1.1`); move it when the docs are re-mirrored from a newer README.
 - The console's design system is binding for this site: `../lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json` (the copy at `../lxc-ui/internal/web/testdata/tokens.json`). The user allows reworking it for the website, but the console and site should remain one brand.
 - Real console screenshots can be taken by running the console's dev server from `../lxc-ui`: `LXCUI_DEV_ADDR=127.0.0.1:8099 go test -run TestDevServer -timeout 0 ./internal/web`.
 

@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import { DOCS } from '../components/docs/pages';
-import { RELEASE } from '../release';
 
 // Every page on the site, for the list and for the closest-match hint.
 const pages = [{ href: '/', label: 'Overview' }, ...DOCS.map((p) => ({ href: p.href, label: p.label }))];
@@ -18,7 +17,7 @@ const pages = [{ href: '/', label: 'Overview' }, ...DOCS.map((p) => ({ href: p.h
 
 		<div class="lx-empty">
 			<h2>No page at <span data-path>this address</span></h2>
-			<p>The address may be mistyped, or the page may have moved. This site documents LXC&nbsp;UI {RELEASE}.</p>
+			<p>The address may be mistyped, or the page may have moved.</p>
 			<p data-closest hidden>Closest match: <a href="/"></a> <code class="lx-inline"></code></p>
 			<a class="lx-btn lx-btn--lg" href="/">Go to the overview</a>
 		</div>

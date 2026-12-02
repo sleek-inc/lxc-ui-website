@@ -21,7 +21,7 @@ Their job on the site: decide whether LXC UI is safe enough to put on their mach
 
 LXC UI (repo: `sleek-inc/lxc-ui`) is a multi-tenant web console for LXC containers on any Linux host. Each tenant logs in through Cloudflare Access and manages their own containers (launch, start, stop, snapshot, delete) inside one project, and sees nothing else. The operator adds and removes tenants, checks health and upgrades from a terminal, through Claude Code and one admin program, `lxc-uictl`.
 
-This website is the product's marketing and documentation site. Success means a visitor **runs the installer** (the pinned `curl … | sudo bash` line, or the "Let an agent do it" prompt pasted into Claude Code). **GitHub is the secondary path**, the trust route for people who read the code before they run it.
+This website is the product's marketing and documentation site. Success means a visitor **runs the installer** (the `curl … | sudo bash` line, or the "Let an agent do it" prompt pasted into Claude Code). **GitHub is the secondary path**, the trust route for people who read the code before they run it.
 
 ## Positioning
 
@@ -38,7 +38,7 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 
 - Host: Debian 13 or Ubuntu 24.04 on x86_64 or aarch64, with systemd and cgroup v2 (the tested paths). Debian 12 and Ubuntu 22.04 take Incus from Zabbly; that path has not been run end to end.
 - Prerequisites: root through `sudo`; a domain on Cloudflare with Zero Trust enabled and a hostname for the console; a one-time, scoped Cloudflare API token that is stored nowhere; Claude Code on the host for day-to-day administration.
-- Install: one pinned command, `curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash`. It asks for hostname, first admin email and API token, runs seven phases (Preflight, Packages, Engine, App, Edge, Claude Code kit, Verify), and is idempotent.
+- Install: one command, `curl -fsSL https://github.com/sleek-inc/lxc-ui/releases/latest/download/install.sh | sudo bash`. It always fetches the installer from the latest GitHub release; each release ships `install.sh` pinned to itself, so the script installs exactly that release after checking its SHA-256. It asks for hostname, first admin email and API token, runs seven phases (Preflight, Packages, Engine, App, Edge, Claude Code kit, Verify), and is idempotent.
 - Alternative install: paste the README's "Let an agent do it" prompt into Claude Code on the host.
 - Day to day: Claude Code commands `/lxc-status`, `/lxc-verify`, `/lxc-tenant-add`, `/lxc-tenant-remove`, `/lxc-upgrade`, plus the read-only `lxc-ui-auditor` agent. One step always stays with the operator: adding or removing an email in the Cloudflare Access policy, printed as a `todo` line.
 - The product repo lives next to this one at `../lxc-ui`; its README is the source of truth for every product fact on this site.
@@ -47,7 +47,8 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 
 - **Site stack:** Astro (TypeScript), Node 22.23.4+. Currently a bare scaffold (`src/pages/index.astro`).
 - **Docs scope for now:** mirror the README. Requirements, install, day to day, what verify checks. No separate per-topic guides yet.
-- **Current release:** v0.1.1. Install commands and URLs are pinned to a release tag; the site must keep that pin in step with the product's README.
+- **Install command follows the latest release (decided 2026-12-02 by Tista, replacing the earlier per-tag pin):** the site's install command, agent prompt and install.sh links use `releases/latest/download/install.sh`, and the site names no release as the one people install (top bar, breadcrumb, footer, 404 and share image say "latest" or nothing). A new product release needs no site change for install to keep working.
+- **Docs release:** the docs pages, fact source links and console screenshots still mirror the README at v0.1.1 (`DOCS_RELEASE` in `src/release.ts`), and say so on each docs page. The latest product release is v0.2.0 (2026-12-02), whose README was restructured into `docs/*.md` and adds LAN networking; re-mirroring the docs to it is separate work.
 - **Known limits in v0.1 (README facts; decided 2026-12-02 by Tista: the site has no limits section, because a release-numbered section like "Not in v0.1" goes stale as releases bump):** not yet installed against a real Cloudflare account (tunnel, Access application and login tested against stand-ins only); no in-browser console (use `incus exec`); Volumes is an empty state; `dir` storage driver with no per-instance disk quota; `upgrade` does not cover unit, firewall or install-step changes; Debian and Ubuntu only.
 - **Terminology:** LXC UI (product), `lxc-ui` (web app binary), `lxc-uictl` (admin program), Incus (engine), tenant, project, operator, the kit (Claude Code skill, commands and auditor agent), verify, Cloudflare Access, `cloudflared`.
 - **Undecided:** deploy target and production domain for this website.
@@ -73,4 +74,4 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 2. **Trust is earned by reading.** The visitor's next step after the install line is the code: the script, the checks, the repo. Make reading it easy.
 3. **Honest about the release.** Nothing on the site claims more than the README; the site does not carry a separate limits section (Tista, 2026-12-02).
 4. **One source of truth.** Product facts come from `../lxc-ui`'s README and release; the site never runs ahead of what the product has tested.
-5. **Install is the primary action.** The pinned command is always one copy away; GitHub is the path for those who want to check first.
+5. **Install is the primary action.** The install command is always one copy away; GitHub is the path for those who want to check first.

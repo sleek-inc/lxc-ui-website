@@ -4,7 +4,7 @@
 //   icon-192.png, icon-512.png  web manifest icons
 //   favicon.ico          32×32, for clients that ignore favicon.svg
 //
-// Run it after changing favicon.svg, the release pin in src/release.ts, or
+// Run it after changing favicon.svg or
 // the landing page's headline or facts:
 //
 //   node scripts/render-assets.mjs
@@ -24,9 +24,9 @@ const { chromium } = require('playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = (p) => fileURLToPath(new URL(p, pathToFileURL(root)));
 
-const releaseSource = await readFile(out('src/release.ts'), 'utf8');
-const RELEASE = releaseSource.match(/export const RELEASE = '([^']+)'/)?.[1];
-if (!RELEASE) throw new Error('RELEASE not found in src/release.ts');
+// The image names no release: the install command always fetches the latest
+// one, so a release tag here would go stale (Tista, 2026-12-02).
+const SOURCE = 'github.com/sleek-inc/lxc-ui';
 
 // The landing page's h1, the first sentence of its lead, and three of its
 // facts (src/pages/index.astro).
@@ -61,7 +61,7 @@ ${tokens}
 </style>
 </head>
 <body>
-<header><span class="mark">lxc-ui</span><span class="rel">${RELEASE}</span></header>
+<header><span class="mark">lxc-ui</span><span class="rel">${SOURCE}</span></header>
 <main>
   <div><h1>${headline}</h1><p>${lead}</p></div>
   <dl>${facts.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -104,7 +104,7 @@ try {
 	await browser.close();
 }
 
-console.log(`Rendered social-preview.png (${RELEASE}), apple-touch-icon.png, icon-192.png, icon-512.png and favicon.ico into public/.`);
+console.log(`Rendered social-preview.png, apple-touch-icon.png, icon-192.png, icon-512.png and favicon.ico into public/.`);
 
 /** An ICO file holding one PNG image, which every current browser reads. */
 function icoFromPng(png, size) {
