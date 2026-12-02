@@ -252,7 +252,7 @@ This file records the system as built on the landing page (2026-12-01), refreshe
 **Key Characteristics:**
 - One brand with the console: same tokens, same component vocabulary, same mono wordmark `lxc-ui`.
 - Facts set as console properties: uppercase mono label, mono value, one sans line of explanation.
-- One primary action per screen, in accent blue: on the landing page it is Copy on the pinned install command.
+- One primary action per screen, in accent blue: on the landing page it is Copy on the install command.
 - Flat. Depth comes from ground, surface and sunk tones and hairline borders, never shadows.
 - Light and dark follow the OS, exactly as the console does.
 - System fonts only. No web fonts, no third-party assets.
@@ -311,14 +311,14 @@ Site steps the build added:
 - **Data Large** (mono 400, 14px/22px): site table cells and the agent-prompt block.
 - **Source** (mono 400, 12px/16px): the repository path and `verify:` lines under a fact.
 
-The crumbs and the top-bar release tag are set at 13px/20px on the site (the console's are 12px/16px), so they read beside the larger site type.
+The crumbs and the top-bar release link are set at 13px/20px on the site (the console's are 12px/16px), so they read beside the larger site type.
 
 ### Named Rules
 **The Mono Is Data Rule.** Monospace sets things a reader could type, copy or compare: commands, paths, users, ports, check names. It never sets a sentence, a headline or decoration.
 
 ## Layout
 
-Content sits in the console's 1200px column (`content-max`), centred, with a 16px gutter on phones and 24px from 768px up. The console's spacing scale (4, 8, 12, 16, 24, 32px) runs every component; the site adds 48, 64 and 96px for the gaps between landing-page sections, with more space above a heading than below it. The landing page is a single column of console-like blocks: top bar, breadcrumb, headline, lead, command line, then sections reached from a tab row. Property lists run three columns at 1024px and up, two at 640px, one below. From 640px up, command lines stay on one line and scroll horizontally inside themselves with the Copy button kept in view; below 640px they wrap, breaking anywhere, so the pinned tag and `| sudo bash` are visible before anyone copies (Tista's choice, 2026-12-01). Nothing scrolls the page sideways at 390px.
+Content sits in the console's 1200px column (`content-max`), centred, with a 16px gutter on phones and 24px from 768px up. The console's spacing scale (4, 8, 12, 16, 24, 32px) runs every component; the site adds 48, 64 and 96px for the gaps between landing-page sections, with more space above a heading than below it. The landing page is a single column of console-like blocks: top bar, breadcrumb, headline, lead, command line, then sections reached from a tab row. Property lists run three columns at 1024px and up, two at 640px, one below. From 640px up, command lines stay on one line and scroll horizontally inside themselves with the Copy button kept in view; below 640px they wrap, breaking anywhere, so the installer's URL and `| sudo bash` are visible before anyone copies (Tista's choice, 2026-12-01). Nothing scrolls the page sideways at 390px.
 
 As built: the first screen opens 48px below the top bar (32px below 640px) with 20px between crumbs, headline, lead and the action row, and 32px before the tab row. The action row puts the command line (at least 32rem, the whole row below 640px) and the large default button side by side and wraps them when they do not fit. Sections start 96px apart (64px below 640px); within a section the heading block (12px between heading and its muted sentence) sits 24px above its content, and sub-blocks such as screenshots, the agent prompt and "After the install" start 32px further down. The site uses 20px (`space-5`) where a block's inner left edge needs to clear a Hairline: fact padding, the command line's left padding, the callout's sides, the hero gap. Breakpoints are 640px (phone layout), 768px (gutter, tabs), 900px (request path) and 1024px (three-column grids). Prose measures are 62ch for the lead, 68ch for body and captions, 72ch for property values and 78ch for callouts.
 
@@ -335,7 +335,7 @@ Gently rounded and consistent: 4px for copy targets and keyboard hints, 6px for 
 
 ## Components
 
-The site reuses the console's components by their class vocabulary (`lx-` in the console). Site-only variants are noted. Product facts that components display (the release tag, the install URL and command, links into the repository at the release) all derive from one pin in `src/release.ts`; a new release changes that line, never a component.
+The site reuses the console's components by their class vocabulary (`lx-` in the console). Site-only variants are noted. Product facts that components display (the install URL and command, the latest-release link, links into the repository) all derive from `src/release.ts`. The install command always fetches `releases/latest/download/install.sh` and no component names the release people install (Tista, 2026-12-02), so a new product release changes nothing on the site. `DOCS_RELEASE` there names the README tag the docs mirror and that source links point into.
 
 ### Buttons
 - **Shape:** 6px radius, 32px tall, 12px side padding, Body UI medium (500).
@@ -358,10 +358,10 @@ Uppercase mono Label over a mono value. In docs it is the console's two-column `
 **Site variant:** the console's two-column list with a Hairline rule above and 24px padding, a 16px row gap and 32px column gap. Labels sit on the 26px line; values are sentences in Body type (sans 16px/26px, at most 72ch) with mono only on the words a reader could type. Below 640px it becomes one column, each label 12px below the previous value. Used for "Every request / Every tenant" and the install requirements.
 
 ### Facts grid (site)
-The landing page's lead component: the security claim as properties. Each fact is a Label, then the value in Fact type 4px below, then one Body UI sentence in Muted Ink, then a source line: the repository path in Source type (mono 12px/16px), Muted Ink, linking to that file at the pinned release and turning Console Blue on hover. A fact that a verify check covers adds a second Source line, `verify: <group>`, linking to that group in the checks table. Each fact has 20px vertical padding, 24px right padding and a Hairline rule below; the grid runs three columns at 1024px and up, two at 640px, one below. Values wrap anywhere so a long socket path never widens the page.
+The landing page's lead component: the security claim as properties. Each fact is a Label, then the value in Fact type 4px below, then one Body UI sentence in Muted Ink, then a source line: the repository path in Source type (mono 12px/16px), Muted Ink, linking to that file at the docs release and turning Console Blue on hover. A fact that a verify check covers adds a second Source line, `verify: <group>`, linking to that group in the checks table. Each fact has 20px vertical padding, 24px right padding and a Hairline rule below; the grid runs three columns at 1024px and up, two at 640px, one below. Values wrap anywhere so a long socket path never widens the page.
 
 ### Navigation
-The console's top bar: Surface White, Hairline bottom border, mono `lxc-ui` wordmark at the left, nav links in Muted Ink that turn Ink on hover; the current item is Ink, semibold, with a 2px accent underline. The site's bar is 56px tall (the console's is 48px), its wordmark is Mark type (15px, the console's is 14px), and it ends with the release tag in mono 13px/20px Muted Ink and a default GitHub button. Below 640px the bar becomes two rows: wordmark, release and GitHub on the 56px row, then the links on their own 44px row under a Hairline, bled to the screen edges and scrolling sideways with no visible scrollbar, the way the console's top bar scrolls.
+The console's top bar: Surface White, Hairline bottom border, mono `lxc-ui` wordmark at the left, nav links in Muted Ink that turn Ink on hover; the current item is Ink, semibold, with a 2px accent underline. The site's bar is 56px tall (the console's is 48px), its wordmark is Mark type (15px, the console's is 14px), and it ends with a "latest release" link to the product's latest GitHub release, in mono 13px/20px Muted Ink with a 44px hit area, turning Ink and underlined on hover (it replaced a static `v0.1.1` tag on 2026-12-02), and a default GitHub button. Below 640px the bar becomes two rows: wordmark, release link and GitHub on the 56px row, then the links on their own 44px row under a Hairline, bled to the screen edges and scrolling sideways with no visible scrollbar, the way the console's top bar scrolls.
 
 ### Tabs
 The console's tab row: Muted Ink links on a Hairline baseline, the current one Ink with a 2px accent underline.
@@ -381,10 +381,10 @@ Tinted by meaning with a leading mono `i`, `!` or `×`, as in the console. The s
 As in the console: dashed Strong Hairline outline, Surface White, 10px radius. The site uses one, on the 404 page. The "Not in v0.1" limits grid that rendered each limit as one was removed on 2026-12-02 (Tista: a release-numbered section goes stale as releases bump), along with its landing section, its in-page tab, the Limits top-bar item and the `/docs/limits/` page.
 
 ### Footer (site)
-Surface White with a Hairline top border, 96px below the last section. One row that wraps, in mono 13px/20px Muted Ink, 32px vertical padding and the page gutter at the sides: the wordmark and release in Ink, semibold, then links into the repository at the release (repository, install.sh, README, the release) plus the MIT license on `main` (the v0.1.1 tag has no LICENSE file), that turn Ink on hover, then the copyright line taken verbatim from LICENSE.
+Surface White with a Hairline top border, 96px below the last section. One row that wraps, in mono 13px/20px Muted Ink, 32px vertical padding and the page gutter at the sides: the wordmark in Ink, semibold, then links into the repository (repository, the latest release, install.sh from the latest release) plus the MIT license on `main` (the v0.1.1 tag has no LICENSE file), that turn Ink on hover, then the copyright line taken verbatim from LICENSE.
 
 ### Screenshots
-Real captures of the console from the `lxc-ui` dev server at the pinned release, in the theme that matches the page, with a caption saying they show the dev server's test data. Never a drawn or mocked console. Each is a `picture` with four captures: 390px-wide captures below 640px, desktop captures above, and the dark capture of each under `prefers-color-scheme: dark`. The image sits on Surface White in a 1px Hairline frame with the large radius and no device chrome, loads lazily, and carries a full description as its alt text. One Caption (sans 13px/20px, Muted Ink, at most 68ch) follows a set of captures and names the release, the dev server and the test tenant.
+Real captures of the console from the `lxc-ui` dev server at the docs release (`DOCS_RELEASE`), in the theme that matches the page, with a caption saying they show the dev server's test data. Never a drawn or mocked console. Each is a `picture` with four captures: 390px-wide captures below 640px, desktop captures above, and the dark capture of each under `prefers-color-scheme: dark`. The image sits on Surface White in a 1px Hairline frame with the large radius and no device chrome, loads lazily, and carries a full description as its alt text. One Caption (sans 13px/20px, Muted Ink, at most 68ch) follows a set of captures and names the release, the dev server and the test tenant.
 
 ### Docs pages (the runbook)
 Approved 2026-12-01 (layout B, "runbook"); the contract is in `.impeccable/surfaces/src-layouts-docs-astro.md`, the classes in `src/styles/docs.css`. Every docs page is the same runbook, top to bottom:
@@ -395,7 +395,7 @@ Approved 2026-12-01 (layout B, "runbook"); the contract is in `.impeccable/surfa
 - **Step title (docs addition):** sans 600, 17px/24px, between Body and Title; used only for step names.
 - **Body:** 880px column; prose at Body (16px/26px) and 68ch; callouts take Body type in docs; section headings are Title (20px) and link to themselves.
 - **Tables:** the site table in the console panel. A row's first cell links to the row (kit commands, verify groups). Command cells never wrap; below 640px docs tables stack, each row a block and each cell led by its column's Label.
-- **Foot:** a muted line naming the README section the page mirrors, linked at the pinned release, then Previous and Next as Surface tiles with a Label over the page name.
+- **Foot:** a muted line naming the README section the page mirrors, linked at the docs release, then Previous and Next as Surface tiles with a Label over the page name.
 
 ### Not found (site: `404.astro`)
 The console's own not-found page, at reading scale: mono crumbs (`lxc-ui / not found`), a Headline h1 "Not found", then the console's empty state (dashed Strong Hairline, Surface White, 10px radius, 24px padding). Its heading is Title Small and names the address that was asked for in Data-type mono ("No page at `/docs/instal`"), wrapping anywhere; without the script it reads "No page at this address". Below it one Body sentence in Muted Ink, then, when an address is within three edits of a page's path or last segment, a "Closest match:" line with that page's link and its path in mono, then a default large "Go to the overview" button, as the console offers "Go to instances". No primary button and no status colour: a missing page is not an error state the product reported. Under it, "Pages on this site" (Title) lists every page as a Hairline-ruled row, the page's name as a link at the left and its path in Data type, Muted Ink, at the right. The column is 880px, like the docs body; the page opens 48px below the top bar (32px below 640px). It carries `noindex` and no canonical link.
@@ -403,7 +403,7 @@ The console's own not-found page, at reading scale: mono crumbs (`lxc-ui / not f
 ### Icons and share image (site)
 The favicon keeps the scaffold's mark, a square outline inside a rounded square, recoloured from `#111`/`#fff` to the tokens: an Ink (#111827) tile with a Surface White outline, and under `prefers-color-scheme: dark` an Ink dark (#e8ecf5) tile with a Cool Ground dark (#0d1322) outline, so it inverts with the OS the way the console does. `favicon.ico` (32px) is its light variant for clients that ignore SVG. `apple-touch-icon.png` (180px) and the manifest icons (192px, 512px, maskable) are the same mark full bleed on Ink, the square inside the central 50% so the platform's mask never clips it.
 
-The share image (`social-preview.png`, 1200×630, light) is the landing page's first screen recomposed for a link preview: a Surface White bar with a 2px Hairline baseline holding the `lxc-ui` wordmark (mono 600, 32px) and the release (mono 26px, Muted Ink); then on Cool Ground the landing h1 in Display weight and tracking at 70px, two lines; the lead's first sentence at 26px in Muted Ink; and three landing facts (Label over a mono 30px value) above a 2px Hairline. It shows no button and no command, since nothing in an image can be copied. `scripts/render-assets.mjs` renders every raster above from `favicon.svg`, `tokens.css` and the release pin, so a new release or a new headline means running it again; the rasters bake in the rendering machine's system fonts.
+The share image (`social-preview.png`, 1200×630, light) is the landing page's first screen recomposed for a link preview: a Surface White bar with a 2px Hairline baseline holding the `lxc-ui` wordmark (mono 600, 32px) and `github.com/sleek-inc/lxc-ui` (mono 26px, Muted Ink; it showed the release until 2026-12-02); then on Cool Ground the landing h1 in Display weight and tracking at 70px, two lines; the lead's first sentence at 26px in Muted Ink; and three landing facts (Label over a mono 30px value) above a 2px Hairline. It shows no button and no command, since nothing in an image can be copied. `scripts/render-assets.mjs` renders every raster above from `favicon.svg` and `tokens.css`, so a new headline means running it again (a new release does not); the rasters bake in the rendering machine's system fonts.
 
 ### Page head (site)
 Every page sets its title as `<page> · LXC UI`, its own description, and the same Open Graph and `summary_large_image` card tags pointing at the share image. `theme-color` follows the top bar: Surface White (#ffffff) in light, Surface dark (#151c2e) in dark. Canonical links, `og:url` and the absolute share image URL derive from `site` in `astro.config.mjs`, the production domain `https://lxc-ui.sleek-inc.app` (Tista's choice, 2026-12-01).
@@ -413,9 +413,9 @@ Every page sets its title as `<page> · LXC UI`, its own description, and the sa
 ### Do:
 - **Do** take every token from the console's `tokens.json`; add site tokens only where the console has none, and record them here.
 - **Do** set every security claim as a fact with its user, socket, port, file or check, in mono, with a link to where it can be confirmed.
-- **Do** keep the pinned install command one copy away, with Copy as the screen's only filled button.
+- **Do** keep the install command one copy away, with Copy as the screen's only filled button.
 - **Do** support light and dark through `prefers-color-scheme`, plus `data-theme` overrides, exactly like `tokens.css`.
-- **Do** use real console screenshots from the dev server at the pinned release, captioned as test data.
+- **Do** use real console screenshots from the dev server at the docs release, captioned as test data.
 
 ### Don't:
 - **Don't** add web fonts, icon fonts or third-party assets without asking the user first.

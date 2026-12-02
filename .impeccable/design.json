@@ -623,7 +623,7 @@
       "name": "Primary Button (large)",
       "kind": "button",
       "refersTo": "button-primary-large",
-      "description": "Copy on the pinned install command: the one filled button per screen.",
+      "description": "Copy on the install command: the one filled button per screen.",
       "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Copy</button>",
       "css": ".ds-btn{display:inline-flex;align-items:center;height:44px;padding:0 18px;font:500 15px/20px var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out,border-color .12s ease-out}.ds-btn-primary{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-btn{transition:none}}"
     },
@@ -640,7 +640,7 @@
       "kind": "custom",
       "refersTo": "command-line",
       "description": "The signature component: one scrolling line with a muted $ and Copy kept in view; Copied shows in ok green.",
-      "html": "<div class=\"ds-cmd\"><code>curl -fsSL https://raw.githubusercontent.com/sleek-inc/lxc-ui/v0.1.1/install.sh | sudo bash</code><button class=\"ds-copy\" type=\"button\" onclick=\"this.toggleAttribute('data-copied');this.textContent=this.hasAttribute('data-copied')?'Copied':'Copy'\">Copy</button></div>",
+      "html": "<div class=\"ds-cmd\"><code>curl -fsSL https://github.com/sleek-inc/lxc-ui/releases/latest/download/install.sh | sudo bash</code><button class=\"ds-copy\" type=\"button\" onclick=\"this.toggleAttribute('data-copied');this.textContent=this.hasAttribute('data-copied')?'Copied':'Copy'\">Copy</button></div>",
       "css": ".ds-cmd{display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;overflow:hidden;font:400 16px/24px var(--font-mono);background:var(--surface-sunk);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--ink)}.ds-cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:8px 0;font:inherit}.ds-cmd code::before{content:\"$ \";color:var(--ink-muted)}.ds-copy{flex:none;height:44px;padding:0 18px;font:500 15px/20px var(--font-sans);color:var(--on-accent);background:var(--accent);border:1px solid var(--accent);border-radius:var(--radius-md);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out,border-color .12s ease-out}.ds-copy[data-copied]{color:var(--ok);background:var(--ok-tint);border-color:var(--ok)}.ds-copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (max-width:640px){.ds-cmd{align-items:flex-start;font-size:14px;line-height:20px;padding-left:12px;gap:12px}.ds-cmd code{white-space:normal;overflow-wrap:anywhere;overflow-x:visible;padding:12px 0}}"
     },
     {
@@ -663,8 +663,8 @@
       "name": "Top Bar",
       "kind": "nav",
       "refersTo": "topbar",
-      "description": "The console top bar at 56px: mono wordmark, nav with accent underline, release tag and GitHub.",
-      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\">lxc-ui</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Install</a><a href=\"#\">Verify</a></nav><div class=\"ds-end\"><span>v0.1.1</span><a class=\"ds-gh\" href=\"#\">GitHub</a></div></header>",
+      "description": "The console top bar at 56px: mono wordmark, nav with accent underline, latest-release link and GitHub.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\">lxc-ui</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Install</a><a href=\"#\">Verify</a></nav><div class=\"ds-end\"><a href=\"#\">latest release</a><a class=\"ds-gh\" href=\"#\">GitHub</a></div></header>",
       "css": ".ds-topbar{display:flex;align-items:stretch;gap:16px;height:56px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);font:400 14px/20px var(--font-sans)}.ds-brand{display:flex;align-items:center;margin-right:16px;font:600 15px/20px var(--font-mono);color:var(--ink);text-decoration:none}.ds-nav{display:flex;gap:4px}.ds-nav a{display:flex;align-items:center;padding:0 12px;color:var(--ink-muted);text-decoration:none;border-bottom:2px solid transparent}.ds-nav a:hover{color:var(--ink)}.ds-nav a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}.ds-end{margin-left:auto;display:flex;align-items:center;gap:12px;font:400 13px/20px var(--font-mono);color:var(--ink-muted)}.ds-gh{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:500 13px/20px var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md);text-decoration:none}.ds-gh:hover{background:var(--surface-sunk)}.ds-nav a:focus-visible,.ds-gh:focus-visible,.ds-brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
@@ -698,7 +698,7 @@
     "keyCharacteristics": [
       "One brand with the console: same tokens, same component vocabulary, same mono wordmark `lxc-ui`.",
       "Facts set as console properties: uppercase mono label, mono value, one sans line of explanation.",
-      "One primary action per screen, in accent blue: on the landing page it is Copy on the pinned install command.",
+      "One primary action per screen, in accent blue: on the landing page it is Copy on the install command.",
       "Flat. Depth comes from ground, surface and sunk tones and hairline borders, never shadows.",
       "Light and dark follow the OS, exactly as the console does.",
       "System fonts only. No web fonts, no third-party assets."
@@ -728,9 +728,9 @@
     "dos": [
       "**Do** take every token from the console's `tokens.json`; add site tokens only where the console has none, and record them here.",
       "**Do** set every security claim as a fact with its user, socket, port, file or check, in mono, with a link to where it can be confirmed.",
-      "**Do** keep the pinned install command one copy away, with Copy as the screen's only filled button.",
+      "**Do** keep the install command one copy away, with Copy as the screen's only filled button.",
       "**Do** support light and dark through `prefers-color-scheme`, plus `data-theme` overrides, exactly like `tokens.css`.",
-      "**Do** use real console screenshots from the dev server at the pinned release, captioned as test data."
+      "**Do** use real console screenshots from the dev server at the docs release, captioned as test data."
     ],
     "donts": [
       "**Don't** add web fonts, icon fonts or third-party assets without asking the user first.",

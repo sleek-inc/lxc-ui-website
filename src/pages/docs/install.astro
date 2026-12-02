@@ -3,7 +3,7 @@ import Docs from '../../layouts/Docs.astro';
 import Section from '../../components/docs/Section.astro';
 import Step from '../../components/docs/Step.astro';
 import Command from '../../components/docs/Command.astro';
-import { INSTALL_COMMAND, INSTALL_URL, RELEASE, atRelease } from '../../release';
+import { INSTALL_COMMAND, INSTALL_URL, LATEST_RELEASE_URL } from '../../release';
 
 const agentPrompt = `Install lxc-ui on this machine. I have sudo.
 
@@ -19,10 +19,10 @@ From then on, administer this machine only through the lxc-ui skill and its comm
 <Docs
 	id="install"
 	title="Install"
-	description={`Install LXC UI ${RELEASE} with one pinned command: what it asks for, its seven phases, and how to let Claude Code run it for you.`}
-	lead={`One pinned command. The script installs exactly ${RELEASE} after checking its SHA-256, and it is idempotent: run it again and it repairs drift and changes nothing else.`}
+	description={`Install the latest LXC UI release with one command: what it asks for, its seven phases, and how to let Claude Code run it for you.`}
+	lead={`One command, always the latest release. The script installs exactly the release it came from after checking its SHA-256, and it is idempotent: run it again and it repairs drift and changes nothing else.`}
 	facts={[
-		{ label: 'Release', value: RELEASE },
+		{ label: 'Release', value: 'latest' },
 		{ label: 'Asks for', value: 'hostname, email, token' },
 		{ label: 'Phases', value: '7' },
 		{ label: 'Ends with', value: 'lxc-uictl verify' },
@@ -30,7 +30,7 @@ From then on, administer this machine only through the lxc-ui skill and its comm
 >
 	<Fragment slot="command">
 		<Command id="install-command" text={INSTALL_COMMAND} primary label="Copy the install command" />
-		<p class="lx-docs-aside">Read it first: <a href={atRelease('install.sh')}>install.sh at {RELEASE}</a>. Check the <a href="/docs/requirements/">requirements</a> before you run it.</p>
+		<p class="lx-docs-aside">Read it first: <a href={INSTALL_URL}>install.sh</a> from the <a href={LATEST_RELEASE_URL}>latest release</a>. Check the <a href="/docs/requirements/">requirements</a> before you run it.</p>
 	</Fragment>
 
 	<Section title="The seven phases" id="phases">

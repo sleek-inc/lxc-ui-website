@@ -1,5 +1,5 @@
 // The docs pages, in reading order. Each mirrors one section of the product
-// README at the pinned release; `readme` is that section's anchor.
+// README at DOCS_RELEASE (src/release.ts); `readme` is that section's anchor.
 export type DocId = 'how-it-works' | 'requirements' | 'install' | 'day-to-day' | 'verify';
 
 export interface DocPage {

@@ -1,5 +1,5 @@
 ---
-import { RELEASE, REPO } from '../release';
+import { REPO, LATEST_RELEASE_URL } from '../release';
 
 export type NavItem = 'overview' | 'install' | 'day-to-day' | 'verify';
 
@@ -26,7 +26,7 @@ const items: { id: NavItem; label: string; href: string }[] = [
 		))}
 	</nav>
 	<div class="lx-topbar-end">
-		<span title="The release this site documents">{RELEASE}</span>
+		<a class="lx-topbar-release" href={LATEST_RELEASE_URL} title="The install command always fetches this release">latest release</a>
 		<a class="lx-btn" href={REPO}>GitHub</a>
 	</div>
 </header>
