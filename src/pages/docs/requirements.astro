@@ -31,6 +31,9 @@ const scopes = [
 				<div class="lx-callout lx-callout--warn">
 					<p>On Debian 12 and Ubuntu 22.04 the installer takes Incus from the Zabbly repository instead. That path checks the repository's signing key but has not been run end to end.</p>
 				</div>
+				<div class="lx-callout lx-callout--warn">
+					<p>Ubuntu 26.04 is not a supported host yet. On the one 26.04 host it has run on, <code class="lx-inline">debian/13</code> containers never got a network address, because AppArmor denied signals that the image's systemd 257 sends. <code class="lx-inline">ubuntu/24.04</code> containers passed every isolation check there, so the console offers <code class="lx-inline">ubuntu/24.04</code> first on new installs.</p>
+				</div>
 			</Step>
 			<Step n={2} title="Root through sudo" id="root">
 				<p>Root access through <code class="lx-inline">sudo</code>.</p>
@@ -50,6 +53,7 @@ const scopes = [
 						</tbody>
 					</table>
 				</div>
+				<p>An account-owned token with the same permissions (Manage Account &gt; Account API Tokens, which start <code class="lx-inline">cfat_</code>) is accepted too: <code class="lx-inline">lxc-uictl</code> verifies it through the account instead of your user. That path has been tested against a stand-in only.</p>
 			</Step>
 			<Step n={5} title="Claude Code on the host" id="claude-code">
 				<p><a href="https://claude.com/claude-code">Claude Code</a> on the host for day-to-day administration. The installer puts a skill, five commands and an auditor agent into <code class="lx-inline">~/.claude</code>.</p>

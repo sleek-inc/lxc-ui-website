@@ -12,7 +12,7 @@ const rows: { id: string; command?: string; runs: string; effect: string }[] = [
 	{ id: 'lxc-tenant-remove', command: '/lxc-tenant-remove EMAIL', runs: 'sudo lxc-uictl tenant remove EMAIL', effect: 'Previews what will be destroyed, then needs the project name typed (<code class="lx-inline lx-flag">--confirm NAME</code>).' },
 	{ id: 'network-lan-enable', runs: 'sudo lxc-uictl network lan enable --range CIDR', effect: 'Puts a macvlan network on the host’s LAN and a host shim to it. See <a href="/docs/networking/#lan">networking</a>.' },
 	{ id: 'tenant-lan-grant', runs: 'sudo lxc-uictl tenant lan EMAIL --grant', effect: 'Lets one tenant launch containers onto the LAN, from its own slice of the range. <code class="lx-inline lx-flag">--revoke</code> undoes it.' },
-	{ id: 'lxc-upgrade', command: '/lxc-upgrade', runs: 'sudo lxc-uictl upgrade', effect: 'Checks the new release’s SHA-256, replaces the binaries, verifies, and rolls back on its own if a check fails.' },
+	{ id: 'lxc-upgrade', command: '/lxc-upgrade', runs: 'sudo lxc-uictl upgrade', effect: 'Checks the new release’s SHA-256, verifies, replaces the binaries, verifies again, and rolls back on its own if a check that passed before fails after.' },
 	{ id: 'lxc-ui-auditor', command: 'lxc-ui-auditor agent', runs: 'reads logs and state', effect: 'Reviews what changed and whether anything was edited by hand. Never writes.' },
 ];
 ---
@@ -48,8 +48,12 @@ const rows: { id: string; command?: string; runs: string; effect: string }[] = [
 		</div>
 	</Section>
 
+	<Section title="Project names" id="project-names">
+		<p class="lx-body">A tenant's project is named after the local part of its email: <code class="lx-inline">alice@example.com</code> gets <code class="lx-inline">alice</code>. When a second email shares that local part, such as <code class="lx-inline">alice@example.org</code>, <code class="lx-inline">tenant add</code> refuses it rather than put two people in one project. Pass <code class="lx-inline lx-flag">--project NAME</code> with another name to give it its own project, or with the existing name to share that project on purpose.</p>
+	</Section>
+
 	<Section title="The step that stays with you" id="your-step">
-		<p class="lx-body">No Cloudflare token stays on the machine, so one step is always yours: adding an email to, or removing it from, the Access policy in Cloudflare Zero Trust. <code class="lx-inline">lxc-uictl</code> prints it as a <code class="lx-inline">todo</code> line. The order keeps that safe.</p>
+		<p class="lx-body">No Cloudflare token stays on the machine, so one step is always yours: adding an email to, or removing it from, the Access policy in Cloudflare Zero Trust. <code class="lx-inline">lxc-uictl</code> prints it as a <code class="lx-inline">todo</code> line, except for the first admin's email, which the installer already put in the policy it created. The order keeps that safe.</p>
 	</Section>
 
 	<Section title="Adding a tenant" id="adding">
