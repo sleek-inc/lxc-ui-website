@@ -76,6 +76,6 @@ const groups: [string, string[]][] = [
 	</Section>
 
 	<Section title="When it runs" id="when">
-		<p class="lx-body">The installer ends with it: one failed check makes the install exit non-zero. After that, <code class="lx-inline">/lxc-verify</code> runs the 19 checks and offers <code class="lx-inline">lxc-uictl repair</code> when one fails, and <code class="lx-inline">/lxc-upgrade</code> verifies the new release and rolls back on its own if a check fails.</p>
+		<p class="lx-body">The installer ends with it: one failed check makes the install exit non-zero. After that, <code class="lx-inline">/lxc-verify</code> runs the 19 checks and offers <code class="lx-inline">lxc-uictl repair</code> when one fails, and <code class="lx-inline">/lxc-upgrade</code> verifies before and after it replaces the binaries, and rolls back on its own if a check that passed before fails after.</p>
 	</Section>
 </Docs>
