@@ -13,6 +13,8 @@ Audience and job: operators checking, before or after they install, exactly what
 
 Chosen 2026-12-01 by Tista: B, "runbook", over A (margin manual, the dealt lead) and C (manual page). Sketches in `.impeccable/reference/docs-direction/`.
 
+Recorded 2026-12-09: the layout now serves two page sets. `/docs/` mirrors lxc-ui at `DOCS_RELEASE` (v0.5.0). `/os/docs/` (download and check, install, answers file, first boot and login, updates) mirrors lxc-ui-distro at `OS_RELEASE`; the layout picks the set, the `os / ...` crumbs, the title and the footer from the page id. Both follow design system v2 as DESIGN.md records it (always dark, Inter and JetBrains Mono, 64px site top bar), which replaces the light-and-dark, system-font wording in the contract below. Tables on the OS pages stack below 640px.
+
 Unresolved: none for the docs; deploy target and domain stay open site-wide.
 
 ## Direction contract

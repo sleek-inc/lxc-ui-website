@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The marketing and documentation website for [LXC UI](https://github.com/sleek-inc/lxc-ui), a multi-tenant web console for LXC containers built on Incus. Astro 7 with TypeScript (`astro/tsconfigs/strict`), Node 22.23.4+. It is currently a bare scaffold: one route, `src/pages/index.astro`, and no layouts, components or styles yet.
+The marketing and documentation website for [LXC UI](https://github.com/sleek-inc/lxc-ui), a multi-tenant web console for LXC containers built on Incus. Astro 7 with TypeScript (`astro/tsconfigs/strict`), Node 22.23.4+. Two products share the site: LXC UI at `/` with its docs under `/docs/`, and LXC UI OS (the Arch-based distro, [lxc-ui-distro](https://github.com/sleek-inc/lxc-ui-distro)) at `/os/` with its docs under `/os/docs/`. `src/layouts/Base.astro` takes a `product` prop; `src/layouts/Docs.astro` picks the page set from `DOCS` or `OS_DOCS` in `src/components/docs/pages.ts`.
 
 ## Commands
 
@@ -16,7 +16,7 @@ npm run preview   # serve the built dist/
 node scripts/render-assets.mjs   # re-render the share image, favicon.ico and app icons into public/
 ```
 
-`scripts/render-assets.mjs` drives Chromium through Playwright, which is not a dependency (cloud sessions have it preinstalled). Run it after changing `public/favicon.svg` or the landing page's headline, lead or first three facts, and commit the images.
+`scripts/render-assets.mjs` drives Chromium through Playwright, which is not a dependency (cloud sessions have it preinstalled). Run it after changing `public/favicon.svg`, the landing page's headline, lead or first three facts, or the `/os/` page's headline, lead or first three facts (it has its own share image, `social-preview-os.png`), and commit the images.
 
 There are no tests, linter or formatter configured. `npm run astro check` would type-check, but `@astrojs/check` is not a dependency yet.
 
@@ -32,6 +32,16 @@ The product repo is checked out at `../lxc-ui`. Treat it as the source of truth 
 - The install command always fetches the installer from the latest GitHub release (`releases/latest/download/install.sh`, Tista's decision of 2026-12-02), so a new product release needs no change for install to work. The docs pages mirror the README and `docs/` at `DOCS_RELEASE` in `src/release.ts` (currently `v0.5.0`); each page's source file is in `src/components/docs/pages.ts`. Move it when the docs are re-mirrored from a newer release.
 - The console's design system is binding for this site: `../lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json` (the copy at `../lxc-ui/internal/web/testdata/tokens.json`). The user allows reworking it for the website, but the console and site should remain one brand.
 - Real console screenshots can be taken by running the console's dev server from `../lxc-ui`: `LXCUI_DEV_ADDR=127.0.0.1:8099 go test -run TestDevServer -timeout 0 ./internal/web`.
+
+## LXC UI OS lives in lxc-ui-distro
+
+`/os/` and `/os/docs/` mirror the `sleek-inc/lxc-ui-distro` repository (README, `docs/*.md`, `examples/user-data`, the Go packages under `internal/`) at `OS_RELEASE` in `src/release.ts`. They must not claim more than that repository does.
+
+- After a distro release: move `OS_RELEASE`, check `OS_ISO_SIZE`, and re-read the pages against the release's docs.
+- `OS_HOLD` is a notice shown on `/os/` and the download page while fresh installs are held (for example by a broken Arch package). Set it to `null` when the hold lifts.
+- The download line is `OS_GET_COMMAND`: `get.sh` on the distro's GitHub Pages site is `scripts/verify-iso.sh` from that repository, published by its `scripts/site.sh`.
+- The machine schematic's content (boxes, wires, the 14 paths, the gaps) is data in `src/components/os/machine.ts`. Keep its wording public: no names of people and no working notes.
+- Never show a command that assumes a file is already on the visitor's machine, and keep any command a visitor is meant to paste to one short line (Tista, 2026-12-09).
 
 ## Product and design context
 
