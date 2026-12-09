@@ -70,6 +70,7 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 @media (max-width:640px){
   .lx-cmd.lx-cmd--site{align-items:flex-start;font-size:14px;line-height:20px;padding:6px 6px 6px var(--space-4);gap:var(--space-3);border-radius:var(--radius-lg)}
   .lx-cmd--site code{white-space:normal;overflow-wrap:anywhere;overflow-x:visible;padding:var(--space-3) 0}
+  .lx-cmd--block pre{overflow-wrap:anywhere}
 }
 
 /* ---- tabs (site: in-page anchors, the row stays in view) ---- */

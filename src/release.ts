@@ -31,7 +31,18 @@ export const OS_ISO = `lxcui-${OS_RELEASE}-x86_64.iso`;
 export const OS_ISO_SIZE = '1.03 GB';
 export const OS_RELEASE_URL = `${OS_REPO}/releases/tag/${OS_RELEASE}`;
 export const OS_ISO_URL = `${OS_REPO}/releases/download/${OS_RELEASE}/${OS_ISO}`;
-export const OS_VERIFY_COMMAND = `bash verify-iso.sh ${OS_ISO}`;
+// SHA-256 of verify-iso.sh as published in OS_RELEASE. The site pins it, so the
+// checker is not trusted only because it came with the ISO.
+export const OS_VERIFIER_SHA256 = 'a6e8ec0d77e6c4b00b1900d56f6bb75a4b8096c9a5056a6a69a05f6b44b094d9';
+const OS_FILES = [OS_ISO, 'SHA256SUMS', 'SHA256SUMS.mldsa87.sig', 'SHA256SUMS.ed25519.sig', 'verify-iso.sh'];
+// One command from any folder: fetch the release, check the checker against the
+// pinned hash, check the ISO. The hash step uses OpenSSL because verify-iso.sh needs it
+// anyway; Arch has no shasum on a plain PATH and macOS has no sha256sum before 14.
+export const OS_GET_COMMAND =
+	`mkdir lxcui-${OS_RELEASE} && cd lxcui-${OS_RELEASE} && ` +
+	`curl -fL --proto =https --remote-name-all ${OS_REPO}/releases/download/${OS_RELEASE}/{${OS_FILES.join(',')}} && ` +
+	`openssl dgst -sha256 verify-iso.sh | grep -q ${OS_VERIFIER_SHA256} && ` +
+	`bash verify-iso.sh ${OS_ISO} || echo "STOP: not verified, do not boot this ISO"`;
 /** The offline root key's fingerprint, built into verify-iso.sh and lxc-uictl. */
 export const ROOT_FINGERPRINT = '42792a8affe7fc31d48d841640c15ab9';
 /** A path in the distro repo at OS_RELEASE. */
