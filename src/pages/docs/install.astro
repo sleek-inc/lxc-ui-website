@@ -45,7 +45,7 @@ From then on, administer this machine only through the lxc-ui skill and its comm
 				<p><code class="lx-inline">incus admin init --preseed</code> from a fixed YAML on a fresh machine; the API on <code class="lx-inline">127.0.0.1:8443</code> either way.</p>
 			</Step>
 			<Step n={4} title="App" id="app">
-				<p>Users <code class="lx-inline">lxcui</code> and <code class="lx-inline">cloudflared</code>, the two binaries after their SHA-256 matches, the systemd units. An existing account of either name is used only if it is a locked system account; a login user called <code class="lx-inline">lxcui</code> stops the install.</p>
+				<p>Users <code class="lx-inline">lxcui</code> and <code class="lx-inline">cloudflared</code>, the two binaries after the release manifest’s signatures verify and their SHA-256 matches it, the systemd units. An existing account of either name is used only if it is a locked system account; a login user called <code class="lx-inline">lxcui</code> stops the install.</p>
 			</Step>
 			<Step n={5} title="Edge" id="edge">
 				<p>Firewall: inbound dropped, SSH kept on the port it had. LLMNR and mDNS switched off where systemd-resolved runs, so it stops listening on every address. Then, through the Cloudflare API: tunnel, Access policy and application, and the DNS record last, followed by a 60-second wait so nothing on the host looks the name up before it has spread. Last, the unix socket, once the app’s config exists.</p>

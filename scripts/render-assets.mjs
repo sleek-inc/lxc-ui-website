@@ -80,8 +80,8 @@ ${tokens}
 // The square sits inside the central 50%, clear of the maskable safe zone.
 const tile = (size) => `<!doctype html><html><head><style>html,body{margin:0}</style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">
-<rect width="32" height="32" fill="#111827"/>
-<rect x="8" y="8" width="16" height="16" rx="2" fill="none" stroke="#ffffff" stroke-width="2"/>
+<rect width="32" height="32" fill="#f4f6f9"/>
+<rect x="8" y="8" width="16" height="16" rx="3" fill="none" stroke="#0a0b0d" stroke-width="2"/>
 </svg></body></html>`;
 
 // favicon.svg's light variant, rounded, on a transparent ground.

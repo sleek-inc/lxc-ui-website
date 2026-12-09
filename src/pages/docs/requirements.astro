@@ -20,28 +20,32 @@ const scopes = [
 	facts={[
 		{ label: 'Distributions', value: 'Debian 13, Ubuntu 24.04' },
 		{ label: 'Architectures', value: 'x86_64, aarch64' },
-		{ label: 'Needs', value: 'systemd, cgroup v2' },
+		{ label: 'Needs', value: 'systemd, cgroup v2, Incus 7.0+' },
 		{ label: 'API token stored', value: 'nowhere', mono: false },
 	]}
 >
 	<Section title="Before you install" id="before-you-install">
 		<ol class="lx-steps">
 			<Step n={1} title="A tested host" id="host">
-				<p>Debian 13 or Ubuntu 24.04, on x86_64 or aarch64, with systemd and cgroup v2. These two are what the installer is tested on, with the distribution's own Incus 6.0 packages.</p>
+				<p>Debian 13 or Ubuntu 24.04, on x86_64 or aarch64, with systemd and cgroup v2. These two are what the installer is tested on.</p>
 				<div class="lx-callout lx-callout--warn">
-					<p>On Debian 12 and Ubuntu 22.04 the installer takes Incus from the Zabbly repository instead. That path checks the repository's signing key but has not been run end to end.</p>
+					<p>Debian 12 and Ubuntu 22.04 take the same path but have not been run end to end.</p>
 				</div>
 				<div class="lx-callout lx-callout--warn">
 					<p>Ubuntu 26.04 is not a supported host yet. On the one 26.04 host it has run on, <code class="lx-inline">debian/13</code> containers never got a network address, because AppArmor denied signals that the image's systemd 257 sends. <code class="lx-inline">ubuntu/24.04</code> containers passed every isolation check there, so the console offers <code class="lx-inline">ubuntu/24.04</code> first on new installs.</p>
 				</div>
 			</Step>
-			<Step n={2} title="Root through sudo" id="root">
+			<Step n={2} title="Incus 7.0 or newer" id="incus">
+				<p>lxc-ui talks to the Incus API only over TLS with hybrid ML-KEM key exchange, which Incus 7.0 negotiates and Incus 6.0 does not (Ubuntu 24.04's 6.0.0 is built with Go 1.22; Debian 13's 6.0.4 has Go's ML-KEM switched off by its <code class="lx-inline">go.mod</code>).</p>
+				<p>The installer uses the distribution's own package only when it is 7.0 or newer, and otherwise installs Incus from Zabbly's <code class="lx-inline">lts-7.0</code> repository under its pinned signing key. On a machine that already runs Incus 6.0 it stops before changing anything.</p>
+			</Step>
+			<Step n={3} title="Root through sudo" id="root">
 				<p>Root access through <code class="lx-inline">sudo</code>.</p>
 			</Step>
-			<Step n={3} title="A domain on Cloudflare" id="domain">
+			<Step n={4} title="A domain on Cloudflare" id="domain">
 				<p>A domain on Cloudflare with Zero Trust enabled (a team name chosen), and a hostname under it for the console.</p>
 			</Step>
-			<Step n={4} title="A Cloudflare API token" id="api-token">
+			<Step n={5} title="A Cloudflare API token" id="api-token">
 				<p>A token for the install. It is used once and stored nowhere. Create it under My Profile &gt; API Tokens &gt; Create Custom Token with these permissions:</p>
 				<div class="lx-table-wrap">
 					<table class="lx-table lx-table--site lx-table--stack">
@@ -55,7 +59,7 @@ const scopes = [
 				</div>
 				<p>An account-owned token with the same permissions (Manage Account &gt; Account API Tokens, which start <code class="lx-inline">cfat_</code>) is accepted too: <code class="lx-inline">lxc-uictl</code> verifies it through the account instead of your user. That path has been tested against a stand-in only.</p>
 			</Step>
-			<Step n={5} title="Claude Code on the host" id="claude-code">
+			<Step n={6} title="Claude Code on the host" id="claude-code">
 				<p><a href="https://claude.com/claude-code">Claude Code</a> on the host for day-to-day administration. The installer puts a skill, five commands and an auditor agent into <code class="lx-inline">~/.claude</code>.</p>
 			</Step>
 		</ol>

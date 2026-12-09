@@ -12,7 +12,7 @@ const rows: { id: string; command?: string; runs: string; effect: string }[] = [
 	{ id: 'lxc-tenant-remove', command: '/lxc-tenant-remove EMAIL', runs: 'sudo lxc-uictl tenant remove EMAIL', effect: 'Previews what will be destroyed, then needs the project name typed (<code class="lx-inline lx-flag">--confirm NAME</code>).' },
 	{ id: 'network-lan-enable', runs: 'sudo lxc-uictl network lan enable --range CIDR', effect: 'Puts a macvlan network on the host’s LAN and a host shim to it. See <a href="/docs/networking/#lan">networking</a>.' },
 	{ id: 'tenant-lan-grant', runs: 'sudo lxc-uictl tenant lan EMAIL --grant', effect: 'Lets one tenant launch containers onto the LAN, from its own slice of the range. <code class="lx-inline lx-flag">--revoke</code> undoes it.' },
-	{ id: 'lxc-upgrade', command: '/lxc-upgrade', runs: 'sudo lxc-uictl upgrade', effect: 'Checks the new release’s SHA-256, verifies, replaces the binaries, verifies again, and rolls back on its own if a check that passed before fails after.' },
+	{ id: 'lxc-upgrade', command: '/lxc-upgrade', runs: 'sudo lxc-uictl upgrade', effect: 'Checks the new release’s two signatures and SHA-256, verifies, replaces the binaries, verifies again, and rolls back on its own if a check that passed before fails after.' },
 	{ id: 'lxc-ui-auditor', command: 'lxc-ui-auditor agent', runs: 'reads logs and state', effect: 'Reviews what changed and whether anything was edited by hand. Never writes.' },
 ];
 ---
