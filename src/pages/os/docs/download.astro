@@ -5,14 +5,16 @@ import Step from '../../../components/docs/Step.astro';
 import Command from '../../../components/docs/Command.astro';
 import { OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, OS_HOLD, ROOT_FINGERPRINT, atOsRelease } from '../../../release';
 
+// What a first run in an empty folder prints, as run against v0.1.4 on
+// 2026-12-09. Only the release name changes from one release to the next.
 const output = `root      ${ROOT_FINGERPRINT}
 keyring   serial 1, both signatures verified
 latest    ${OS_RELEASE}
 download  https://github.com/sleek-inc/lxc-ui-distro/releases/download/${OS_RELEASE}/${OS_ISO}
-manifest  signed by release key e19ac144…, both signatures verified
+manifest  signed by release key e19ac144155558a3adb329faaf2143ae, both signatures verified
 release   ${OS_RELEASE}
 hashing   ${OS_ISO} ...
-OK: ${OS_ISO} is release ${OS_RELEASE}, signed by release key e19ac144…, listed in keyring 1 under root ${ROOT_FINGERPRINT}`;
+OK: ${OS_ISO} is release ${OS_RELEASE}, signed by release key e19ac144155558a3adb329faaf2143ae, listed in keyring 1 under root ${ROOT_FINGERPRINT}`;
 
 const chain = [
 	['The root', 'The offline root key is built into the script. Its two public keys must match the fingerprint, which the script prints.'],
@@ -66,7 +68,10 @@ const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline"
 			</Step>
 			<Step n={4} title="Says OK, or FAILED" id="result">
 				<p>A good ISO ends with a line that starts <code class="lx-inline">OK:</code>. Anything else ends with <code class="lx-inline">verify-iso: FAILED:</code> and the reason, and a non-zero exit code.</p>
-				<Command text={output} id="get-output" block label="Copy output" />
+				<figure class="lx-term">
+					<pre>{output.split('\n').map((line) => <Fragment><span class={line.startsWith('OK:') ? 't-ok' : undefined}>{line}</span>{'\n'}</Fragment>)}</pre>
+					<figcaption>A first run in an empty folder. In a terminal, curl draws a progress bar after the <code class="lx-inline">download</code> line. Run it again in the same folder and that line reads <code class="lx-inline">found … in this folder; not downloading it again</code>.</figcaption>
+				</figure>
 				<p>Compare the root fingerprint on the first line with <code class="lx-inline">{ROOT_FINGERPRINT}</code>. It is the same one LXC UI carries.</p>
 			</Step>
 		</ol>
