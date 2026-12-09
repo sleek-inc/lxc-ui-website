@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { REPO, INSTALL_COMMAND, INSTALL_URL, atRelease } from '../release';
+import { REPO, INSTALL_COMMAND, INSTALL_URL, atRelease, OS_ISO_URL, OS_ISO_SIZE, OS_RELEASE } from '../release';
 
 const description =
 	'LXC UI is a multi-tenant web console for LXC containers on Incus. The web app runs as a user with no rights, behind Cloudflare Access, on a unix socket.';
@@ -129,16 +129,36 @@ const tabs = [
 		<p class="lx-lead">
 			Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else. You run the host from Claude Code and <code class="lx-inline">lxc-uictl</code>.
 		</p>
-		<div class="lx-act">
-			<div class="lx-cmd lx-cmd--site">
-				<code id="install-command">{INSTALL_COMMAND}</code>
-				<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command" aria-describedby="install-note">Copy</button>
+		<fieldset class="lx-start" data-start>
+			<legend class="lx-start-legend">Where are you installing it?</legend>
+			<div class="lx-start-options">
+				<input type="radio" name="start" id="start-host" value="host" checked />
+				<label for="start-host">On my Debian or Ubuntu host</label>
+				<input type="radio" name="start" id="start-os" value="os" />
+				<label for="start-os">On a bare machine or a VM <span class="lx-start-tag">LXC UI OS</span></label>
 			</div>
-			<a class="lx-btn lx-btn--lg" href={INSTALL_URL}>Download install.sh</a>
+		</fieldset>
+		<div class="lx-start-panel" data-panel="host">
+			<div class="lx-act">
+				<div class="lx-cmd lx-cmd--site">
+					<code id="install-command">{INSTALL_COMMAND}</code>
+					<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command" aria-describedby="install-note">Copy</button>
+				</div>
+				<a class="lx-btn lx-btn--lg" href={INSTALL_URL}>Download install.sh</a>
+			</div>
+			<p class="lx-act-note" id="install-note">
+				Always the latest release: the script installs exactly the release it came from after checking its SHA-256, and is safe to run again. Or <a href="#agent">let an agent do it</a>.
+			</p>
 		</div>
-		<p class="lx-act-note" id="install-note">
-			Always the latest release: the script installs exactly the release it came from after checking its SHA-256, and is safe to run again. Or <a href="#agent">let an agent do it</a>.
-		</p>
+		<div class="lx-start-panel" data-panel="os">
+			<div class="lx-act">
+				<a class="lx-btn lx-btn--primary lx-btn--lg" href="/os/">Get LXC UI OS</a>
+				<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download the ISO ({OS_ISO_SIZE})</a>
+			</div>
+			<p class="lx-act-note">
+				One ISO, based on Arch Linux, {OS_RELEASE}. Flash it to a USB stick or attach it to a VM, and it installs the whole machine with LXC UI and post-quantum key exchange on every path it owns. Check it with <code class="lx-inline">verify-iso.sh</code> before you boot it.
+			</p>
+		</div>
 		<figure class="lx-hero-shot">
 			<picture><source srcset="/console/instances-dark-narrow.png" media="(max-width: 640px)" width="780" height={heroShot.narrowH} /><img src="/console/instances-dark.png" width="2400" height={heroShot.wideH} alt={heroShot.alt} fetchpriority="high" /></picture>
 			<figcaption>The console from its development server, signed in as the test tenant alice. Every name, address and number here is test data.</figcaption>
@@ -302,6 +322,21 @@ const tabs = [
 				btn.textContent = label;
 				delete btn.dataset.copied;
 			}, 2000);
+		});
+	}
+
+	// The start choice: remembered for the next visit; without JavaScript the
+	// radios still switch the panels (CSS :has).
+	const start = document.querySelector('[data-start]');
+	if (start) {
+		try {
+			const saved = localStorage.getItem('lxc-start');
+			const radio = saved && start.querySelector<HTMLInputElement>(`input[value="${saved === 'os' ? 'os' : 'host'}"]`);
+			if (radio) radio.checked = true;
+		} catch {}
+		start.addEventListener('change', (e) => {
+			const v = (e.target as HTMLInputElement).value;
+			try { localStorage.setItem('lxc-start', v); } catch {}
 		});
 	}
 

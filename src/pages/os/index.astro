@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import { OS_REPO, OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_VERIFY_COMMAND, ROOT_FINGERPRINT, atOsRelease } from '../../release';
+
+const description = 'LXC UI OS is one ISO, based on Arch Linux, that installs LXC UI on bare metal or a VM with post-quantum key exchange on every network path the system owns.';
+
+// Each fact mirrors the distro README and docs at OS_RELEASE and links to the code that does it.
+const facts = [
+	{ label: 'Key exchange', value: 'hybrid ML-KEM only', why: 'TLS, SSH, the Cloudflare tunnel and package mirrors refuse classical-only peers.', src: 'internal/sysconf' },
+	{ label: 'SSH keys', value: 'ssh-mldsa44-ed25519', why: 'OpenSSH 10.6p2 or newer. One key of any other type rejects the whole config.', src: 'internal/sshkey' },
+	{ label: 'Kernel modules', value: 'ML-DSA-87 signed', why: 'Arch’s own linux, rebuilt in CI; the kernel refuses unsigned modules.', src: 'internal/kernel' },
+	{ label: 'Disk', value: 'LUKS2, argon2id', why: 'Unlocked by the TPM when there is one, else a passphrase at the console or over post-quantum early-boot SSH.', src: 'internal/disk' },
+	{ label: 'Mirrors', value: 'X25519MLKEM768', why: 'Probed at install; a mirror that fails the hybrid handshake is left out.', src: 'internal/mirrors' },
+	{ label: 'Updates', value: 'off by default', why: 'Per component, weekly. A snapshot first; a failed check rolls the whole run back and pauses.', src: 'internal/update' },
+];
+
+const chain = [
+	{ name: 'Offline root', notes: ['SLH-DSA-SHA2-256s', '+ Ed25519'] },
+	{ name: 'Keyring', notes: ['signed by the root', 'lists the release keys'] },
+	{ name: 'Release key', notes: ['ML-DSA-87', '+ Ed25519'] },
+	{ name: 'SHA256SUMS', notes: ['both signatures', 'names the release'] },
+	{ name: OS_ISO, notes: ['its SHA-256 is listed'] },
+];
+---
+
+<Base title="LXC UI OS" description={description} current="os-overview" product="os">
+	<div class="lx-hero">
+		<ol class="lx-crumbs" aria-label="Release">
+			<li><a href="https://github.com/sleek-inc">sleek-inc</a></li>
+			<li><a href={OS_REPO}>lxc-ui-distro</a></li>
+			<li aria-current="page">{OS_RELEASE}</li>
+		</ol>
+		<h1 class="lx-display">One ISO turns a bare machine into an LXC UI host.</h1>
+		<p class="lx-lead">
+			LXC UI OS is based on Arch Linux. Flash it to a USB stick and drop an answers file on it, or attach it to any VM. It installs LXC UI with post-quantum key exchange on every network path the system owns.
+		</p>
+		<div class="lx-act">
+			<a class="lx-btn lx-btn--primary lx-btn--lg" href={OS_ISO_URL}>Download the ISO</a>
+			<a class="lx-btn lx-btn--lg" href={OS_RELEASE_URL}>All release files</a>
+			<span class="lx-act-meta">{OS_ISO} · {OS_ISO_SIZE} · x86_64</span>
+		</div>
+		<div class="lx-cmd lx-cmd--site">
+			<code id="verify-command">{OS_VERIFY_COMMAND}</code>
+			<button class="lx-btn lx-btn--lg" type="button" data-copy="verify-command" aria-describedby="verify-note">Copy</button>
+		</div>
+		<p class="lx-act-note" id="verify-note">
+			Check it before you boot it. Put the ISO, <code class="lx-inline">SHA256SUMS</code>, both <code class="lx-inline">.sig</code> files and <code class="lx-inline">verify-iso.sh</code> in one folder. It needs OpenSSL 3.5 or newer and prints the root fingerprint, which must be <code class="lx-inline">{ROOT_FINGERPRINT}</code>. Don't boot an ISO that fails.
+		</p>
+	</div>
+
+	<section class="lx-rights" aria-labelledby="facts-h">
+		<h2 id="facts-h" class="lx-sr">What it enforces</h2>
+		<dl class="lx-facts">
+			{facts.map((f) => (
+				<div>
+					<dt>{f.label}</dt>
+					<dd class="lx-fact">{f.value}</dd>
+					<dd class="lx-why">{f.why}</dd>
+					<dd class="lx-src"><a href={atOsRelease(f.src)}>{f.src}</a></dd>
+				</div>
+			))}
+		</dl>
+	</section>
+
+	<section id="chain" class="lx-section" aria-labelledby="chain-h">
+		<div class="lx-section-head">
+			<h2 id="chain-h" class="lx-headline">One chain of signatures. <span class="lx-lede">It starts with a key you already hold.</span></h2>
+			<p class="lx-body lx-body--muted"><code class="lx-inline">verify-iso.sh</code> carries the offline root key. The keyring comes from <code class="lx-inline">sleek-inc.github.io/lxc-ui/keyring/</code> and the root fingerprint is the same as LXC UI’s.</p>
+		</div>
+		<ol class="lx-path lx-path--5">
+			{chain.map((hop) => (
+				<li>
+					<span class="lx-hop">{hop.name}</span>
+					<ul>{hop.notes.map((n) => <li class="lx-note-code">{n}</li>)}</ul>
+				</li>
+			))}
+		</ol>
+	</section>
+</Base>
+
+<script>
+	// Copy: the button flips to the console's "copied" state for two seconds.
+	for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+		const source = document.getElementById(btn.dataset.copy ?? '');
+		if (!source) continue;
+		const label = btn.textContent;
+		let timer: number | undefined;
+		btn.addEventListener('click', async () => {
+			const text = source.textContent ?? '';
+			try {
+				await navigator.clipboard.writeText(text);
+				btn.textContent = 'Copied';
+				btn.dataset.copied = '';
+			} catch {
+				const range = document.createRange();
+				range.selectNodeContents(source);
+				const sel = getSelection();
+				sel?.removeAllRanges();
+				sel?.addRange(range);
+				btn.textContent = 'Selected. Copy it with your keyboard';
+			}
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				btn.textContent = label;
+				delete btn.dataset.copied;
+			}, 2000);
+		});
+	}
+</script>

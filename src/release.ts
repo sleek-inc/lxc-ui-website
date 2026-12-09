@@ -19,3 +19,20 @@ export const DOCS_RELEASE = 'v0.5.0';
 export const atRelease = (path: string) => `${REPO}/blob/${DOCS_RELEASE}/${path}`;
 /** A directory in the product repo at the release the docs mirror. */
 export const treeAtRelease = (path: string) => `${REPO}/tree/${DOCS_RELEASE}/${path}`;
+
+// LXC UI OS, the distribution based on Arch Linux (repo sleek-inc/lxc-ui-distro).
+// Its pages mirror that repo's README and docs/ at OS_RELEASE; move it forward
+// when they are re-mirrored from a newer release. The ISO (about 1 GB) is a
+// GitHub release asset, too big for Pages; verify-iso.sh checks it against the
+// post-quantum signature chain, whatever carried the download.
+export const OS_REPO = 'https://github.com/sleek-inc/lxc-ui-distro';
+export const OS_RELEASE = 'v0.1.3';
+export const OS_ISO = `lxcui-${OS_RELEASE}-x86_64.iso`;
+export const OS_ISO_SIZE = '1.03 GB';
+export const OS_RELEASE_URL = `${OS_REPO}/releases/tag/${OS_RELEASE}`;
+export const OS_ISO_URL = `${OS_REPO}/releases/download/${OS_RELEASE}/${OS_ISO}`;
+export const OS_VERIFY_COMMAND = `bash verify-iso.sh ${OS_ISO}`;
+/** The offline root key's fingerprint, built into verify-iso.sh and lxc-uictl. */
+export const ROOT_FINGERPRINT = '42792a8affe7fc31d48d841640c15ab9';
+/** A path in the distro repo at OS_RELEASE. */
+export const atOsRelease = (path: string) => `${OS_REPO}/tree/${OS_RELEASE}/${path}`;

@@ -1,32 +1,49 @@
 ---
-import { REPO, LATEST_RELEASE_URL } from '../release';
+import { REPO, LATEST_RELEASE_URL, OS_REPO, OS_RELEASE, OS_RELEASE_URL } from '../release';
 
 export type NavItem = 'overview' | 'install' | 'day-to-day' | 'verify';
+export type Product = 'console' | 'os';
 
 interface Props {
 	/** The nav item to mark as the current page; anything else marks none. */
 	current?: NavItem | string;
+	/** Which product's pages these are: LXC UI itself, or LXC UI OS under /os/. */
+	product?: Product;
 }
 
-const { current } = Astro.props;
+const { current, product = 'console' } = Astro.props;
 
-const items: { id: NavItem; label: string; href: string }[] = [
-	{ id: 'overview', label: 'Overview', href: '/' },
-	{ id: 'install', label: 'Install', href: '/docs/install/' },
-	{ id: 'day-to-day', label: 'Day to day', href: '/docs/day-to-day/' },
-	{ id: 'verify', label: 'Verify', href: '/docs/verify/' },
-];
+const items: Record<Product, { id: string; label: string; href: string }[]> = {
+	console: [
+		{ id: 'overview', label: 'Overview', href: '/' },
+		{ id: 'install', label: 'Install', href: '/docs/install/' },
+		{ id: 'day-to-day', label: 'Day to day', href: '/docs/day-to-day/' },
+		{ id: 'verify', label: 'Verify', href: '/docs/verify/' },
+	],
+	os: [
+		{ id: 'os-overview', label: 'Overview', href: '/os/' },
+		{ id: 'os-download', label: 'Download', href: '/os/docs/download/' },
+		{ id: 'os-install', label: 'Install', href: '/os/docs/install/' },
+		{ id: 'os-answers', label: 'Answers', href: '/os/docs/answers/' },
+		{ id: 'os-updates', label: 'Updates', href: '/os/docs/updates/' },
+	],
+};
 ---
 
 <header class="lx-topbar lx-topbar--site">
-	<a class="lx-brand" href="/" aria-label="lxc-ui home">lxc-ui</a>
-	<nav class="lx-nav" aria-label="Site">
-		{items.map((item) => (
+	<nav class="lx-products" aria-label="Products">
+		<a class="lx-brand" href="/" aria-current={product === 'console' ? 'true' : undefined}>lxc-ui</a>
+		<a class="lx-brand" href="/os/" aria-current={product === 'os' ? 'true' : undefined}>os</a>
+	</nav>
+	<nav class="lx-nav" aria-label={product === 'os' ? 'LXC UI OS' : 'LXC UI'}>
+		{items[product].map((item) => (
 			<a href={item.href} aria-current={item.id === current ? 'page' : undefined}>{item.label}</a>
 		))}
 	</nav>
 	<div class="lx-topbar-end">
-		<a class="lx-topbar-release" href={LATEST_RELEASE_URL} title="The install command always fetches this release">latest release</a>
-		<a class="lx-btn" href={REPO}>GitHub</a>
+		{product === 'os'
+			? <a class="lx-topbar-release" href={OS_RELEASE_URL}>{OS_RELEASE}</a>
+			: <a class="lx-topbar-release" href={LATEST_RELEASE_URL} title="The install command always fetches this release">latest release</a>}
+		<a class="lx-btn" href={product === 'os' ? OS_REPO : REPO}>GitHub</a>
 	</div>
 </header>
