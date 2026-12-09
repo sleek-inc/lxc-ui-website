@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { DOCS_RELEASE, REPO, INSTALL_COMMAND, INSTALL_URL, atRelease } from '../release';
+import { REPO, INSTALL_COMMAND, INSTALL_URL, atRelease } from '../release';
 
 const description =
 	'LXC UI is a multi-tenant web console for LXC containers on Incus. The web app runs as a user with no rights, behind Cloudflare Access, on a unix socket.';
@@ -94,7 +94,8 @@ const agentPrompt = `Install lxc-ui on this machine. I have sudo.
 
 From then on, administer this machine only through the lxc-ui skill and its commands.`;
 
-const shots = [
+// The first shot is the product shot under the hero; the rest follow the request path.
+const [heroShot, ...shots] = [
 	{
 		file: 'instances',
 		wideH: 738,
@@ -138,6 +139,10 @@ const tabs = [
 		<p class="lx-act-note" id="install-note">
 			Always the latest release: the script installs exactly the release it came from after checking its SHA-256, and is safe to run again. Or <a href="#agent">let an agent do it</a>.
 		</p>
+		<figure class="lx-hero-shot">
+			<picture><source srcset="/console/instances-dark-narrow.png" media="(max-width: 640px)" width="780" height={heroShot.narrowH} /><img src="/console/instances-dark.png" width="2400" height={heroShot.wideH} alt={heroShot.alt} fetchpriority="high" /></picture>
+			<figcaption>The console from its development server, signed in as the test tenant alice. Every name, address and number here is test data.</figcaption>
+		</figure>
 	</div>
 
 	<nav class="lx-tabs lx-tabs--site" aria-label="On this page" data-tabs>
@@ -164,7 +169,7 @@ const tabs = [
 
 	<section id="request-path" class="lx-section" aria-labelledby="path-h">
 		<div class="lx-section-head">
-			<h2 id="path-h" class="lx-headline">Every request takes one path, and Cloudflare is the only door.</h2>
+			<h2 id="path-h" class="lx-headline">Every request takes one path. <span class="lx-lede">Cloudflare is the only door.</span></h2>
 			<p class="lx-body lx-body--muted"><code class="lx-inline">cloudflared</code> dials out, so the host has no inbound port besides SSH. The Incus daemon is the only thing on the path that runs as root.</p>
 		</div>
 		<ol class="lx-path">
@@ -188,20 +193,18 @@ const tabs = [
 			{shots.map((shot) => (
 				<figure class="lx-shot">
 					<picture>
-						<source srcset={`/console/${shot.file}-dark-narrow.png`} media="(max-width: 640px) and (prefers-color-scheme: dark)" width="780" height={shot.narrowH} />
-						<source srcset={`/console/${shot.file}-light-narrow.png`} media="(max-width: 640px)" width="780" height={shot.narrowH} />
-						<source srcset={`/console/${shot.file}-dark.png`} media="(prefers-color-scheme: dark)" />
-						<img src={`/console/${shot.file}-light.png`} width="2400" height={shot.wideH} alt={shot.alt} loading="lazy" decoding="async" />
+						<source srcset={`/console/${shot.file}-dark-narrow.png`} media="(max-width: 640px)" width="780" height={shot.narrowH} />
+						<img src={`/console/${shot.file}-dark.png`} width="2400" height={shot.wideH} alt={shot.alt} loading="lazy" decoding="async" />
 					</picture>
 				</figure>
 			))}
-			<p class="lx-shot-caption">The {DOCS_RELEASE} console from its development server, which serves the real handlers against a fake Incus daemon, signed in as the test tenant alice. Every name, address and number here is test data.</p>
+			<p class="lx-shot-caption">The console from its development server, which serves the real handlers against a fake Incus daemon, signed in as the test tenant alice. Every name, address and number here is test data.</p>
 		</div>
 	</section>
 
 	<section id="install" class="lx-section" aria-labelledby="install-h">
 		<div class="lx-section-head">
-			<h2 id="install-h" class="lx-headline">One command, seven phases.</h2>
+			<h2 id="install-h" class="lx-headline">One command. <span class="lx-lede">Seven phases.</span></h2>
 			<p class="lx-body lx-body--muted">The installer asks for three things: the hostname, the first admin’s email, and a Cloudflare API token. It is idempotent: run it again and it repairs drift and changes nothing else.</p>
 		</div>
 		<dl class="lx-props lx-props--site">
@@ -318,7 +321,11 @@ const tabs = [
 			for (const a of links) {
 				if (a.hash === `#${current.id}`) {
 					a.setAttribute('aria-current', 'true');
-					if (tabs.scrollWidth > tabs.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+					// scrollIntoView would also scroll the page, because the row is sticky
+					if (tabs.scrollWidth > tabs.clientWidth) {
+						const t = tabs.getBoundingClientRect(), c = a.getBoundingClientRect();
+						tabs.scrollLeft += c.left - t.left - (t.width - c.width) / 2;
+					}
 				} else a.removeAttribute('aria-current');
 			}
 		};
