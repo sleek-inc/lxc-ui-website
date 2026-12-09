@@ -34,18 +34,18 @@ const chain = [
 		<p class="lx-lead">
 			LXC UI OS is based on Arch Linux. Flash it to a USB stick and drop an answers file on it, or attach it to any VM. It installs LXC UI with post-quantum key exchange on every network path the system owns.
 		</p>
-		<div class="lx-cmd lx-cmd--site lx-cmd--block">
-			<pre id="get-command">{OS_GET_COMMAND}</pre>
-			<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="get-command" aria-describedby="get-note">Copy</button>
-		</div>
-		<p class="lx-act-note" id="get-note">
-			Run it from any folder. It downloads the ISO ({OS_ISO_SIZE}), <code class="lx-inline">SHA256SUMS</code>, both signatures and <code class="lx-inline">verify-iso.sh</code> into <code class="lx-inline">lxcui-{OS_RELEASE}/</code>, checks the script against the hash on this page, then checks the ISO up to the offline root <code class="lx-inline">{ROOT_FINGERPRINT}</code>. It needs bash, curl and OpenSSL 3.5 or newer (macOS: <code class="lx-inline">brew install openssl@3</code>). Don't boot an ISO that fails.
-		</p>
 		<div class="lx-act">
-			<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download only the ISO</a>
+			<a class="lx-btn lx-btn--primary lx-btn--lg" href={OS_ISO_URL}>Download the ISO</a>
 			<a class="lx-btn lx-btn--lg" href={OS_RELEASE_URL}>All release files</a>
 			<span class="lx-act-meta">{OS_ISO} · {OS_ISO_SIZE} · x86_64</span>
 		</div>
+		<div class="lx-cmd lx-cmd--site">
+			<code id="get-command">{OS_GET_COMMAND}</code>
+			<button class="lx-btn lx-btn--lg" type="button" data-copy="get-command" aria-describedby="get-note">Copy</button>
+		</div>
+		<p class="lx-act-note" id="get-note">
+			Or let one line download it and check its signatures. Already downloaded? Run it in the same folder and it only checks. It needs OpenSSL 3.5 or newer.
+		</p>
 	</div>
 
 	<section class="lx-rights" aria-labelledby="facts-h">
