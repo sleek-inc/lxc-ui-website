@@ -12,7 +12,8 @@
 // It drives Chromium through Playwright, which is not a dependency of this
 // site: cloud sessions have it preinstalled, and elsewhere `npx playwright`
 // or a global install works. The images are committed, so building the site
-// never needs it. Rasters bake in the rendering machine's system fonts.
+// never needs it. The share image uses the site's own Inter and JetBrains
+// Mono from public/static/, inlined as data URLs.
 
 import { createRequire } from 'node:module';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -38,26 +39,32 @@ const facts = [
 	['Inbound ports', 'SSH only'],
 ];
 
-// Inlined: a page set from a string cannot load file:// stylesheets.
-const tokens = await readFile(out('src/styles/tokens.css'), 'utf8');
+// Inlined: a page set from a string cannot load file:// stylesheets or the
+// fonts tokens.css loads from /static/, so each font becomes a data URL.
+let tokens = await readFile(out('src/styles/tokens.css'), 'utf8');
+for (const f of ['Inter-latin.woff2', 'JetBrainsMono-latin.woff2']) {
+	const b64 = (await readFile(out(`public/static/${f}`))).toString('base64');
+	tokens = tokens.replace(`url("/static/${f}")`, `url(data:font/woff2;base64,${b64})`);
+}
 
 const card = `<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <style>
 ${tokens}
   html,body{margin:0}
-  body{width:1200px;height:630px;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-  header{display:flex;align-items:center;justify-content:space-between;height:96px;padding:0 72px;background:var(--surface);border-bottom:2px solid var(--border)}
+  body{width:1200px;height:630px;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;font-feature-settings:"cv01","ss03"}
+  header{display:flex;align-items:center;justify-content:space-between;height:96px;padding:0 72px;background:var(--bg);border-bottom:2px solid var(--border)}
   .mark{font:600 32px/44px var(--font-mono)}
   .rel{font:400 26px/36px var(--font-mono);color:var(--ink-muted)}
   main{display:grid;align-content:space-between;padding:56px 72px 56px}
-  h1{margin:0;font:650 70px/1.08 var(--font-sans);letter-spacing:-.025em;text-wrap:balance}
+  h1{margin:0;font:590 70px/1.06 var(--font-sans);letter-spacing:-.022em;text-wrap:balance}
   p{margin:24px 0 0;max-width:62ch;font:400 26px/1.45 var(--font-sans);color:var(--ink-muted);text-wrap:pretty}
   dl{display:grid;grid-template-columns:.8fr 1.45fr 1fr;gap:40px;margin:0;padding-top:28px;border-top:2px solid var(--border)}
   dt{font:500 17px/24px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
-  dd{margin:8px 0 0;font:500 30px/40px var(--font-mono);white-space:nowrap}
+  dd{margin:8px 0 0;font:500 30px/40px var(--font-mono);letter-spacing:-.01em;white-space:nowrap}
+  dd,dt,.mark,.rel{font-feature-settings:normal}
 </style>
 </head>
 <body>
@@ -73,8 +80,8 @@ ${tokens}
 // The square sits inside the central 50%, clear of the maskable safe zone.
 const tile = (size) => `<!doctype html><html><head><style>html,body{margin:0}</style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">
-<rect width="32" height="32" fill="#111827"/>
-<rect x="8" y="8" width="16" height="16" rx="2" fill="none" stroke="#ffffff" stroke-width="2"/>
+<rect width="32" height="32" fill="#f4f6f9"/>
+<rect x="8" y="8" width="16" height="16" rx="3" fill="none" stroke="#0a0b0d" stroke-width="2"/>
 </svg></body></html>`;
 
 // favicon.svg's light variant, rounded, on a transparent ground.
@@ -83,7 +90,7 @@ const favicon = (await readFile(out('public/favicon.svg'), 'utf8')).replace(/<st
 const browser = await chromium.launch();
 try {
 	const shoot = async (html, width, height, { transparent = false } = {}) => {
-		const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: 'light' });
+		const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: 'dark' });
 		await page.setContent(html, { waitUntil: 'load' });
 		const png = await page.screenshot({ omitBackground: transparent, clip: { x: 0, y: 0, width, height } });
 		await page.close();
