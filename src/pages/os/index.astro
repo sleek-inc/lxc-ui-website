@@ -1,8 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { OS_REPO, OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, ROOT_FINGERPRINT, atOsRelease } from '../../release';
+import Machine from '../../components/os/Machine.astro';
+import { items, order, statusName, gaps } from '../../components/os/machine';
+import { OS_REPO, OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, OS_HOLD, ROOT_FINGERPRINT, atOsRelease } from '../../release';
 
 const description = 'LXC UI OS is one ISO, based on Arch Linux, that installs LXC UI on bare metal or a VM with post-quantum key exchange on every network path the system owns.';
+
+/** Wraps `backticked` words in inline code. */
+const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
 
 // Each fact mirrors the distro README and docs at OS_RELEASE and links to the code that does it.
 const facts = [
@@ -12,6 +17,100 @@ const facts = [
 	{ label: 'Disk', value: 'LUKS2, argon2id', why: 'Unlocked by the TPM when there is one, else a passphrase at the console or over post-quantum early-boot SSH.', src: 'internal/disk' },
 	{ label: 'Mirrors', value: 'X25519MLKEM768', why: 'Probed at install; a mirror that fails the hybrid handshake is left out.', src: 'internal/mirrors' },
 	{ label: 'Updates', value: 'off by default', why: 'Per component, weekly. A snapshot first; a failed check rolls the whole run back and pauses.', src: 'internal/update' },
+];
+
+const tabs = [
+	['machine', 'The machine'],
+	['paths', 'Every path'],
+	['gaps', 'Where PQ stops'],
+	['install', 'Install'],
+	['updates', 'Updates'],
+	['chain', 'Signatures'],
+];
+
+// examples/user-data in the distro repo at OS_RELEASE.
+const userData = `#cloud-config
+lxcui:
+  console:
+    hostname: lxc.example.com     # in a Cloudflare zone, no DNS record yet
+    admin_email: ops@example.com
+    cloudflare_token: "cfut_..."  # used once at first boot, then wiped
+  hostname: lab01                 # machine name, one DNS label
+  admin:
+    user: ops                     # wheel, passwordless sudo, keys only
+    ssh_authorized_keys:          # one or more, ssh-mldsa44-ed25519 only
+      - "ssh-mldsa44-ed25519 AAAA... ops@laptop"
+  tailscale:
+    auth_key: "tskey-auth-..."    # tagged, not ephemeral
+  disk: auto                      # or /dev/disk/by-id/..., needed with 2+ disks
+  luks_passphrase: prompt         # or a value; prompt is the default
+  network:
+    mode: dhcp                    # or static, with address, gateway, dns
+  updates:                        # optional; every switch is off by default
+    arch: off
+    lxc_ui: off
+    window: "Sun 03:00"
+    reboot: never                 # or tpm-only`;
+
+const validate: [string, string][] = [
+	['Schema', 'The file parses as `#cloud-config`, required fields are present, and an unknown key under `lxcui:` is an error, not ignored.'],
+	['SSH keys', 'Each key is parsed by the bundled OpenSSH and must be `ssh-mldsa44-ed25519`. One key of any other type rejects the whole config; a good key never rescues a bad one.'],
+	['Admin', 'The user is not `root`, `lxcui`, `cloudflared` or a package account. A password key is an error: the admin logs in with keys only.'],
+	['Disk', '`auto` needs exactly one eligible disk. With two or more, the answers must name one by `/dev/disk/by-id`.'],
+	['Cloudflare token', 'Probed over hybrid TLS: active, with the zone, DNS, tunnels and Access readable. It is never printed or logged.'],
+	['Tailscale', 'The auth key has the right shape, and the mirrors offer Tailscale 1.106 or newer, the first version with the ML-KEM-768 handshake.'],
+	['Hardware', 'Finds a TPM 2.0 and the Secure Boot state, and picks the unlock path: TPM, or passphrase over post-quantum early-boot SSH.'],
+	['Reachability', 'The console hostname has no DNS record yet, outbound UDP 7844 reaches Cloudflare, and at least one mirror passes an `X25519MLKEM768` handshake.'],
+	['Packages', 'The mirrors do not offer a pair of packages known to break Incus.'],
+];
+
+const rejected: [string, string][] = [
+	['ok', '  ok  schema    cloud-config, required fields, no unknown keys'],
+	['bad', 'FAIL  disk      line 9: auto, but 2 disks qualify; name one by-id'],
+	['ok', '  ok  ssh key 1 line 13: parsed type ssh-mldsa44-ed25519'],
+	['bad', 'FAIL  ssh key 2 line 14: parsed type ssh-ed25519 (classical)'],
+	['bad', 'FAIL  network   UDP 7844 blocked: PQ tunnel needs QUIC'],
+	['ok', '  ok  token     active; zone, DNS, tunnels, apps readable'],
+	['bad', 'STOP  3 problems. Whole config rejected; nothing written.'],
+];
+
+const subvolumes = [
+	{ name: '@', mount: '/', note: 'The system. Rolled back as a whole after a failed update.' },
+	{ name: '@snapshots', mount: '/.snapshots', note: 'A snapshot before and after every update run.' },
+	{ name: '@log', mount: '/var/log', note: 'Kept across a rollback, so the failed run’s log survives.' },
+	{ name: '@pkg', mount: 'package cache', note: 'Kept, so a downgrade needs no download.' },
+	{ name: '@incus', mount: '/var/lib/incus', note: 'Your containers. Never rolled back.' },
+];
+
+const firstBoot: [string, string][] = [
+	['ok', '[  OK  ] Secure Boot on, owner keys enrolled; UKI signature valid'],
+	['ok', '[  OK  ] TPM2 unsealed LUKS2 root (PCR 7 + signed PCR 11)'],
+	['ok', '[  OK  ] lockdown=integrity; module signatures ML-DSA-87, enforced'],
+	['ok', '[  OK  ] sshd 10.6p2: kex mlkem768x25519-sha256; host key ssh-mldsa44-ed25519'],
+	['dim', 'lxcui-firstboot: credential cf-token loaded'],
+	['pq', '  outbound UDP 7844 to Cloudflare ............ reachable'],
+	['pq', '  lxc-uictl edge apply: tunnel, Access application, DNS record'],
+	['pq', '  cloudflared: protocol quic, post-quantum true, 4 connections'],
+	['pq', '  tailscale up --ssh=false --webclient=false: joined as lab01'],
+	['ok', '  lxc-uictl verify ........................... 19/19 passed'],
+	['ok', '  pqc checks: TLS, Go clients, ssh, tunnel, LUKS, modules, mirrors ... passed'],
+	['dim', '  cf-token and ts-authkey credentials deleted; answers file blanked'],
+	['ok', 'Console live at https://lxc.example.com'],
+];
+
+const run = [
+	{ name: 'Snapshot', notes: ['of the system, before anything changes'] },
+	{ name: 'Update', notes: ['only the switches you turned on', 'over hybrid TLS, signatures checked'] },
+	{ name: 'Check', notes: ['LXC UI’s 19 checks', 'plus the PQC checks'] },
+	{ name: 'Keep, or roll back', notes: ['one failed check undoes the whole run', 'and pauses updates until you look'] },
+];
+
+const switches: [string, string, string][] = [
+	['Arch system', '`pacman -Syu`: the base system, systemd, OpenSSH and Incus, plus the `linux-lxcui` kernel from our CI.', 'Mirrors that pass the hybrid handshake. The kernel build’s two signatures, never an older build.'],
+	['Tailscale', 'The Arch package. It stays at 1.106 or newer.', 'The same mirrors.'],
+	['cloudflared', 'The Arch package. Its own self-update is off, because that server is classical TLS.', 'The same mirrors.'],
+	['LXC UI', '`lxc-uictl upgrade`, which restarts, verifies and rolls itself back.', 'GitHub Pages. ML-DSA-87 + Ed25519 signatures and the release line.'],
+	['Distro tools', 'The installer, the PQC policy and the updater itself.', 'GitHub Pages. Both signatures, never older, and the new binary must report its version.'],
 ];
 
 const chain = [
@@ -46,7 +145,16 @@ const chain = [
 		<p class="lx-act-note" id="get-note">
 			Or let one line download it and check its signatures. Already downloaded? Run it in the same folder and it only checks. It needs OpenSSL 3.5 or newer.
 		</p>
+		{OS_HOLD && (
+			<div class="lx-callout lx-callout--warn lx-callout--site">
+				<p><strong>{OS_HOLD.title}</strong> {OS_HOLD.text}</p>
+			</div>
+		)}
 	</div>
+
+	<nav class="lx-tabs lx-tabs--site" aria-label="On this page" data-tabs>
+		{tabs.map(([id, label], i) => <a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{label}</a>)}
+	</nav>
 
 	<section class="lx-rights" aria-labelledby="facts-h">
 		<h2 id="facts-h" class="lx-sr">What it enforces</h2>
@@ -62,10 +170,184 @@ const chain = [
 		</dl>
 	</section>
 
+	<section id="machine" class="lx-section" aria-labelledby="machine-h">
+		<div class="lx-section-head">
+			<h2 id="machine-h" class="lx-headline">Every wire it owns speaks hybrid ML-KEM. <span class="lx-lede">Classical key exchange is refused, not warned about.</span></h2>
+			<p class="lx-body lx-body--muted">This is the whole host: its services, its boot chain and every path in or out. Blue paths accept only hybrid post-quantum key exchange. An amber tag marks a signature that is still classical today.</p>
+		</div>
+		<Machine />
+	</section>
+
+	<section id="paths" class="lx-section" aria-labelledby="paths-h">
+		<div class="lx-section-head">
+			<h2 id="paths-h" class="lx-headline">Path by path.</h2>
+			<p class="lx-body lx-body--muted">Traffic recorded today can be decrypted later by a quantum computer, so key exchange is what has to be post-quantum now. The one path that stops short is the browser’s leg to Cloudflare, which only Cloudflare controls.</p>
+		</div>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-pqtable">
+				<thead><tr><th scope="col">Path</th><th scope="col">Key exchange</th><th scope="col">Signatures</th><th scope="col">Status</th></tr></thead>
+				<tbody>
+					{order.map((id) => {
+						const it = items[id];
+						return (
+							<tr>
+								<td><a href="#machine" data-path={id}>{it.t}</a></td>
+								<td class="lx-prose">{it.kx}</td>
+								<td class="lx-prose">{it.sigk === 'pq' ? <span class="lx-pq lx-pq--enf">{it.sigl}</span> : it.sigk === 'cl' ? <span class="lx-pq lx-pq--gap">Classical</span> : <span class="lx-pq lx-pq--loc">Not applicable</span>}</td>
+								<td><span class={`lx-pq lx-pq--${it.st}`}>{statusName[it.st]}</span></td>
+							</tr>
+						);
+					})}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section id="gaps" class="lx-section" aria-labelledby="gaps-h">
+		<div class="lx-section-head">
+			<h2 id="gaps-h" class="lx-headline">Where post-quantum stops today. <span class="lx-lede">Signatures, and other people’s endpoints.</span></h2>
+			<p class="lx-body lx-body--muted">A signature can only be forged once a quantum computer exists, so none of these exposes traffic recorded today. Each one has a mitigation in the image, and a condition under which we take it off this list.</p>
+		</div>
+		<ul class="lx-gaps">
+			{gaps.map((g) => (
+				<li>
+					<div class="lx-gap-head">
+						<h3 class="lx-gap-title">{g.t}</h3>
+						{g.only && <span class="lx-pq lx-pq--gap">Only {g.only} can fix</span>}
+					</div>
+					<dl>
+						<dt>Why</dt><dd>{g.why}</dd>
+						<dt>Mitigation</dt><dd>{g.mit}</dd>
+						<dt>Off the list when</dt><dd>{g.when}</dd>
+					</dl>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section id="install" class="lx-section" aria-labelledby="install-h">
+		<div class="lx-section-head">
+			<h2 id="install-h" class="lx-headline">Flash it, drop in one file, walk away. <span class="lx-lede">Nothing is written until every answer checks out.</span></h2>
+			<p class="lx-body lx-body--muted">One answers file serves a USB stick and a VM. Each field is taken from cloud-init user-data first, then from the file on the stick, then from a prompt at the console.</p>
+		</div>
+		<dl class="lx-props lx-props--site">
+			<dt>Home lab</dt>
+			<dd>Flash the ISO to a USB stick and put <code class="lx-inline">user-data</code> in its <code class="lx-inline">CIDATA</code> partition from any laptop. Boot the box. The installer blanks the file once the secrets are sealed.</dd>
+			<dt>Any VM</dt>
+			<dd>Attach the ISO as a CD. Answers come from the provider’s cloud-init user-data or a NoCloud seed disk. Revoke the Cloudflare token afterwards: provider metadata cannot be wiped from inside the machine.</dd>
+			<dt>No file at all</dt>
+			<dd>The installer asks for each answer at the console, with the same checks.</dd>
+		</dl>
+		<div class="lx-agent">
+			<h3 class="lx-title">The answers file</h3>
+			<p class="lx-body lx-body--muted">Every value here is an example. With this file present the install is unattended, so a missing required field stops it; it never falls back to a prompt. <a href={atOsRelease('docs/answers.md')}>All fields</a></p>
+			<div class="lx-cmd lx-cmd--site lx-cmd--block">
+				<pre id="user-data">{userData}</pre>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="user-data">Copy</button>
+			</div>
+			<div class="lx-callout lx-callout--warn lx-callout--site">
+				<p><strong>Use a tagged Tailscale auth key, or turn key expiry off.</strong> Node keys expire after 180 days by default, and an expired node drops off the tailnet, taking SSH over Tailscale with it. Tagged devices start with key expiry disabled.</p>
+			</div>
+		</div>
+
+		<div class="lx-agent">
+			<h3 class="lx-title">Validate first, and fail closed</h3>
+			<p class="lx-body lx-body--muted">Every answer is checked before any disk is touched. Every problem is reported at once, with its line, on screen and on the serial console.</p>
+			<div class="lx-table-wrap">
+				<table class="lx-table lx-table--site">
+					<thead><tr><th scope="col">Check</th><th scope="col">What must hold</th></tr></thead>
+					<tbody>
+						{validate.map(([name, what]) => (
+							<tr><td>{name}</td><td class="lx-prose" set:html={withCode(what)} /></tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			<figure class="lx-term">
+				<pre><span class="t-dim">$ lxcui-validate   # answers: CIDATA user-data, unattended</span>{'\n'}{rejected.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
+				<figcaption>Illustrative output for a rejected file.</figcaption>
+			</figure>
+		</div>
+
+		<div class="lx-agent">
+			<h3 class="lx-title">The disk</h3>
+			<p class="lx-body lx-body--muted">There are no partitioning questions. When exactly one disk qualifies, the installer erases it and uses all of it.</p>
+			<dl class="lx-props lx-props--site">
+				<dt>Which disks count</dt>
+				<dd>Whole, internal, idle disks of 32 GB or more. Never the stick the installer booted from, and never a USB disk unless the answers name it.</dd>
+				<dt>Two or more</dt>
+				<dd>At the console, one question. Unattended, the answers must name the disk by <code class="lx-inline">/dev/disk/by-id</code>, or Validate stops. Other disks are never touched.</dd>
+				<dt>Before erasing</dt>
+				<dd>At the console you type <code class="lx-inline">erase</code> after seeing the disk’s model, size and serial. Unattended, the same details show for 10 seconds and any key stops the install.</dd>
+			</dl>
+			<div class="lx-disk" role="img" aria-label="Disk layout: a 1 GiB boot partition, then LUKS2 on the rest of the disk holding five btrfs subvolumes">
+				<div class="lx-disk-esp">
+					<span class="lx-disk-name">ESP, 1 GiB</span>
+					<span class="lx-disk-note">systemd-boot, the signed kernel image and the previous one as a fallback.</span>
+				</div>
+				<div class="lx-disk-luks">
+					<span class="lx-disk-name">LUKS2, the rest of the disk</span>
+					<span class="lx-disk-note">aes-xts-plain64, 512-bit key, argon2id. btrfs inside, five subvolumes.</span>
+					<ul>
+						{subvolumes.map((v) => (
+							<li class:list={[v.name === '@incus' && 'lx-disk-keep']}>
+								<code>{v.name}</code>
+								<span class="lx-disk-mount">{v.mount}</span>
+								<span class="lx-disk-note">{v.note}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		<div class="lx-agent">
+			<h3 class="lx-title">First boot</h3>
+			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot.</p>
+			<figure class="lx-term">
+				<pre>{firstBoot.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
+				<figcaption>Illustrative log with example names. The admin user then logs in over SSH with a post-quantum key; root has no password and no SSH.</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	<section id="updates" class="lx-section" aria-labelledby="updates-h">
+		<div class="lx-section-head">
+			<h2 id="updates-h" class="lx-headline">One timer, five switches, one rollback. <span class="lx-lede">Every switch is off until you turn it on.</span></h2>
+			<p class="lx-body lx-body--muted">Nothing app-specific is baked into the ISO, so a new release of LXC UI, Tailscale, cloudflared, Incus or OpenSSH needs no new ISO. Updates run in one weekly window, in a fixed order.</p>
+		</div>
+		<ol class="lx-path lx-path--4">
+			{run.map((hop) => (
+				<li>
+					<span class="lx-hop">{hop.name}</span>
+					<ul>{hop.notes.map((n) => <li>{n}</li>)}</ul>
+				</li>
+			))}
+		</ol>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site">
+				<thead><tr><th scope="col">Switch</th><th scope="col">What it updates</th><th scope="col">Where from, and the check</th></tr></thead>
+				<tbody>
+					{switches.map(([name, what, from]) => (
+						<tr><td>{name}</td><td class="lx-prose" set:html={withCode(what)} /><td class="lx-prose">{from}</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<dl class="lx-props lx-props--site">
+			<dt>A check fails</dt>
+			<dd>The whole run is undone from the snapshot, not just the package that caused it, and updates pause until you run <code class="lx-inline">lxcui-update resume</code>. The pause names the failed check. Containers keep running throughout.</dd>
+			<dt>A new kernel</dt>
+			<dd>It reboots on its own only when you set <code class="lx-inline">reboot: tpm-only</code> and a TPM can unlock the disk. Otherwise the reboot waits for you.</dd>
+			<dt>A known-bad pair</dt>
+			<dd>When the mirrors offer packages known to break Incus, Arch and kernel updates wait while the other switches still run.</dd>
+		</dl>
+	</section>
+
 	<section id="chain" class="lx-section" aria-labelledby="chain-h">
 		<div class="lx-section-head">
-			<h2 id="chain-h" class="lx-headline">One chain of signatures. <span class="lx-lede">It starts with a key you already hold.</span></h2>
-			<p class="lx-body lx-body--muted"><code class="lx-inline">verify-iso.sh</code> carries the offline root key. The keyring comes from <code class="lx-inline">sleek-inc.github.io/lxc-ui/keyring/</code> and the root fingerprint is the same as LXC UI’s.</p>
+			<h2 id="chain-h" class="lx-headline">One chain of signatures. <span class="lx-lede">It ends at a key that has never been online.</span></h2>
+			<p class="lx-body lx-body--muted">The root fingerprint is <code class="lx-inline">{ROOT_FINGERPRINT}</code>, the same one LXC UI carries. The installed machine uses this chain too, for every kernel, tools and LXC UI release it fetches.</p>
 		</div>
 		<ol class="lx-path lx-path--5">
 			{chain.map((hop) => (
@@ -75,6 +357,17 @@ const chain = [
 				</li>
 			))}
 		</ol>
+	</section>
+
+	<section class="lx-section lx-close" aria-labelledby="close-h">
+		<div class="lx-section-head">
+			<h2 id="close-h" class="lx-headline">Read it, then flash it.</h2>
+			<p class="lx-body lx-body--muted">The installer, the validator, the mirror probe and the PQC policy are one Go binary in the repository, and the ISO is built from it in CI.</p>
+		</div>
+		<div class="lx-act">
+			<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download the ISO</a>
+			<a class="lx-btn lx-btn--lg" href={OS_REPO}>Open on GitHub</a>
+		</div>
 	</section>
 </Base>
 
@@ -105,5 +398,41 @@ const chain = [
 				delete btn.dataset.copied;
 			}, 2000);
 		});
+	}
+
+	// Tabs: in-page anchors that mark the section in view.
+	const tabs = document.querySelector('[data-tabs]');
+	if (tabs) {
+		const links = [...tabs.querySelectorAll<HTMLAnchorElement>('a')];
+		const sections = links
+			.map((a) => document.getElementById(a.hash.slice(1)))
+			.filter((s): s is HTMLElement => s !== null);
+		const mark = () => {
+			const line = window.innerHeight * 0.35;
+			let current = sections[0];
+			for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
+			const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+			if (atEnd) current = sections[sections.length - 1];
+			for (const a of links) {
+				if (a.hash === `#${current.id}`) {
+					a.setAttribute('aria-current', 'true');
+					// scrollIntoView would also scroll the page, because the row is sticky
+					if (tabs.scrollWidth > tabs.clientWidth) {
+						const t = tabs.getBoundingClientRect(), c = a.getBoundingClientRect();
+						tabs.scrollLeft += c.left - t.left - (t.width - c.width) / 2;
+					}
+				} else a.removeAttribute('aria-current');
+			}
+		};
+		let queued = false;
+		addEventListener('scroll', () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => {
+				queued = false;
+				mark();
+			});
+		}, { passive: true });
+		mark();
 	}
 </script>

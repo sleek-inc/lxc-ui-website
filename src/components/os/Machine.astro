@@ -1,0 +1,168 @@
+---
+// The machine as a schematic: every box on the host, every path it owns, and
+// the rule on each path. Select a path to read how it is enforced and checked.
+import { nodes, wires, items, order, statusName } from './machine';
+import { atOsRelease } from '../../release';
+
+const tagW = (s: string) => s.length * 6.6 + 16;
+const first = items.tunnel;
+const legend: [string, string][] = [
+	['enf', 'Hybrid ML-KEM only'],
+	['part', 'Hybrid, not refusable'],
+	['cf', 'Cloudflare controls'],
+	['loc', 'Local link, no network crypto'],
+];
+const srcHref = (src?: string) => (src && src.startsWith('internal/') ? atOsRelease(src) : undefined);
+---
+
+<div class="lx-machine" data-machine>
+	<div class="lx-machine-scroll" tabindex="0" role="group" aria-label="Schematic, scrolls sideways on a narrow screen">
+		<svg viewBox="0 0 1200 650" role="img" aria-label="Schematic of an LXC UI OS host: its services, its boot chain, and every network path with its key exchange status">
+			<rect class="m-host" x="260" y="110" width="680" height="525" rx="12" />
+			<text class="m-t" x="280" y="136">LXC UI OS host</text>
+			<text class="m-sub" x="920" y="136" text-anchor="end">everything below sits on the encrypted disk</text>
+			<rect class="m-band" x="280" y="440" width="640" height="34" rx="6" />
+			<text class="m-policy" x="296" y="462">PQC policy: openssl.cnf hybrid groups, TLS 1.3 only, sshd and ssh drop-ins</text>
+			{wires.map((w) => (
+				<Fragment>
+					<path class={`m-w m-w--${w.k}`} data-w={w.id} d={w.d} />
+					{!w.nohit && <path class="m-hit" data-sel={w.id} d={w.d}><title>{items[w.id].t}</title></path>}
+					{w.label && <text class="m-sub" x={w.label[0]} y={w.label[1]} text-anchor="middle">{w.label[2]}</text>}
+				</Fragment>
+			))}
+			{nodes.map((n) => (
+				<g class:list={['m-node', n.ext && 'm-node--ext', n.temp && 'm-node--temp']} data-sel={n.sel} tabindex="0" role="button" aria-label={`${n.t}: ${items[n.sel].t}`}>
+					<rect class="m-b" x={n.x} y={n.y} width={n.w} height={n.h} rx="8" />
+					<text class="m-t" x={n.x + 12} y={n.y + (n.h > 60 ? 30 : 26)}>{n.t}</text>
+					<text class="m-sub" x={n.x + 12} y={n.y + (n.h > 60 ? 50 : 45)}>{n.s}</text>
+					{n.tag && (
+						<g class="m-tag">
+							<rect x={n.x + n.w - tagW(n.tag) - 6} y={n.y - 10} width={tagW(n.tag)} height="20" rx="10" />
+							<text x={n.x + n.w - tagW(n.tag) / 2 - 6} y={n.y + 4} text-anchor="middle">{n.tag}</text>
+						</g>
+					)}
+				</g>
+			))}
+			<text class="m-t" x="20" y="482">Legend</text>
+			{legend.map(([k, label], i) => (
+				<Fragment>
+					<path class={`m-w m-w--${k} m-w--still`} d={`M20,${506 + i * 26} H64`} />
+					<text class="m-sub" x="74" y={510 + i * 26}>{label}</text>
+				</Fragment>
+			))}
+			<g class="m-tag"><rect x="20" y="602" width="44" height="18" rx="9" /></g>
+			<text class="m-sub" x="74" y="615">Classical signature today</text>
+			<g data-packet></g>
+		</svg>
+	</div>
+	<div class="lx-machine-read" aria-live="polite">
+		<div>
+			<h3 class="lx-title" data-r="t">{first.t}</h3>
+			<p><span class={`lx-pq lx-pq--${first.st}`} data-r="st">{statusName[first.st]}</span></p>
+			<p class="lx-machine-p" data-r="sum">{first.sum}</p>
+		</div>
+		<div>
+			<h4 class="lx-machine-k">How it is enforced</h4>
+			<pre data-r="cfg">{first.cfg}</pre>
+		</div>
+		<div>
+			<h4 class="lx-machine-k">Signatures, and the check</h4>
+			<p class="lx-machine-p" data-r="sig">{first.sig}</p>
+			<p class="lx-machine-p lx-machine-p--muted" data-r="chk">{first.chk}</p>
+			<p class="lx-src" data-r="src">{srcHref(first.src) ? <a href={srcHref(first.src)}>{first.src}</a> : first.src}</p>
+		</div>
+	</div>
+	<div class="lx-machine-bar">
+		<button class="lx-btn" type="button" data-tour aria-pressed="false">Tour the paths</button>
+		<span class="lx-machine-hint">Select any line or box to see the setting that enforces it. On a narrow screen the drawing scrolls sideways.</span>
+	</div>
+	<script type="application/json" data-machine-data set:html={JSON.stringify({ items, wires, order, statusName, srcBase: atOsRelease('') })} />
+</div>
+
+<script>
+	interface Item { t: string; st: string; sum: string; cfg: string; sig: string; chk: string; src?: string }
+	interface Wire { id: string; k: string; d: string; bi?: boolean; nohit?: boolean }
+
+	const root = document.querySelector<HTMLElement>('[data-machine]');
+	if (root) {
+		const data = JSON.parse(root.querySelector('[data-machine-data]')?.textContent ?? '{}') as {
+			items: Record<string, Item>; wires: Wire[]; order: string[]; statusName: Record<string, string>; srcBase: string;
+		};
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const svg = root.querySelector('svg')!;
+		const packet = root.querySelector('[data-packet]')!;
+		const r = (k: string) => root.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+		const tourBtn = root.querySelector<HTMLButtonElement>('[data-tour]')!;
+		let timer: number | undefined;
+		let at = 0;
+
+		const select = (id: string) => {
+			const it = data.items[id];
+			if (!it) return;
+			at = Math.max(0, data.order.indexOf(id));
+			svg.querySelectorAll<SVGElement>('.m-w[data-w]').forEach((p) => p.classList.toggle('is-on', p.dataset.w === id));
+			svg.querySelectorAll<SVGElement>('.m-node').forEach((g) => g.classList.toggle('is-on', g.dataset.sel === id));
+			r('t').textContent = it.t;
+			const st = r('st');
+			st.textContent = data.statusName[it.st];
+			st.className = `lx-pq lx-pq--${it.st}`;
+			r('sum').textContent = it.sum;
+			r('cfg').textContent = it.cfg;
+			r('sig').textContent = it.sig;
+			r('chk').textContent = it.chk;
+			const src = r('src');
+			src.textContent = '';
+			if (it.src?.startsWith('internal/')) {
+				const a = document.createElement('a');
+				a.href = data.srcBase + it.src;
+				a.textContent = it.src;
+				src.append(a);
+			} else if (it.src) src.textContent = it.src;
+			packet.innerHTML = '';
+			const w = data.wires.find((x) => x.id === id && !x.nohit && x.k !== 'loc');
+			if (w && !reduce) {
+				const extra = w.bi ? ' keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"' : '';
+				packet.innerHTML = `<circle class="m-pk" r="6"><animateMotion dur="${w.bi ? 3 : 1.8}s" repeatCount="indefinite" path="${w.d}"${extra}/></circle>`;
+			}
+		};
+
+		const tour = (on: boolean) => {
+			tourBtn.setAttribute('aria-pressed', String(on));
+			tourBtn.textContent = on ? 'Stop the tour' : 'Tour the paths';
+			clearInterval(timer);
+			if (on) timer = window.setInterval(() => select(data.order[(at + 1) % data.order.length]), 4200);
+		};
+
+		const pick = (e: Event) => {
+			const t = (e.target as Element).closest<SVGElement>('[data-sel]');
+			if (!t) return false;
+			tour(false);
+			select(t.dataset.sel ?? '');
+			return true;
+		};
+		svg.addEventListener('click', pick);
+		svg.addEventListener('keydown', (e) => {
+			if ((e.key === 'Enter' || e.key === ' ') && pick(e)) e.preventDefault();
+		});
+		tourBtn.addEventListener('click', () => tour(tourBtn.getAttribute('aria-pressed') !== 'true'));
+
+		// The table below the schematic selects the same paths.
+		document.querySelectorAll<HTMLElement>('[data-path]').forEach((el) =>
+			el.addEventListener('click', (e) => {
+				e.preventDefault();
+				tour(false);
+				select(el.dataset.path ?? '');
+				root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+			}),
+		);
+
+		select('tunnel');
+		// The tour is the page's one moving part: it starts when the schematic is in view.
+		if (!reduce && 'IntersectionObserver' in window) {
+			const seen = new IntersectionObserver((es) => {
+				if (es[0].isIntersecting) { tour(true); seen.disconnect(); }
+			}, { threshold: 0.5 });
+			seen.observe(svg);
+		}
+	}
+</script>

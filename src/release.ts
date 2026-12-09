@@ -39,3 +39,12 @@ export const OS_GET_COMMAND = `curl -fsSL ${OS_PAGES}/get.sh | bash`;
 export const ROOT_FINGERPRINT = '42792a8affe7fc31d48d841640c15ab9';
 /** A path in the distro repo at OS_RELEASE. */
 export const atOsRelease = (path: string) => `${OS_REPO}/tree/${OS_RELEASE}/${path}`;
+
+/**
+ * Something that stops a fresh install of OS_RELEASE today, shown on /os/
+ * before the download. Set to null when nothing does.
+ */
+export const OS_HOLD: { title: string; text: string } | null = {
+	title: 'Fresh installs wait at Validate for now.',
+	text: 'Arch moved sqlite to 3.55.0 on 9 December 2026, and Incus cannot start with it until Arch ships cowsql 1.15.9-2 or newer. The installer sees this and stops before it touches a disk. The hold lifts by itself; no new ISO is needed.',
+};
