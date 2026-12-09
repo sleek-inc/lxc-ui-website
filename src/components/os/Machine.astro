@@ -130,6 +130,8 @@ const srcHref = (src?: string) => (src && src.startsWith('internal/') ? atOsRele
 			tourBtn.setAttribute('aria-pressed', String(on));
 			tourBtn.textContent = on ? 'Stop the tour' : 'Tour the paths';
 			clearInterval(timer);
+			// A screen reader hears the readout when the visitor picks a path, not on every tour step.
+			root.querySelector('.lx-machine-read')?.setAttribute('aria-live', on ? 'off' : 'polite');
 			if (on) timer = window.setInterval(() => select(data.order[(at + 1) % data.order.length]), 4200);
 		};
 

@@ -1,5 +1,6 @@
 // Renders the site's raster assets into public/:
 //   social-preview.png   1200×630 share image (og:image)
+//   social-preview-os.png  the same card for the LXC UI OS pages under /os/
 //   apple-touch-icon.png 180×180
 //   icon-192.png, icon-512.png  web manifest icons
 //   favicon.ico          32×32, for clients that ignore favicon.svg
@@ -39,6 +40,21 @@ const facts = [
 	['Inbound ports', 'SSH only'],
 ];
 
+// LXC UI OS: the h1 of src/pages/os/index.astro, the middle of its lead, and
+// three of its facts. No release here either; the page names the current one.
+const os = {
+	mark: 'lxc-ui os',
+	source: 'github.com/sleek-inc/lxc-ui-distro',
+	headline: 'One ISO turns a bare machine into an LXC UI host.',
+	lead: 'Based on Arch Linux. It installs LXC UI with post-quantum key exchange on every network path the system owns.',
+	facts: [
+		['Key exchange', 'hybrid ML-KEM only'],
+		['SSH keys', 'ssh-mldsa44-ed25519'],
+		['Kernel modules', 'ML-DSA-87 signed'],
+	],
+	columns: '1fr 1.1fr 1fr',
+};
+
 // Inlined: a page set from a string cannot load file:// stylesheets or the
 // fonts tokens.css loads from /static/, so each font becomes a data URL.
 let tokens = await readFile(out('src/styles/tokens.css'), 'utf8');
@@ -47,7 +63,7 @@ for (const f of ['Inter-latin.woff2', 'JetBrainsMono-latin.woff2']) {
 	tokens = tokens.replace(`url("/static/${f}")`, `url(data:font/woff2;base64,${b64})`);
 }
 
-const card = `<!doctype html>
+const card = ({ mark = 'lxc-ui', source = SOURCE, headline: h = headline, lead: l = lead, facts: f = facts, columns = '.8fr 1.45fr 1fr' } = {}) => `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -61,17 +77,17 @@ ${tokens}
   main{display:grid;align-content:space-between;padding:56px 72px 56px}
   h1{margin:0;font:590 70px/1.06 var(--font-sans);letter-spacing:-.022em;text-wrap:balance}
   p{margin:24px 0 0;max-width:62ch;font:400 26px/1.45 var(--font-sans);color:var(--ink-muted);text-wrap:pretty}
-  dl{display:grid;grid-template-columns:.8fr 1.45fr 1fr;gap:40px;margin:0;padding-top:28px;border-top:2px solid var(--border)}
+  dl{display:grid;grid-template-columns:${columns};gap:40px;margin:0;padding-top:28px;border-top:2px solid var(--border)}
   dt{font:500 17px/24px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
   dd{margin:8px 0 0;font:500 30px/40px var(--font-mono);letter-spacing:-.01em;white-space:nowrap}
   dd,dt,.mark,.rel{font-feature-settings:normal}
 </style>
 </head>
 <body>
-<header><span class="mark">lxc-ui</span><span class="rel">${SOURCE}</span></header>
+<header><span class="mark">${mark}</span><span class="rel">${source}</span></header>
 <main>
-  <div><h1>${headline}</h1><p>${lead}</p></div>
-  <dl>${facts.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  <div><h1>${h}</h1><p>${l}</p></div>
+  <dl>${f.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 </main>
 </body>
 </html>`;
@@ -97,7 +113,8 @@ try {
 		return png;
 	};
 
-	await writeFile(out('public/social-preview.png'), await shoot(card, 1200, 630));
+	await writeFile(out('public/social-preview.png'), await shoot(card(), 1200, 630));
+	await writeFile(out('public/social-preview-os.png'), await shoot(card(os), 1200, 630));
 	await writeFile(out('public/apple-touch-icon.png'), await shoot(tile(180), 180, 180));
 	await writeFile(out('public/icon-192.png'), await shoot(tile(192), 192, 192));
 	await writeFile(out('public/icon-512.png'), await shoot(tile(512), 512, 512));
@@ -111,7 +128,7 @@ try {
 	await browser.close();
 }
 
-console.log(`Rendered social-preview.png, apple-touch-icon.png, icon-192.png, icon-512.png and favicon.ico into public/.`);
+console.log(`Rendered social-preview.png, social-preview-os.png, apple-touch-icon.png, icon-192.png, icon-512.png and favicon.ico into public/.`);
 
 /** An ICO file holding one PNG image, which every current browser reads. */
 function icoFromPng(png, size) {

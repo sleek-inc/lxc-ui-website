@@ -78,7 +78,9 @@ import { atOsRelease } from '../../../release';
 			</Step>
 			<Step n={3} title="Keep older devices away from it" id="posture">
 				<p>Tailscale has no setting to refuse a peer older than 1.106, which falls back to classical WireGuard. A posture rule in your tailnet policy does it:</p>
-				<Command text={`"postures": {"posture:pq": ["node:tsVersion >= '1.106'"]}`} id="posture-rule" />
+				<Command text={`"postures": {
+  "posture:pq": ["node:tsVersion >= '1.106'"]
+}`} id="posture-rule" block label="Copy rule" />
 			</Step>
 		</ol>
 	</Section>
