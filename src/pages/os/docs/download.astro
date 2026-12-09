@@ -1,0 +1,94 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import Section from '../../../components/docs/Section.astro';
+import Step from '../../../components/docs/Step.astro';
+import Command from '../../../components/docs/Command.astro';
+import { OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, OS_HOLD, ROOT_FINGERPRINT, atOsRelease } from '../../../release';
+
+const output = `root      ${ROOT_FINGERPRINT}
+keyring   serial 1, both signatures verified
+latest    ${OS_RELEASE}
+download  https://github.com/sleek-inc/lxc-ui-distro/releases/download/${OS_RELEASE}/${OS_ISO}
+manifest  signed by release key e19ac144…, both signatures verified
+release   ${OS_RELEASE}
+hashing   ${OS_ISO} ...
+OK: ${OS_ISO} is release ${OS_RELEASE}, signed by release key e19ac144…, listed in keyring 1 under root ${ROOT_FINGERPRINT}`;
+
+const chain = [
+	['The root', 'The offline root key is built into the script. Its two public keys must match the fingerprint, which the script prints.'],
+	['The keyring', 'Fetched from `sleek-inc.github.io/lxc-ui/keyring/`. The root’s SLH-DSA-SHA2-256s and Ed25519 signatures on it must both verify.'],
+	['The manifest', '`SHA256SUMS` must carry ML-DSA-87 and Ed25519 signatures from a release key the keyring lists.'],
+	['The release', 'The manifest’s release line must name the version in the ISO’s file name, so an older signed manifest cannot pass for a newer release.'],
+	['The ISO', 'Its SHA-256 must be the one the manifest lists.'],
+];
+const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
+---
+
+<Docs
+	id="os-download"
+	title="Download and check"
+	description="One line downloads the latest LXC UI OS ISO and checks every signature between it and the offline root key."
+	lead="One line downloads the latest ISO into the current folder and checks every signature between it and the offline root key. Don’t boot an ISO that fails."
+	facts={[
+		{ label: 'Release', value: OS_RELEASE },
+		{ label: 'ISO', value: `${OS_ISO_SIZE}, x86_64` },
+		{ label: 'Needs', value: 'bash, curl, OpenSSL 3.5+' },
+		{ label: 'Root fingerprint', value: ROOT_FINGERPRINT },
+	]}
+>
+	<Command slot="command" text={OS_GET_COMMAND} id="get-command" primary />
+
+	{OS_HOLD && (
+		<div class="lx-callout lx-callout--warn">
+			<p><strong>{OS_HOLD.title}</strong> {OS_HOLD.text}</p>
+		</div>
+	)}
+
+	<Section title="What the line does" id="what-it-does">
+		<ol class="lx-steps">
+			<Step n={1} title="Finds the latest release" id="latest">
+				<p>It reads the release’s name from GitHub Pages, then downloads that release’s signed manifest: <code class="lx-inline">SHA256SUMS</code> and its two signatures.</p>
+			</Step>
+			<Step n={2} title="Downloads the ISO, unless it is already there" id="iso">
+				<p>The ISO comes from the GitHub release into the folder you are in. If <code class="lx-inline">{OS_ISO}</code> is already in the folder, it is not downloaded again, only checked. A download that was cut off picks up where it stopped when you run the line again.</p>
+			</Step>
+			<Step n={3} title="Checks the chain, from the root to the ISO" id="chain">
+				<div class="lx-table-wrap">
+					<table class="lx-table lx-table--site lx-table--stack">
+						<thead><tr><th scope="col">Link</th><th scope="col">What must hold</th></tr></thead>
+						<tbody>
+							{chain.map(([link, what]) => (
+								<tr><td data-label="Link" class="lx-prose">{link}</td><td data-label="What must hold" class="lx-prose" set:html={withCode(what)} /></tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</Step>
+			<Step n={4} title="Says OK, or FAILED" id="result">
+				<p>A good ISO ends with a line that starts <code class="lx-inline">OK:</code>. Anything else ends with <code class="lx-inline">verify-iso: FAILED:</code> and the reason, and a non-zero exit code.</p>
+				<Command text={output} id="get-output" block label="Copy output" />
+				<p>Compare the root fingerprint on the first line with <code class="lx-inline">{ROOT_FINGERPRINT}</code>. It is the same one LXC UI carries.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="OpenSSL 3.5 or newer" id="openssl">
+		<p>The check uses SLH-DSA and ML-DSA signatures, which OpenSSL has had since 3.5. Arch Linux and Debian 13 have it. Ubuntu 24.04 ships OpenSSL 3.0, which is too old. On macOS, install it with Homebrew; the script finds it on its own.</p>
+		<Command text="brew install openssl@3" id="brew-openssl" />
+		<p>Without it the script stops before it downloads anything and says so.</p>
+	</Section>
+
+	<Section title="Check an ISO by hand" id="by-hand">
+		<p><code class="lx-inline">get.sh</code> is <a href={atOsRelease('scripts/verify-iso.sh')}><code class="lx-inline">verify-iso.sh</code></a>, and every <a href={OS_RELEASE_URL}>release</a> carries it. To check an ISO without the line above, download <a href={OS_ISO_URL}>the ISO</a>, <code class="lx-inline">SHA256SUMS</code>, both <code class="lx-inline">.sig</code> files and <code class="lx-inline">verify-iso.sh</code> from the release into one folder, then run this there:</p>
+		<Command text={`bash verify-iso.sh ${OS_ISO}`} id="verify-by-hand" />
+	</Section>
+
+	<Section title="Write it to a USB stick" id="flash">
+		<p>The ISO is a hybrid image: written raw to a USB stick it is a bootable disk, and attached to a VM it is a CD. On Linux, with the stick at <code class="lx-inline">/dev/sdX</code>:</p>
+		<Command text={`sudo dd if=${OS_ISO} of=/dev/sdX bs=4M conv=fsync status=progress`} id="dd" />
+		<div class="lx-callout lx-callout--warn">
+			<p><code class="lx-inline">dd</code> erases the device you name. Check the name with <code class="lx-inline">lsblk</code> first.</p>
+		</div>
+		<p>The stick then has a small partition labelled <code class="lx-inline">CIDATA</code> that any laptop can open. Your answers file goes there. <a href="/os/docs/install/">Install</a></p>
+	</Section>
+</Docs>

@@ -1,0 +1,127 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import Section from '../../../components/docs/Section.astro';
+import Step from '../../../components/docs/Step.astro';
+import Command from '../../../components/docs/Command.astro';
+import { atOsRelease } from '../../../release';
+
+const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
+
+// docs/answers.md in the distro repo at OS_RELEASE.
+const fields: [string, string, string, string][] = [
+	['console.hostname', 'yes', '', 'Lowercase DNS name in a Cloudflare zone, with no record yet.'],
+	['console.admin_email', 'yes', '', 'First admin, allowed through Cloudflare Access.'],
+	['console.cloudflare_token', 'yes', '', 'Secret. Used once at first boot; wiped from `CIDATA` after it is sealed.'],
+	['hostname', 'yes', '', 'Machine hostname, one DNS label.'],
+	['admin.user', 'yes', '', 'Lowercase, up to 32 characters; not `root`, `lxcui`, `cloudflared` or a package account. No password key is accepted.'],
+	['admin.ssh_authorized_keys', 'yes', '', 'List. Every key must parse as `ssh-mldsa44-ed25519`; one bad key rejects the whole config.'],
+	['tailscale.auth_key', 'yes', '', 'Secret. Tagged and not ephemeral, so key expiry starts disabled.'],
+	['disk', '', 'auto', '`auto` or `/dev/disk/by-id/…`. `auto` needs exactly one eligible disk.'],
+	['luks_passphrase', '', 'prompt', 'Secret.'],
+	['unlock.tpm_pin', '', 'none', 'Secret. Only used when a TPM 2.0 is found.'],
+	['network.mode', '', 'dhcp', '`dhcp` or `static`.'],
+	['network.interface', '', 'first wired', ''],
+	['network.address', 'static', '', 'CIDR, such as `192.168.1.20/24`.'],
+	['network.gateway', 'static', '', ''],
+	['network.dns', 'static', '', 'List of addresses.'],
+	['timezone', '', 'UTC', ''],
+	['updates.arch, .tailscale, .cloudflared, .lxc_ui, .distro', '', 'off', '`on` or `off`.'],
+	['updates.window', '', 'Sun 03:00', ''],
+	['updates.reboot', '', 'never', '`never` or `tpm-only`.'],
+];
+
+// examples/user-data in the distro repo at OS_RELEASE.
+const userData = `#cloud-config
+lxcui:
+  console:
+    hostname: lxc.example.com     # in a Cloudflare zone, no DNS record yet
+    admin_email: ops@example.com
+    cloudflare_token: "cfut_..."  # used once at first boot, then wiped
+  hostname: lab01                 # machine name, one DNS label
+  admin:
+    user: ops                     # wheel, passwordless sudo, keys only
+    ssh_authorized_keys:          # one or more, ssh-mldsa44-ed25519 only
+      - "ssh-mldsa44-ed25519 AAAA... ops@laptop"
+  tailscale:
+    auth_key: "tskey-auth-..."    # tagged, not ephemeral
+  disk: auto                      # or /dev/disk/by-id/..., needed with 2+ disks
+  luks_passphrase: prompt         # or a value; prompt is the default
+  # unlock:
+  #   tpm_pin: prompt             # optional, only used when a TPM is found
+  network:
+    mode: dhcp                    # or static, with address, gateway, dns
+  timezone: UTC
+  updates:                        # optional; every switch is off by default
+    arch: off
+    tailscale: off
+    cloudflared: off
+    lxc_ui: off
+    distro: off
+    window: "Sun 03:00"
+    reboot: never                 # or tpm-only`;
+---
+
+<Docs
+	id="os-answers"
+	title="Answers file"
+	description="Every input the LXC UI OS installer needs is a field in one schema, read from cloud-init user-data, a file on the stick, or the console."
+	lead="Every input the installer needs is a field in one schema, under the lxcui: key of a #cloud-config document. The same file works on a USB stick and as cloud-init user-data on a VM."
+	facts={[
+		{ label: 'Required fields', value: '7' },
+		{ label: 'Sources', value: 'cloud-init, CIDATA, prompt' },
+		{ label: 'Unknown keys', value: 'errors', mono: false },
+		{ label: 'Secrets in logs', value: 'never', mono: false },
+	]}
+>
+	<Section title="Where answers come from" id="sources">
+		<p>Each field is taken from the first source that has it.</p>
+		<ol class="lx-steps">
+			<Step n={1} title="cloud-init" id="cloud-init">
+				<p>The user-data cloud-init fetched for this machine, from provider metadata or a NoCloud seed disk. On the live ISO cloud-init runs with every module turned off, so fetching user-data is all it does.</p>
+			</Step>
+			<Step n={2} title="The stick" id="cidata">
+				<p>A file named <code class="lx-inline">user-data</code> on the stick’s writable partition labelled <code class="lx-inline">CIDATA</code>.</p>
+			</Step>
+			<Step n={3} title="The console" id="prompt">
+				<p>A prompt, when no answers file exists at all.</p>
+			</Step>
+		</ol>
+		<p>Fields in a group, <code class="lx-inline">network.*</code> and <code class="lx-inline">updates.*</code>, come together from one source, so a static network is never assembled from two files.</p>
+	</Section>
+
+	<Section title="Unattended or interactive" id="unattended">
+		<dl class="lx-props lx-props--site">
+			<dt>Unattended</dt>
+			<dd>If any source holds an <code class="lx-inline">lxcui:</code> block, the install never falls back to a prompt. A required field that is missing, or a value that is present and wrong, stops the install at Validate with nothing written. The one exception is a secret written as <code class="lx-inline">prompt</code>, which is asked at the console.</dd>
+			<dt>Interactive</dt>
+			<dd>With no <code class="lx-inline">lxcui:</code> block anywhere, every required field is asked, and a value that fails its check is asked again.</dd>
+		</dl>
+	</Section>
+
+	<Section title="Fields" id="fields">
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Default</th><th scope="col">Notes</th></tr></thead>
+				<tbody>
+					{fields.map(([field, required, def, notes]) => (
+						<tr><td data-label="Field">{field}</td><td data-label="Required" class="lx-prose">{required}</td><td data-label="Default">{def}</td><td data-label="Notes" class="lx-prose" set:html={withCode(notes)} /></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>Unknown keys under <code class="lx-inline">lxcui:</code> are errors, reported with their line and the known keys at that level. YAML aliases and duplicate keys are refused. Secrets are held in a type whose printed form is <code class="lx-inline">(secret)</code>, so they cannot reach a log by accident. <a href={atOsRelease('docs/answers.md')}>docs/answers.md</a></p>
+	</Section>
+
+	<Section title="An example" id="example">
+		<p>Every value here is an example. The stick carries this file as <code class="lx-inline">user-data.example</code>.</p>
+		<Command text={userData} id="user-data" block label="Copy the example" />
+		<div class="lx-callout lx-callout--warn">
+			<p><strong>Use a tagged Tailscale auth key, or turn key expiry off for the node.</strong> Node keys expire after 180 days by default, and an expired node drops off the tailnet, taking SSH over Tailscale with it.</p>
+		</div>
+	</Section>
+
+	<Section title="Checking a file" id="checking">
+		<p>On an installed LXC UI OS machine, or anywhere you have the <code class="lx-inline">lxcui-install</code> binary from a release, this reads <code class="lx-inline">user-data</code> from a folder. It prints where each field came from, never a secret, and every problem at once.</p>
+		<Command text="lxcui-install answers -cidata /path/to/dir" id="check-answers" />
+	</Section>
+</Docs>

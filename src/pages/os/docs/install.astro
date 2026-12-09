@@ -1,0 +1,145 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import Section from '../../../components/docs/Section.astro';
+import Step from '../../../components/docs/Step.astro';
+import Command from '../../../components/docs/Command.astro';
+import { OS_HOLD, atOsRelease } from '../../../release';
+
+const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
+
+const validate: [string, string][] = [
+	['Schema', 'The file parses as `#cloud-config`, required fields are present, and an unknown key under `lxcui:` is an error, not ignored.'],
+	['SSH keys', 'Each key is parsed by the bundled OpenSSH and must be `ssh-mldsa44-ed25519`. One key of any other type rejects the whole config.'],
+	['Admin', 'The user is not `root`, `lxcui`, `cloudflared` or a package account. A password key is an error.'],
+	['Disk', '`auto` needs exactly one eligible disk. With two or more, the answers must name one by `/dev/disk/by-id`.'],
+	['Cloudflare token', 'Probed over hybrid TLS: active, with the zone, DNS, tunnels and Access readable. It is never printed or logged.'],
+	['Tailscale', 'The auth key has the right shape, and the mirrors offer Tailscale 1.106 or newer.'],
+	['Hardware', 'The machine booted through UEFI. A TPM 2.0 and the Secure Boot state are detected, and decide how the disk unlocks.'],
+	['Reachability', 'The console hostname has no DNS record yet, outbound UDP 7844 reaches Cloudflare, and at least one mirror passes an `X25519MLKEM768` handshake.'],
+	['Packages', 'The mirrors do not offer a pair of packages known to break Incus.'],
+];
+
+const subvolumes: [string, string, string][] = [
+	['@', '/', 'The system. Rolled back as a whole after a failed update.'],
+	['@snapshots', '/.snapshots', 'A snapshot before and after every update run.'],
+	['@log', '/var/log', 'Kept across a rollback, so the failed run’s log survives.'],
+	['@pkg', '/var/cache/pacman/pkg', 'Kept, so a downgrade needs no download.'],
+	['@incus', '/var/lib/incus', 'Your containers. Never rolled back.'],
+];
+---
+
+<Docs
+	id="os-install"
+	title="Install"
+	description="Install LXC UI OS on bare metal or a VM: what you need, how the answers reach the installer, what Validate checks, and what happens to the disk."
+	lead="Write the ISO to a USB stick, put one file on it and boot the machine. Every answer is checked before any disk is touched, and an unattended install never falls back to a prompt."
+	facts={[
+		{ label: 'Machine', value: 'x86_64, UEFI' },
+		{ label: 'Disk', value: '32 GB or more' },
+		{ label: 'Network', value: 'needed, UDP 7844 out' },
+		{ label: 'TPM, Secure Boot', value: 'used when present', mono: false },
+	]}
+>
+	{OS_HOLD && (
+		<div class="lx-callout lx-callout--warn">
+			<p><strong>{OS_HOLD.title}</strong> {OS_HOLD.text}</p>
+		</div>
+	)}
+
+	<Section title="Before you start" id="before">
+		<ol class="lx-steps">
+			<Step n={1} title="A machine" id="machine">
+				<p>x86_64, booting through UEFI, with one internal disk of 32 GB or more and a network connection. A TPM 2.0 is used when there is one. Secure Boot can be on or off.</p>
+				<p>The network must allow outbound UDP 7844. The Cloudflare tunnel is post-quantum only, that needs QUIC, and QUIC is UDP. There is no fallback to HTTP/2.</p>
+			</Step>
+			<Step n={2} title="A domain on Cloudflare, and an API token" id="cloudflare">
+				<p>A domain with Zero Trust enabled, a hostname under it for the console that has no DNS record yet, and an API token for the install. The token needs the same permissions as on any LXC UI host. <a href="/docs/requirements/#api-token">Token permissions</a></p>
+			</Step>
+			<Step n={3} title="A Tailscale auth key" id="tailscale">
+				<p>Tagged and not ephemeral. A tagged device starts with key expiry disabled; without that, the node drops off your tailnet after 180 days and SSH over Tailscale stops with it.</p>
+			</Step>
+			<Step n={4} title="A post-quantum SSH key" id="ssh-key">
+				<p>The admin logs in with <code class="lx-inline">ssh-mldsa44-ed25519</code> keys only. Make one on your laptop, which needs OpenSSH 10.6 or newer:</p>
+				<Command text="ssh-keygen -t mldsa44-ed25519" id="ssh-keygen" />
+			</Step>
+			<Step n={5} title="The ISO, checked" id="iso">
+				<p><a href="/os/docs/download/">Download and check</a> covers the download, the signature check and writing the stick.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="On bare metal" id="bare-metal">
+		<ol class="lx-steps">
+			<Step n={1} title="Put your answers on the stick" id="stick">
+				<p>After you write the ISO to a USB stick, the stick has a small partition labelled <code class="lx-inline">CIDATA</code>. Open it on any laptop and save your answers there as <code class="lx-inline">user-data</code>. The partition holds <code class="lx-inline">user-data.example</code> to start from. <a href="/os/docs/answers/">Answers file</a></p>
+			</Step>
+			<Step n={2} title="Boot the machine from the stick" id="boot">
+				<p>With a <code class="lx-inline">user-data</code> file present the install is unattended. It shows the disk it will erase for 10 seconds, and any key stops it with nothing written. A secret written as <code class="lx-inline">prompt</code>, the disk passphrase by default, is asked at the console.</p>
+			</Step>
+			<Step n={3} title="Write down the recovery key" id="recovery">
+				<p>The installer shows a recovery key for the disk once, on the local screen only. It never goes to the serial console or a log.</p>
+			</Step>
+			<Step n={4} title="Let it reboot" id="reboot">
+				<p>The installer blanks the secrets in <code class="lx-inline">user-data</code> once they are sealed inside the encrypted disk, then reboots into the installed system. <a href="/os/docs/first-boot/">First boot and login</a></p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="On a VM" id="vm">
+		<p>Attach the ISO as a CD. A CD is read-only, so the answers come from the provider’s cloud-init user-data or from a second NoCloud seed disk. The file is the same one a stick takes.</p>
+		<p>Only the <code class="lx-inline">lxcui:</code> block is read. Users, SSH keys and scripts that a cloud provider adds to user-data never reach the installed system.</p>
+		<div class="lx-callout lx-callout--warn">
+			<p>Provider metadata cannot be wiped from inside the machine. Revoke the Cloudflare token after the install, and change the disk passphrase if you put it in user-data.</p>
+		</div>
+		<p>With no answers anywhere, the installer asks for each one at the console and asks again when a value fails its check.</p>
+	</Section>
+
+	<Section title="What Validate checks" id="validate">
+		<p>Every problem is reported at once, with its line, on screen and on the serial console. Nothing is written until all of it passes.</p>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Check</th><th scope="col">What must hold</th></tr></thead>
+				<tbody>
+					{validate.map(([name, what]) => (
+						<tr><td data-label="Check" class="lx-prose">{name}</td><td data-label="What must hold" class="lx-prose" set:html={withCode(what)} /></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>You can run the same checks on a file before you boot anything. <a href="/os/docs/answers/#checking">Checking a file</a></p>
+	</Section>
+
+	<Section title="The disk" id="disk">
+		<p>There are no partitioning questions. A disk counts when it is a whole, internal, idle disk of 32 GB or more. The stick the installer booted from never counts, and a USB disk counts only when the answers name it.</p>
+		<dl class="lx-props lx-props--site">
+			<dt>One disk counts</dt>
+			<dd>It is erased and used whole.</dd>
+			<dt>Two or more</dt>
+			<dd>At the console, one question. Unattended, the answers must name the disk by <code class="lx-inline">/dev/disk/by-id</code>, or Validate stops. Disks you did not choose are never touched.</dd>
+			<dt>Before erasing</dt>
+			<dd>At the console you type <code class="lx-inline">erase</code> after seeing the disk’s model, size and serial.</dd>
+		</dl>
+		<p>The layout is fixed: a 1 GiB boot partition, then LUKS2 (aes-xts-plain64, 512-bit key, argon2id) on the rest, with btrfs inside. <a href={atOsRelease('internal/disk')}>internal/disk</a></p>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Subvolume</th><th scope="col">Mounted at</th><th scope="col">What it is for</th></tr></thead>
+				<tbody>
+					{subvolumes.map(([name, mount, what]) => (
+						<tr><td data-label="Subvolume">{name}</td><td data-label="Mounted at">{mount}</td><td data-label="What it is for" class="lx-prose">{what}</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</Section>
+
+	<Section title="Secure Boot and the TPM" id="secure-boot">
+		<dl class="lx-props lx-props--site">
+			<dt>TPM found</dt>
+			<dd>The disk is bound to the TPM and unlocks without a prompt. With the firmware in setup mode, the installer enrolls the machine owner’s own Secure Boot keys, so no Microsoft key is trusted.</dd>
+			<dt>No TPM</dt>
+			<dd>The disk unlocks with your passphrase at every boot, typed at the console or over SSH from the early-boot system, which accepts the same post-quantum keys as the installed one. Microsoft’s Secure Boot keys are kept, so signed firmware still loads.</dd>
+			<dt>Secure Boot off</dt>
+			<dd>The install goes ahead with a warning. Signed kernel modules and kernel lockdown hold either way.</dd>
+		</dl>
+	</Section>
+</Docs>

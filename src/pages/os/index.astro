@@ -143,7 +143,7 @@ const chain = [
 			<button class="lx-btn lx-btn--lg" type="button" data-copy="get-command" aria-describedby="get-note">Copy</button>
 		</div>
 		<p class="lx-act-note" id="get-note">
-			Or let one line download it and check its signatures. Already downloaded? Run it in the same folder and it only checks. It needs OpenSSL 3.5 or newer.
+			Or let one line download it and check its signatures. Already downloaded? Run it in the same folder and it only checks. It needs OpenSSL 3.5 or newer. <a href="/os/docs/download/">What the line does</a>
 		</p>
 		{OS_HOLD && (
 			<div class="lx-callout lx-callout--warn lx-callout--site">
@@ -228,7 +228,7 @@ const chain = [
 	<section id="install" class="lx-section" aria-labelledby="install-h">
 		<div class="lx-section-head">
 			<h2 id="install-h" class="lx-headline">Flash it, drop in one file, walk away. <span class="lx-lede">Nothing is written until every answer checks out.</span></h2>
-			<p class="lx-body lx-body--muted">One answers file serves a USB stick and a VM. Each field is taken from cloud-init user-data first, then from the file on the stick, then from a prompt at the console.</p>
+			<p class="lx-body lx-body--muted">One answers file serves a USB stick and a VM. Each field is taken from cloud-init user-data first, then from the file on the stick, then from a prompt at the console. <a href="/os/docs/install/">Install guide</a></p>
 		</div>
 		<dl class="lx-props lx-props--site">
 			<dt>Home lab</dt>
@@ -240,7 +240,7 @@ const chain = [
 		</dl>
 		<div class="lx-agent">
 			<h3 class="lx-title">The answers file</h3>
-			<p class="lx-body lx-body--muted">Every value here is an example. With this file present the install is unattended, so a missing required field stops it; it never falls back to a prompt. <a href={atOsRelease('docs/answers.md')}>All fields</a></p>
+			<p class="lx-body lx-body--muted">Every value here is an example. With this file present the install is unattended, so a missing required field stops it; it never falls back to a prompt. <a href="/os/docs/answers/">All fields</a></p>
 			<div class="lx-cmd lx-cmd--site lx-cmd--block">
 				<pre id="user-data">{userData}</pre>
 				<button class="lx-btn lx-btn--lg" type="button" data-copy="user-data">Copy</button>
@@ -303,7 +303,7 @@ const chain = [
 
 		<div class="lx-agent">
 			<h3 class="lx-title">First boot</h3>
-			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot.</p>
+			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot. <a href="/os/docs/first-boot/">First boot and login</a></p>
 			<figure class="lx-term">
 				<pre>{firstBoot.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
 				<figcaption>Illustrative log with example names. The admin user then logs in over SSH with a post-quantum key; root has no password and no SSH.</figcaption>
@@ -314,7 +314,7 @@ const chain = [
 	<section id="updates" class="lx-section" aria-labelledby="updates-h">
 		<div class="lx-section-head">
 			<h2 id="updates-h" class="lx-headline">One timer, five switches, one rollback. <span class="lx-lede">Every switch is off until you turn it on.</span></h2>
-			<p class="lx-body lx-body--muted">Nothing app-specific is baked into the ISO, so a new release of LXC UI, Tailscale, cloudflared, Incus or OpenSSH needs no new ISO. Updates run in one weekly window, in a fixed order.</p>
+			<p class="lx-body lx-body--muted">Nothing app-specific is baked into the ISO, so a new release of LXC UI, Tailscale, cloudflared, Incus or OpenSSH needs no new ISO. Updates run in one weekly window, in a fixed order. <a href="/os/docs/updates/">Updates</a></p>
 		</div>
 		<ol class="lx-path lx-path--4">
 			{run.map((hop) => (

@@ -1,0 +1,105 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import Section from '../../../components/docs/Section.astro';
+import Step from '../../../components/docs/Step.astro';
+import Command from '../../../components/docs/Command.astro';
+import { atOsRelease } from '../../../release';
+
+const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
+
+const switches: [string, string, string][] = [
+	['arch', '`pacman -Syu`: the base system, systemd, OpenSSH and Incus, plus the `linux-lxcui` kernel from our CI.', 'Mirrors that pass the hybrid handshake. The kernel build’s two signatures, never an older build.'],
+	['tailscale', 'The Arch package. It stays at 1.106 or newer.', 'The same mirrors.'],
+	['cloudflared', 'The Arch package. Its own self-update is off, because that server is classical TLS.', 'The same mirrors.'],
+	['lxc_ui', '`lxc-uictl upgrade`, which restarts, verifies and rolls itself back.', 'GitHub Pages. ML-DSA-87 + Ed25519 signatures and the release line.'],
+	['distro', 'The installer, the post-quantum policy and the updater itself.', 'GitHub Pages. Both signatures, never older, and the new binary must report its version.'],
+];
+
+// lxcui-update's usage text in cmd/lxcui-install/update.go at OS_RELEASE.
+const commands: [string, string][] = [
+	['lxcui-update status', 'Show the switches, the window and any pause.'],
+	['lxcui-update check', 'List waiting updates. Changes nothing.'],
+	['lxcui-update run', 'Snapshot, update what is on, verify, roll back on failure.'],
+	['lxcui-update set KEY=VALUE ...', 'Turn a switch on or off, or set the window or the reboot rule.'],
+	['lxcui-update resume', 'Clear a pause after fixing what failed.'],
+];
+---
+
+<Docs
+	id="os-updates"
+	title="Updates"
+	description="LXC UI OS updates are opt-in per component, run in one weekly window, and roll the whole run back when a check fails."
+	lead="Every update switch is off until you turn it on. What is on runs in one weekly window: a snapshot first, then the updates, then LXC UI’s 19 checks and the post-quantum checks. One failed check rolls the whole run back and pauses updates."
+	facts={[
+		{ label: 'Switches', value: '5, all off' },
+		{ label: 'Window', value: 'Sun 03:00' },
+		{ label: 'On a failed check', value: 'roll back, pause', mono: false },
+		{ label: 'Containers', value: 'never rolled back', mono: false },
+	]}
+>
+	<Command slot="command" text="sudo lxcui-update set arch=on lxc_ui=on" id="set-example" />
+
+	<Section title="The five switches" id="switches">
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Switch</th><th scope="col">What it updates</th><th scope="col">Where from, and the check</th></tr></thead>
+				<tbody>
+					{switches.map(([name, what, from]) => (
+						<tr><td data-label="Switch">{name}</td><td data-label="What it updates" class="lx-prose" set:html={withCode(what)} /><td data-label="Where from, and the check" class="lx-prose">{from}</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>Set them in the <code class="lx-inline">updates:</code> block of your <a href="/os/docs/answers/">answers file</a>, or later with <code class="lx-inline">lxcui-update set</code>. Nothing app-specific is baked into the ISO, so a new release of any of these needs no new ISO.</p>
+	</Section>
+
+	<Section title="One run" id="run">
+		<ol class="lx-steps">
+			<Step n={1} title="Snapshot" id="snapshot">
+				<p>A btrfs snapshot of the system. <code class="lx-inline">/var/lib/incus</code> is its own subvolume and is not part of it.</p>
+			</Step>
+			<Step n={2} title="Update" id="update">
+				<p>The mirrors are probed again first, then only the switches that are on run. Every download is over hybrid TLS, and everything we publish is checked against both of its signatures.</p>
+			</Step>
+			<Step n={3} title="Check" id="check">
+				<p><code class="lx-inline">lxc-uictl verify</code> and the post-quantum checks. After an OpenSSH update, for example, sshd must still list only the post-quantum algorithms.</p>
+			</Step>
+			<Step n={4} title="Keep, or roll back" id="rollback">
+				<p>If every check passes, the run is kept. If one fails, the whole run is undone from the snapshot, not just the package that caused it, and updates pause. Containers keep running throughout.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="Commands" id="commands">
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+				<tbody>
+					{commands.map(([cmd, what]) => (
+						<tr><td data-label="Command">{cmd}</td><td data-label="What it does" class="lx-prose">{what}</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>The keys for <code class="lx-inline">set</code> are <code class="lx-inline">arch</code>, <code class="lx-inline">tailscale</code>, <code class="lx-inline">cloudflared</code>, <code class="lx-inline">lxc_ui</code> and <code class="lx-inline">distro</code> (<code class="lx-inline">on</code> or <code class="lx-inline">off</code>), <code class="lx-inline">window</code>, and <code class="lx-inline">reboot</code>. <a href={atOsRelease('internal/update')}>internal/update</a></p>
+	</Section>
+
+	<Section title="When a run is paused" id="paused">
+		<p>The pause names the checks that failed. Fix what it names, then clear it:</p>
+		<Command text="sudo lxcui-update resume" id="resume" />
+	</Section>
+
+	<Section title="New kernels and reboots" id="reboot">
+		<dl class="lx-props lx-props--site">
+			<dt>reboot: never</dt>
+			<dd>The default. A new kernel is installed and runs after the next reboot, which is yours to do.</dd>
+			<dt>reboot: tpm-only</dt>
+			<dd>The machine reboots on its own after a kernel update, but only when a TPM can unlock the disk. Without a TPM it would wait at the passphrase prompt, so it does not reboot.</dd>
+		</dl>
+		<p>The kernel is Arch’s exact <code class="lx-inline">linux</code> release, rebuilt in CI with ML-DSA-87 module signing. The updater checks both signatures on each build and refuses one older than what is installed.</p>
+	</Section>
+
+	<Section title="When Arch ships something that breaks Incus" id="held">
+		<p>Before every Arch run, the updater compares what the mirrors offer with a list of package pairs known to break Incus. While one matches, Arch and kernel updates wait and the other switches still run. New installs stop at Validate for the same reason. The hold lifts by itself when Arch ships the fix.</p>
+	</Section>
+</Docs>
