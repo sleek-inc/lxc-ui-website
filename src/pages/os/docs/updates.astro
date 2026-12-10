@@ -100,6 +100,8 @@ const commands: [string, string][] = [
 	</Section>
 
 	<Section title="When Arch ships something that breaks Incus" id="held">
-		<p>Before every Arch run, the updater compares what the mirrors offer with a list of package pairs known to break Incus. While one matches, Arch and kernel updates wait and the other switches still run. New installs stop at Validate for the same reason. The hold lifts by itself when Arch ships the fix.</p>
+		<p>Before every Arch run, the updater compares what the mirrors offer with a list of package pairs known to break Incus. When the distro release carries a fixed build of the broken package, the updater installs it right after the Arch packages, checked against the release’s signed <code class="lx-inline">SHA256SUMS</code>, and the installer does the same on a new install. Arch’s next build of that package replaces it in a normal update.</p>
+		<p>When no fixed build exists yet, Arch and kernel updates wait and the other switches still run, and new installs stop at Validate. That hold lifts by itself when Arch ships the fix.</p>
+		<p>Today the release carries cowsql 1.15.9-1.1, because Arch’s sqlite 3.55 stops Incus from starting with cowsql 1.15.9-1.</p>
 	</Section>
 </Docs>
