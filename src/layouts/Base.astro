@@ -91,6 +91,13 @@ const socialAlt = product === 'os'
 						<a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>
 					</nav>
 				)}
+				<p class="lx-footer-credit">
+					{product === 'os' ? (
+						<Fragment>Built on <a href="https://archlinux.org/">Arch Linux</a> and <a href="https://linuxcontainers.org/incus/">Incus</a>. An independent project, not affiliated with or endorsed by either.</Fragment>
+					) : (
+						<Fragment>Built on <a href="https://linuxcontainers.org/incus/">Incus</a>. An independent project, not affiliated with or endorsed by it.</Fragment>
+					)}
+				</p>
 				<span>Copyright (c) 2026 Sleek Inc</span>
 			</div>
 		</footer>
