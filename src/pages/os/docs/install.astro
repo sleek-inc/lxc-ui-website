@@ -16,7 +16,7 @@ const validate: [string, string][] = [
 	['Tailscale', 'The auth key has the right shape, and the mirrors offer Tailscale 1.106 or newer.'],
 	['Hardware', 'The machine booted through UEFI. A TPM 2.0 and the Secure Boot state are detected, and decide how the disk unlocks.'],
 	['Reachability', 'The console hostname has no DNS record yet, outbound UDP 7844 reaches Cloudflare, and at least one mirror passes an `X25519MLKEM768` handshake.'],
-	['Packages', 'The mirrors do not offer a pair of packages known to break Incus.'],
+	['Packages', 'The mirrors offer Incus 7.0 and OpenSSH 10.6p2 or newer. A pair of packages known to break Incus stops the install, unless this release ships a fixed build of one of them, whose signatures must verify.'],
 ];
 
 const subvolumes: [string, string, string][] = [

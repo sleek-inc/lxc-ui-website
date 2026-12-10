@@ -61,7 +61,7 @@ const validate: [string, string][] = [
 	['Tailscale', 'The auth key has the right shape, and the mirrors offer Tailscale 1.106 or newer, the first version with the ML-KEM-768 handshake.'],
 	['Hardware', 'Finds a TPM 2.0 and the Secure Boot state, and picks the unlock path: TPM, or passphrase over post-quantum early-boot SSH.'],
 	['Reachability', 'The console hostname has no DNS record yet, outbound UDP 7844 reaches Cloudflare, and at least one mirror passes an `X25519MLKEM768` handshake.'],
-	['Packages', 'The mirrors do not offer a pair of packages known to break Incus.'],
+	['Packages', 'The mirrors offer Incus 7.0 and OpenSSH 10.6p2 or newer. A pair of packages known to break Incus stops the install, unless this release ships a fixed build of one of them, whose signatures must verify.'],
 ];
 
 const rejected: [string, string][] = [
@@ -340,7 +340,7 @@ const chain = [
 			<dt>A new kernel</dt>
 			<dd>It reboots on its own only when you set <code class="lx-inline">reboot: tpm-only</code> and a TPM can unlock the disk. Otherwise the reboot waits for you.</dd>
 			<dt>A known-bad pair</dt>
-			<dd>When the mirrors offer packages known to break Incus, Arch and kernel updates wait while the other switches still run.</dd>
+			<dd>When the mirrors offer packages known to break Incus, the updater installs the distro’s signed fixed build right after the Arch packages. Without one, Arch and kernel updates wait while the other switches still run.</dd>
 		</dl>
 	</section>
 
