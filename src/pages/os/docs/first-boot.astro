@@ -10,7 +10,7 @@ import { atOsRelease } from '../../../release';
 	id="os-first-boot"
 	title="First boot and login"
 	description="What an LXC UI OS machine does at its first boot, how its disk unlocks, and how the admin logs in."
-	lead="The first boot of the installed system sets up Incus, Cloudflare and Tailscale with the sealed secrets, runs LXC UI’s 19 checks and the post-quantum checks, then deletes the secrets. It needs no one at the keyboard."
+	lead="The first boot of the installed system sets up Incus, Cloudflare and Tailscale with the sealed secrets, makes your email the console’s first tenant, runs LXC UI’s 19 checks and the post-quantum checks, then deletes the secrets. It needs no one at the keyboard."
 	facts={[
 		{ label: 'Runs', value: 'lxcui-firstboot' },
 		{ label: 'Must pass', value: '19 checks + PQC checks' },
@@ -35,7 +35,10 @@ import { atOsRelease } from '../../../release';
 			<Step n={5} title="Installs the Claude Code kit" id="kit">
 				<p>LXC UI’s skill, commands and auditor agent go into the admin’s <code class="lx-inline">~/.claude</code>, owned by the admin. <a href="/docs/day-to-day/">Day to day</a></p>
 			</Step>
-			<Step n={6} title="Checks everything, then deletes the secrets" id="verify">
+			<Step n={6} title="Makes your email the first tenant" id="first-tenant">
+				<p><code class="lx-inline">lxc-uictl tenant add</code> gives your <code class="lx-inline">admin_email</code> a restricted Incus project of its own, named after the part before the @. Your email is already in the Access policy, so you sign in to the console at once. <a href="/os/#people">One host, many people</a></p>
+			</Step>
+			<Step n={7} title="Checks everything, then deletes the secrets" id="verify">
 				<p><code class="lx-inline">lxc-uictl verify</code> must pass all 19 checks, and the post-quantum checks must pass too: TLS groups, the Go clients, sshd, the tunnel, the disk, the kernel modules and the mirrors. Then the token and the auth key are deleted. <a href="/docs/verify/">What verify checks</a></p>
 			</Step>
 		</ol>
@@ -65,7 +68,7 @@ import { atOsRelease } from '../../../release';
 			<dt>Service accounts</dt>
 			<dd><code class="lx-inline">lxcui</code> and <code class="lx-inline">cloudflared</code> have no login shell.</dd>
 		</dl>
-		<p>The console is then live at the hostname you chose, behind Cloudflare Access.</p>
+		<p>The console is then live at the hostname you chose, behind Cloudflare Access. Your <code class="lx-inline">admin_email</code> is its first tenant, with a project of its own.</p>
 	</Section>
 
 	<Section title="After the install" id="after">
@@ -73,10 +76,13 @@ import { atOsRelease } from '../../../release';
 			<Step n={1} title="Revoke the Cloudflare token" id="revoke">
 				<p>It was used once and is stored nowhere on the machine. Revoke it in Cloudflare so the copy in your notes, or in a cloud provider’s metadata, is worth nothing.</p>
 			</Step>
-			<Step n={2} title="Check the Tailscale node’s key expiry" id="expiry">
+			<Step n={2} title="Add the other people" id="tenants">
+				<p>In Claude Code on the machine, run <code class="lx-inline">/lxc-tenant-add</code> with each person’s email, then allow that email in the Access policy in Cloudflare Zero Trust. Each of them gets a project of their own. <a href="/os/#people">One host, many people</a></p>
+			</Step>
+			<Step n={3} title="Check the Tailscale node’s key expiry" id="expiry">
 				<p>A tagged auth key leaves key expiry disabled. If you used another kind, disable key expiry for the node in the Tailscale admin console.</p>
 			</Step>
-			<Step n={3} title="Keep older devices away from it" id="posture">
+			<Step n={4} title="Keep older devices away from it" id="posture">
 				<p>Tailscale has no setting to refuse a peer older than 1.106, which falls back to classical WireGuard. A posture rule in your tailnet policy does it:</p>
 				<Command text={`"postures": {
   "posture:pq": ["node:tsVersion >= '1.106'"]

@@ -24,6 +24,7 @@ const tabs = [
 	['paths', 'Every path'],
 	['gaps', 'Where PQ stops'],
 	['install', 'Install'],
+	['people', 'People'],
 	['updates', 'Updates'],
 	['chain', 'Signatures'],
 ];
@@ -92,10 +93,23 @@ const firstBoot: [string, string][] = [
 	['pq', '  lxc-uictl edge apply: tunnel, Access application, DNS record'],
 	['pq', '  cloudflared: protocol quic, post-quantum true, 4 connections'],
 	['pq', '  tailscale up --ssh=false --webclient=false: joined as lab01'],
+	['ok', '  lxc-uictl tenant add ops@example.com: project ops, first tenant'],
 	['ok', '  lxc-uictl verify ........................... 19/19 passed'],
 	['ok', '  pqc checks: TLS, Go clients, ssh, tunnel, LUKS, modules, mirrors ... passed'],
 	['dim', '  cf-token and ts-authkey credentials deleted; answers file blanked'],
 	['ok', 'Console live at https://lxc.example.com'],
+];
+
+// What lxc-uictl tenant add prints for a second tenant, from lxc-ui's internal/tenancy and internal/ctl.
+const tenantAdd: [string, string][] = [
+	['dim', '$ sudo lxc-uictl tenant add alice@example.com'],
+	['ok', 'ok            bridge lxt2 (10.87.2.1/24) for project alice'],
+	['ok', 'ok            project alice (restricted, isolated uid maps)'],
+	['ok', 'ok            limits: 10 containers, 8GiB memory'],
+	['ok', 'ok            default profile: security.idmap.isolated, root disk on pool default, eth0 on lxt2'],
+	['ok', 'ok            client certificate restricted to project alice (/var/lib/lxc-ui/tenants/alice/)'],
+	['ok', 'ok            tenant map: alice@example.com -> alice'],
+	['dim', 'todo          allow alice@example.com in the Access policy'],
 ];
 
 const run = [
@@ -303,12 +317,45 @@ const chain = [
 
 		<div class="lx-agent">
 			<h3 class="lx-title">First boot</h3>
-			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot. <a href="/os/docs/first-boot/">First boot and login</a></p>
+			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, makes your email the console’s first tenant, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot. <a href="/os/docs/first-boot/">First boot and login</a></p>
 			<figure class="lx-term">
 				<pre>{firstBoot.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
 				<figcaption>Illustrative log with example names. The admin user then logs in over SSH with a post-quantum key; root has no password and no SSH.</figcaption>
 			</figure>
 		</div>
+	</section>
+
+	<section id="people" class="lx-section" aria-labelledby="people-h">
+		<div class="lx-section-head">
+			<h2 id="people-h" class="lx-headline">One host, many people. <span class="lx-lede">Each of them gets a project that Incus walls off.</span></h2>
+			<p class="lx-body lx-body--muted">LXC UI is multi-tenant. Each person you add by email signs in through Cloudflare Access and lands in one restricted Incus project: their own containers, network and certificate, and nothing of anyone else’s. First boot makes the <code class="lx-inline">admin_email</code> from your answers the first tenant, so you sign in to your own project at once. <a href="/docs/day-to-day/">Day to day</a></p>
+		</div>
+		<dl class="lx-props lx-props--site">
+			<dt>A project</dt>
+			<dd>One restricted Incus project per email, with 10 containers and 8 GiB of memory unless you set other limits. The daemon refuses privileged containers, nesting, host paths, raw devices and exports, and no two containers share a uid range.</dd>
+			<dt>A network</dt>
+			<dd>A bridge of their own, <code class="lx-inline">10.87.N.0/24</code>, behind NAT. One shared rule rejects traffic to any other tenant’s bridge. The LAN only if you grant it.</dd>
+			<dt>A certificate</dt>
+			<dd>The console reaches Incus with a client certificate restricted to that project. If the web app is taken over, the daemon still refuses every other project.</dd>
+			<dt>Proof on every verify</dt>
+			<dd>One of LXC UI’s 19 checks builds two throwaway projects the way tenants are built, and has one try to read the other’s container, create a privileged one and attach the host’s <code class="lx-inline">/</code>.</dd>
+		</dl>
+		<div class="lx-agent">
+			<h3 class="lx-title">Adding everyone else</h3>
+			<p class="lx-body lx-body--muted">SSH in as your admin user and run <code class="lx-inline">/lxc-tenant-add alice@example.com</code> in Claude Code. It previews, then creates the project and maps the email to it, last, so the login works only once the project is complete. Then allow the email in your Access policy in Cloudflare Zero Trust: no Cloudflare token stays on the machine, so that one step is yours. <code class="lx-inline">/lxc-tenant-remove</code> takes someone off, and the console turns them away at once.</p>
+			<figure class="lx-term">
+				<pre>{tenantAdd.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
+				<figcaption>What <code class="lx-inline">lxc-uictl</code> prints for a second tenant, with example names.</figcaption>
+			</figure>
+		</div>
+		<dl class="lx-props lx-props--site">
+			<dt>Containers, not VMs</dt>
+			<dd>Tenants share the host’s kernel. The project policy above is what keeps them apart.</dd>
+			<dt>One operator</dt>
+			<dd>The console has no admin role: everyone who signs in is a tenant. You run the host over SSH, and from there you can see every project.</dd>
+			<dt>Limits</dt>
+			<dd>Up to 254 tenants on one host. Limits cover containers and memory; there is no per-tenant disk quota.</dd>
+		</dl>
 	</section>
 
 	<section id="updates" class="lx-section" aria-labelledby="updates-h">
