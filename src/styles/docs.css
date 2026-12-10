@@ -89,6 +89,7 @@
   .lx-table--stack,.lx-table--stack tbody,.lx-table--stack tr,.lx-table--stack td{display:block}
   .lx-table--stack tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--border)}
   .lx-table--stack tbody tr:last-child{border-bottom:0}
+  .lx-table--stack td:empty{display:none}
   .lx-table--stack tbody tr:hover{background:none}
   .lx-docs .lx-table--stack tr td,.lx-docs .lx-table--stack td:not(.lx-prose){padding:var(--space-1) 0;border:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
   .lx-table--stack td::before{content:attr(data-label);display:block;font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
@@ -102,3 +103,6 @@
 .lx-table--site tr:target{background:var(--accent-tint)}
 /* long URLs in a copyable block break rather than clip */
 .lx-docs .lx-cmd--block pre{overflow-wrap:anywhere}
+
+/* A notice ahead of the first section (LXC UI OS: something stops installs today). */
+.lx-docs-body>.lx-callout:first-child{margin-top:var(--space-6)}

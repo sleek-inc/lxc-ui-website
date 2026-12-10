@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T17:47:11.370990Z",
+  "generatedAt": "2026-12-09T18:45:48.984351Z",
   "title": "Design System: LXC UI",
   "extensions": {
     "colorMeta": {
@@ -721,7 +721,7 @@
       },
       "data": {
         "displayName": "Data",
-        "purpose": "Crumbs, the footer, inline values, the console table and command line."
+        "purpose": "Crumbs, the footer, inline values, the console table and command line; the release file name, size and architecture beside a download."
       },
       "source": {
         "displayName": "Source",
@@ -734,6 +734,10 @@
       "mark": {
         "displayName": "Mark",
         "purpose": "The top-bar wordmark and request-path hop names."
+      },
+      "status-pill": {
+        "displayName": "Status Pill",
+        "purpose": "The post-quantum pills on /os/: one word or short phrase, one line."
       }
     },
     "shadows": [
@@ -741,7 +745,7 @@
         "name": "shadow-raised",
         "value": "inset 0 1px 0 rgba(255,255,255,0.04), 0 0 0 1px rgba(0,0,0,0.6), 0 4px 4px rgba(0,0,0,0.1)",
         "light": "0 0 0 1px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06)",
-        "purpose": "Buttons (with an inner 1px Hairline ring on default pills), the site command line, the console scope selector."
+        "purpose": "Buttons (with an inner 1px Hairline ring on default pills), the site command line, the console scope selector, the current item of the product switch, the start chooser's option group, and the three /os/ figure panels (machine schematic, terminal figure, disk layout)."
       },
       {
         "name": "shadow-overlay",
@@ -785,7 +789,7 @@
       {
         "name": "reduced-motion",
         "value": "none",
-        "purpose": "Under prefers-reduced-motion: reduce nothing transitions and anchor jumps are instant."
+        "purpose": "Under prefers-reduced-motion: reduce nothing transitions and anchor jumps are instant; in the machine schematic nothing flows, no dot is drawn and the tour does not start by itself."
       },
       {
         "name": "copied-hold",
@@ -796,13 +800,33 @@
         "name": "anchor-scroll",
         "value": "smooth",
         "purpose": "In-page jumps when reduced motion is off; they land 24px below the stuck bars (scroll-padding-top)."
+      },
+      {
+        "name": "schematic-flow",
+        "value": "m-flow 1.1s linear infinite (stroke-dashoffset to -28)",
+        "purpose": "The dashes of the selected line in the /os/ machine schematic. Part of the site's one authored motion."
+      },
+      {
+        "name": "schematic-packet",
+        "value": "animateMotion 1.8s, or 3s there and back on a two-way path, repeating",
+        "purpose": "A 6px Console Blue dot travelling the selected path; none on a local link."
+      },
+      {
+        "name": "schematic-tour",
+        "value": "4.2s per path",
+        "purpose": "\"Tour the paths\" selects the next path on this interval; it starts once half the drawing is in view and stops on any selection."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
         "value": "640px",
-        "purpose": "Phone layout below; the top bar sticks from 641px."
+        "purpose": "Phone layout below (stacked start chooser and docs tables); the top bar sticks from 641px."
+      },
+      {
+        "name": "gaps",
+        "value": "760px",
+        "purpose": "The gaps list goes to one column below."
       },
       {
         "name": "md",
@@ -812,7 +836,7 @@
       {
         "name": "path",
         "value": "900px",
-        "purpose": "Request path runs horizontally; docs summary four across."
+        "purpose": "Request path (four, five or six hops) runs horizontally; docs summary four across; the schematic's readout three across; the disk layout side by side."
       },
       {
         "name": "lg",
@@ -871,9 +895,9 @@
       "name": "Top Bar",
       "kind": "nav",
       "refersTo": "topbar-site",
-      "description": "64px, translucent and blurred, contents on the 1280px column; wordmark, nav, latest release link, GitHub pill.",
-      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\">lxc-ui</a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Install</a><a href=\"#\">Day to day</a><a href=\"#\">Verify</a></nav><div class=\"ds-end\"><a class=\"ds-rel\" href=\"#\">latest release</a><a class=\"ds-btn\" href=\"#\">GitHub</a></div></header>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:510 13px/20px var(--font-sans);letter-spacing:-.01em;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px var(--border),var(--shadow-raised);cursor:pointer;text-decoration:none;transition:background-color .16s var(--ease),color .1s var(--ease),box-shadow .16s var(--ease)}.ds-btn:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ds-btn-lg{height:44px;padding:0 20px;font-size:15px}@media (prefers-reduced-motion:reduce){.ds-btn{transition:none}}.ds-topbar{display:flex;align-items:stretch;gap:16px;height:64px;padding:0 24px;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}.ds-brand{display:flex;align-items:center;font:600 15px/20px var(--font-mono);letter-spacing:-.02em;color:var(--ink);text-decoration:none}.ds-nav{display:flex;gap:4px}.ds-nav a{display:flex;align-items:center;padding:0 12px;font:400 13px/20px var(--font-sans);color:var(--ink-muted);text-decoration:none;transition:color .1s var(--ease)}.ds-nav a:hover{color:var(--ink)}.ds-nav a[aria-current]{color:var(--ink);font-weight:510}.ds-end{margin-left:auto;display:flex;align-items:center;gap:12px}.ds-rel{display:inline-flex;align-items:center;min-height:44px;font:400 13px/20px var(--font-sans);color:var(--ink-muted);text-decoration:none}.ds-rel:hover{color:var(--ink);text-decoration:underline}"
+      "description": "64px, translucent and blurred, contents on the 1280px column; product switch (lxc-ui | os), nav, latest release link, GitHub pill.",
+      "html": "<header class=\"ds-topbar\"><nav class=\"ds-products\" aria-label=\"Products\"><a class=\"ds-brand\" href=\"#\" aria-current=\"true\">lxc-ui</a><a class=\"ds-brand\" href=\"#\">os</a></nav><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Install</a><a href=\"#\">Day to day</a><a href=\"#\">Verify</a></nav><div class=\"ds-end\"><a class=\"ds-rel\" href=\"#\">latest release</a><a class=\"ds-btn\" href=\"#\">GitHub</a></div></header>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:510 13px/20px var(--font-sans);letter-spacing:-.01em;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px var(--border),var(--shadow-raised);cursor:pointer;text-decoration:none;transition:background-color .16s var(--ease),color .1s var(--ease),box-shadow .16s var(--ease)}.ds-btn:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ds-btn-lg{height:44px;padding:0 20px;font-size:15px}@media (prefers-reduced-motion:reduce){.ds-btn{transition:none}}.ds-topbar{display:flex;align-items:stretch;gap:16px;height:64px;padding:0 24px;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}.ds-products{display:flex;align-items:center;align-self:center;gap:2px;padding:2px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:inset 0 0 0 1px var(--border)}.ds-brand{display:flex;align-items:center;padding:4px 12px;border-radius:var(--radius-pill);font:600 14px/20px var(--font-mono);letter-spacing:-.02em;color:var(--ink-muted);text-decoration:none;transition:color .1s var(--ease),background-color .16s var(--ease)}.ds-brand:hover{color:var(--ink)}.ds-brand[aria-current]{color:var(--ink);background:var(--surface-raised);box-shadow:var(--shadow-raised)}.ds-brand:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-brand{transition:none}}.ds-nav{display:flex;gap:4px}.ds-nav a{display:flex;align-items:center;padding:0 12px;font:400 13px/20px var(--font-sans);color:var(--ink-muted);text-decoration:none;transition:color .1s var(--ease)}.ds-nav a:hover{color:var(--ink)}.ds-nav a[aria-current]{color:var(--ink);font-weight:510}.ds-end{margin-left:auto;display:flex;align-items:center;gap:12px}.ds-rel{display:inline-flex;align-items:center;min-height:44px;font:400 13px/20px var(--font-sans);color:var(--ink-muted);text-decoration:none}.ds-rel:hover{color:var(--ink);text-decoration:underline}"
     },
     {
       "name": "In-page Tabs",
@@ -906,28 +930,57 @@
       "description": "Previous and Next at the foot of a docs page.",
       "html": "<nav class=\"ds-pager\"><a href=\"#\"><span>Previous</span>Requirements</a><a class=\"ds-next\" href=\"#\"><span>Next</span>Day to day</a></nav>",
       "css": ".ds-pager{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ds-pager a{display:grid;gap:2px;padding:12px 16px;font:510 15px/24px var(--font-sans);color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);transition:background-color .16s var(--ease)}.ds-pager a:hover{border-color:var(--border-strong);background:var(--surface-raised)}.ds-pager a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ds-pager span{font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}.ds-next{grid-column:2;text-align:right}@media (prefers-reduced-motion:reduce){.ds-pager a{transition:none}}"
+    },
+    {
+      "name": "Start Chooser",
+      "kind": "custom",
+      "refersTo": "start-options",
+      "description": "Landing page: \"Where are you installing it?\" A segmented choice that swaps the host panel (install command) for the LXC UI OS panel; one filled button per visible panel.",
+      "html": "<div class=\"ds-start\"><fieldset class=\"ds-start-set\"><legend>Where are you installing it?</legend><div class=\"ds-start-options\"><input type=\"radio\" name=\"ds-start\" id=\"ds-start-host\" checked><label for=\"ds-start-host\">On my Debian or Ubuntu host</label><input type=\"radio\" name=\"ds-start\" id=\"ds-start-os\"><label for=\"ds-start-os\">On a bare machine or a VM <span class=\"ds-start-tag\">LXC UI OS</span></label></div></fieldset><div class=\"ds-start-panel\" data-panel=\"host\"><button class=\"ds-btn ds-btn-lg ds-btn-primary\" type=\"button\">Copy</button><a class=\"ds-btn ds-btn-lg\" href=\"#\">Download install.sh</a></div><div class=\"ds-start-panel\" data-panel=\"os\"><a class=\"ds-btn ds-btn-lg ds-btn-primary\" href=\"#\">Get LXC UI OS</a><a class=\"ds-btn ds-btn-lg\" href=\"#\">Download the ISO</a></div></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 12px;font:510 13px/20px var(--font-sans);letter-spacing:-.01em;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1px var(--border),var(--shadow-raised);cursor:pointer;text-decoration:none;transition:background-color .16s var(--ease),color .1s var(--ease),box-shadow .16s var(--ease)}.ds-btn:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}.ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ds-btn-lg{height:44px;padding:0 20px;font-size:15px}.ds-btn-primary{color:var(--on-accent);background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),var(--shadow-raised)}.ds-btn-primary:hover{background:var(--accent-hover)}@media (prefers-reduced-motion:reduce){.ds-btn{transition:none}}.ds-start{display:grid;gap:16px}.ds-start-set{display:grid;gap:12px;margin:0;padding:0;border:0;min-width:0}.ds-start-set legend{padding:0;font:510 13px/20px var(--font-sans);color:var(--ink-muted)}.ds-start-options{display:inline-flex;flex-wrap:wrap;gap:2px;justify-self:start;padding:3px;border-radius:var(--radius-pill);background:var(--surface);box-shadow:var(--shadow-raised)}.ds-start-options input{position:absolute;opacity:0;pointer-events:none}.ds-start-options label{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 16px;border-radius:var(--radius-pill);font:510 14px/20px var(--font-sans);color:var(--ink-muted);cursor:pointer;transition:color .1s var(--ease),background-color .16s var(--ease)}.ds-start-options label:hover{color:var(--ink)}.ds-start-options input:checked+label{color:var(--ink);background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--border)}.ds-start-options input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}.ds-start-tag{padding:0 8px;border-radius:var(--radius-pill);font:500 11px/18px var(--font-mono);letter-spacing:.02em;color:var(--accent);background:var(--accent-tint)}.ds-start-panel{display:flex;flex-wrap:wrap;gap:12px}.ds-start-panel[data-panel=\"os\"]{display:none}.ds-start:has(#ds-start-os:checked) .ds-start-panel[data-panel=\"os\"]{display:flex}.ds-start:has(#ds-start-os:checked) .ds-start-panel[data-panel=\"host\"]{display:none}@media (max-width:640px){.ds-start-options{display:grid;justify-self:stretch;border-radius:var(--radius-lg)}.ds-start-options label{border-radius:var(--radius-md)}}@media (prefers-reduced-motion:reduce){.ds-start-options label{transition:none}}"
+    },
+    {
+      "name": "Post-quantum Status Pills",
+      "kind": "chip",
+      "refersTo": "pq-enforced",
+      "description": "/os/ only: the post-quantum state of a real path or signature. Blue wash is enforced, a blue ring is hybrid that cannot be refused, grey is outside the system or local, amber is a classical signature or a gap a third party must close.",
+      "html": "<p class=\"ds-pq-row\"><span class=\"ds-pq ds-pq-enf\">Enforced</span><span class=\"ds-pq ds-pq-part\">Hybrid, not refusable</span><span class=\"ds-pq ds-pq-out\">Cloudflare controls</span><span class=\"ds-pq ds-pq-out\">Local, no network crypto</span><span class=\"ds-pq ds-pq-gap\">Classical signatures</span></p>",
+      "css": ".ds-pq-row{display:flex;flex-wrap:wrap;gap:8px;margin:0}.ds-pq{display:inline-block;padding:1px 9px;border-radius:var(--radius-pill);font:510 12px/20px var(--font-sans);letter-spacing:0;white-space:nowrap}.ds-pq-enf{color:var(--accent);background:var(--accent-tint)}.ds-pq-part{color:var(--accent);background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}.ds-pq-out{color:var(--ink-2);background:var(--surface-sunk)}.ds-pq-gap{color:var(--warn);background:var(--warn-tint)}"
+    },
+    {
+      "name": "Terminal Figure",
+      "kind": "custom",
+      "refersTo": "terminal-figure",
+      "description": "/os/ only: output a person will see, not a command to paste. Green passed, rose failed or stopped, blue a post-quantum step, muted context. The caption says when it is illustrative.",
+      "html": "<figure class=\"ds-term\"><pre><span class=\"ds-t-dim\">$ lxcui-validate   # answers: CIDATA user-data, unattended</span>\n<span class=\"ds-t-ok\">  ok  schema    cloud-config, required fields, no unknown keys</span>\n<span class=\"ds-t-bad\">FAIL  ssh key 2 line 14: parsed type ssh-ed25519 (classical)</span>\n<span class=\"ds-t-pq\">  cloudflared: protocol quic, post-quantum true, 4 connections</span></pre><figcaption>Illustrative output for a rejected file.</figcaption></figure>",
+      "css": ".ds-term{display:grid;gap:8px;margin:0}.ds-term pre{margin:0;padding:16px 20px;overflow-x:auto;scrollbar-width:thin;font:400 13px/20px var(--font-mono);color:var(--ink-2);background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-raised)}.ds-t-ok{color:var(--ok)}.ds-t-bad{color:var(--danger)}.ds-t-pq{color:var(--accent)}.ds-t-dim{color:var(--ink-muted)}.ds-term figcaption{max-width:72ch;font:400 13px/20px var(--font-sans);color:var(--ink-muted)}"
     }
   ],
   "narrative": {
     "northStar": "The Console, Read Aloud",
-    "overview": "The website is the LXC UI console speaking at reading scale. It uses the console's own design system, version 2 (`lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json`), and changes none of it. Where the console is dense because people operate it, the site keeps the same parts and gives them more room: a display size for the one headline, a lead paragraph, 160px between sections, a pill command line, a framed product shot. Every addition sits on top of the console's rules, so the console could adopt any of them without changing a screen it already has.\n\nThe character comes from what the product is: a tool for operators who read install scripts before they pipe them into `sudo bash`. So the site states facts the way the console shows data, as labelled properties in monospace that a reader can copy and check. Since 2026-12-09 (Tista, \"Full direction as recommended\", then \"I like it\" on the sketch) the system is dark-first and quietly deep: a near-black ground, surfaces a step lighter, translucent hairlines, three restrained shadow tokens, Inter at 400, 510 and 590 with tight tracking, and pill controls. It borrows the craft of a Linear-like product page and none of its brand: the accent stays LXC UI blue, and the website is always dark.\n\nThis file records the system as built in the 2026-12-09 redesign. The console tokens are normative and match `lxc-ui` v0.5.0 byte for byte: `src/styles/tokens.css` and `src/styles/console.css` are copies of the console's `tokens.css` and `bundle.css` from that work (tokens source: `lxc-ui/internal/web/testdata/tokens.json`, `\"version\": 2`). The light palette in those tokens still serves the console, which follows the OS; the site sets `data-theme=\"dark\"` and uses only the dark values. The site additions live in `src/styles/site.css` and `src/styles/docs.css`: the display, headline, lead and body type, `--hairline`, `--site-gutter`, `--site-tabs-height`, `--space-16`, and the site variants under Components. The site-specific tokens `site-topbar-height` (64px), `site-content-max` (1280px), `space-12`/`space-24`/`space-40` and `control-height-lg` (44px) are defined in `tokens.json` itself, so the console and the site share them.",
+    "overview": "The website is the LXC UI console speaking at reading scale. It uses the console's own design system, version 2 (`lxc-ui/internal/web/static/bundle.css`, with `tokens.css` generated from `tokens.json`), and changes none of it. Where the console is dense because people operate it, the site keeps the same parts and gives them more room: a display size for the one headline, a lead paragraph, 160px between sections, a pill command line, a framed product shot. Every addition sits on top of the console's rules, so the console could adopt any of them without changing a screen it already has.\n\nThe character comes from what the product is: a tool for operators who read install scripts before they pipe them into `sudo bash`. So the site states facts the way the console shows data, as labelled properties in monospace that a reader can copy and check. Since 2026-12-09 (Tista, \"Full direction as recommended\", then \"I like it\" on the sketch) the system is dark-first and quietly deep: a near-black ground, surfaces a step lighter, translucent hairlines, three restrained shadow tokens, Inter at 400, 510 and 590 with tight tracking, and pill controls. It borrows the craft of a Linear-like product page and none of its brand: the accent stays LXC UI blue, and the website is always dark.\n\nThis file records the system as built in the 2026-12-09 redesign. The console tokens are normative and match `lxc-ui` v0.5.0 byte for byte: `src/styles/tokens.css` and `src/styles/console.css` are copies of the console's `tokens.css` and `bundle.css` from that work (tokens source: `lxc-ui/internal/web/testdata/tokens.json`, `\"version\": 2`). The light palette in those tokens still serves the console, which follows the OS; the site sets `data-theme=\"dark\"` and uses only the dark values. The site additions live in `src/styles/site.css` and `src/styles/docs.css`: the display, headline, lead and body type, `--hairline`, `--site-gutter`, `--site-tabs-height`, `--space-16`, and the site variants under Components. The site-specific tokens `site-topbar-height` (64px), `site-content-max` (1280px), `space-12`/`space-24`/`space-40` and `control-height-lg` (44px) are defined in `tokens.json` itself, so the console and the site share them.\n\nThe site carries two products (recorded 2026-12-09): LXC UI at `/` with its docs under `/docs/`, and LXC UI OS, the distribution that installs it on a bare machine or a VM, at `/os/` with its own docs under `/os/docs/`. Both use this one system. A two-item switch in the top bar (`lxc-ui | os`) moves between them, and `Base.astro` takes a `product` prop that sets the top bar's nav, the site name in titles and the footer. What `/os/` adds is recorded under Components: the status pills, the machine schematic, the gaps list, the terminal figure and the disk layout.",
     "keyCharacteristics": [
-      "One brand with the console: same tokens, same `lx-` component vocabulary, same mono wordmark `lxc-ui`.",
+      "One brand with the console: same tokens, same `lx-` component vocabulary, same mono wordmark `lxc-ui`, which on the site is the first half of the product switch `lxc-ui | os`.",
       "Always dark on the site; the console keeps light and dark following the OS.",
       "Quiet depth: translucent hairlines and three shadow tokens, never gradients or glows.",
       "Inter and JetBrains Mono, self-hosted at `/static/`, nothing loaded from another origin.",
       "Facts set as console properties: uppercase mono label, mono value, one sans line of explanation.",
-      "One filled blue button per screen: on the landing page it is Copy on the install command."
+      "One filled blue button per screen: on the landing page it is Copy on the install command (or \"Get LXC UI OS\" when that start panel is the one showing), on `/os/` it is \"Download the ISO\"."
     ],
     "rules": [
       {
         "name": "The One Blue Rule",
-        "body": "A screen has one filled accent button. Everything else is a default pill, a quiet button or a link.",
+        "body": "A screen has one filled accent button. Everything else is a default pill, a quiet button or a link. Where a choice swaps one panel for another (the landing page's start chooser), each panel has its own one filled button and only one panel shows at a time.",
         "section": "colors"
       },
       {
         "name": "The Status Means State Rule",
         "body": "Green, amber and rose mark real states and real checks, with the console's shape beside the word (dot, hollow square, bars, triangle). They are never decoration, and the site never shows a status the product did not report.",
+        "section": "colors"
+      },
+      {
+        "name": "The Post-Quantum State Rule",
+        "body": "On `/os/` a colour on a pill, a line or a tag names the post-quantum state of one real path, as the distro's code and docs at `OS_RELEASE` state it, and the word is always there with it. Console Blue on Blue Wash is Enforced (classical key exchange is refused) and also marks a signature that is already post-quantum. Console Blue in a 45% Blue ring with no fill is \"Hybrid, not refusable\". Ink 2 on Sunk Surface is a path the system does not control or that needs no network crypto (\"Cloudflare controls\", \"Local, no network crypto\", \"Not applicable\"). Degraded Amber on its tint is a classical signature that remains, or a gap only a named third party can close. Running Green is not a post-quantum state: it stays for passed checks, as in the terminal figure. No path gets a state the code does not give it.",
         "section": "colors"
       },
       {
@@ -956,6 +1009,11 @@
         "section": "typography"
       },
       {
+        "name": "The Names As Written Rule",
+        "body": "Inter's contextual alternates turn an x between digits into a multiplication sign, which rewrites algorithm names such as `mlkem768x25519`. The per-path table, the machine schematic, the gaps list and the facts grid set `font-feature-settings: \"calt\" 0`, so a name reads exactly as a person would type it. Any new component that sets algorithm, key or cipher names in Inter does the same.",
+        "section": "typography"
+      },
+      {
         "name": "The Hairline Unit",
         "body": "Site-owned borders use `--hairline`: 1px, and 0.5px from 2dppx up, so a hairline is one device pixel on a HiDPI screen.",
         "section": "layout"
@@ -978,7 +1036,11 @@
       "**Do** keep the install command one copy away, with Copy as the screen's only filled button.",
       "**Do** build depth from surface steps, translucent Hairlines and the Raised, Overlay and Frame shadow tokens.",
       "**Do** use 400, 510 and 590 for sans text, 100ms for colour and 160ms for other transitions on `--ease`, and no transitions under reduced motion.",
-      "**Do** use real console screenshots from the dev server, dark, captioned as test data."
+      "**Do** use real console screenshots from the dev server, dark, captioned as test data.",
+      "**Do** show the post-quantum detail in full on `/os/`: every path with its key exchange, its signatures, the setting that enforces it and its status, and every known gap with its mitigation. The facts grid introduces it; it does not stand in for it.",
+      "**Do** take every release-specific string from `src/release.ts` (`OS_RELEASE`, `OS_HOLD`, `OS_GET_COMMAND`, `ROOT_FINGERPRINT` and the ISO's name, size and URL).",
+      "**Do** turn contextual alternates off (`\"calt\" 0`) wherever Inter sets an algorithm, key or cipher name.",
+      "**Do** say in the caption when terminal output is illustrative."
     ],
     "donts": [
       "**Don't** load fonts, icons or any asset from another origin; Inter and JetBrains Mono are self-hosted at `/static/`.",
@@ -989,7 +1051,12 @@
       "**Don't** show a status colour or shape for anything the product did not report.",
       "**Don't** use monospace for sentences or as a \"technical\" costume.",
       "**Don't** set text a person must read in Faint Ink.",
-      "**Don't** change a console token value for the site; propose the change for both, and record it here."
+      "**Don't** change a console token value for the site; propose the change for both, and record it here.",
+      "**Don't** show a command that assumes a file is already on the visitor's machine. A command either fetches what it needs or follows a step on the same page that put the file there.",
+      "**Don't** show visitors a command they would not paste as it stands: one short line, no line continuations.",
+      "**Don't** reduce the post-quantum story to a few facts, or give a path a status its code does not give it.",
+      "**Don't** add a second authored motion; the machine schematic is the one, and it stops under reduced motion.",
+      "**Don't** use Running Green for \"post-quantum\"; green is a passed check."
     ]
   }
 }

@@ -1,6 +1,6 @@
 ---
 import TopBar from '../components/TopBar.astro';
-import { REPO, INSTALL_URL, LATEST_RELEASE_URL } from '../release';
+import { REPO, INSTALL_URL, LATEST_RELEASE_URL, OS_REPO, OS_RELEASE_URL, OS_PAGES } from '../release';
 import '../styles/tokens.css';
 import '../styles/console.css';
 import '../styles/site.css';
@@ -11,19 +11,27 @@ interface Props {
 	description: string;
 	/** The top bar's current nav item: overview, install, day-to-day or verify. */
 	current?: string;
+	/** Which product the page belongs to; sets the top bar's product switch and nav. */
+	product?: 'console' | 'os';
 	/** Keep the page out of search results (the 404 page). */
 	noindex?: boolean;
 }
 
-const { title, description, current, noindex = false } = Astro.props;
-const fullTitle = title ? `${title} · LXC UI` : 'LXC UI';
+const { title, description, current, product = 'console', noindex = false } = Astro.props;
+const siteName = product === 'os' ? 'LXC UI OS' : 'LXC UI';
+const fullTitle = title && title !== siteName ? `${title} · ${siteName}` : siteName;
 
 // Canonical, og:url and the absolute share image URL come from `site` in
 // astro.config.mjs. Without it they fall back: no canonical or og:url, and a
 // root-relative share image.
 const site = Astro.site;
 const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
-const socialImage = site ? new URL('/social-preview.png', site).href : '/social-preview.png';
+const socialPath = product === 'os' ? '/social-preview-os.png' : '/social-preview.png';
+const socialImage = site ? new URL(socialPath, site).href : socialPath;
+// Each card's text, as scripts/render-assets.mjs draws it.
+const socialAlt = product === 'os'
+	? 'lxc-ui os: One ISO turns a bare machine into an LXC UI host. Key exchange hybrid ML-KEM only, SSH keys ssh-mldsa44-ed25519, kernel modules ML-DSA-87 signed.'
+	: 'lxc-ui: A container console whose web app has no rights of its own. Web app runs as lxcui, listens on /run/lxc-ui/http.sock, inbound ports SSH only.';
 ---
 
 <!doctype html>
@@ -45,7 +53,7 @@ const socialImage = site ? new URL('/social-preview.png', site).href : '/social-
 		<meta name="theme-color" content="#0a0b0d" />
 
 		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content="LXC UI" />
+		<meta property="og:site_name" content={siteName} />
 		<meta property="og:title" content={fullTitle} />
 		<meta property="og:description" content={description} />
 		{canonical && <meta property="og:url" content={canonical} />}
@@ -53,7 +61,7 @@ const socialImage = site ? new URL('/social-preview.png', site).href : '/social-
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content={`lxc-ui: A container console whose web app has no rights of its own. Web app runs as lxcui, listens on /run/lxc-ui/http.sock, inbound ports SSH only.`} />
+		<meta property="og:image:alt" content={socialAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 
 		<meta name="generator" content={Astro.generator} />
@@ -61,19 +69,28 @@ const socialImage = site ? new URL('/social-preview.png', site).href : '/social-
 	</head>
 	<body class="lx">
 		<a class="lx-skip" href="#main">Skip to content</a>
-		<TopBar current={current} />
+		<TopBar current={current} product={product} />
 		<main id="main" class="lx-site">
 			<slot />
 		</main>
 		<footer class="lx-footer">
 			<div class="lx-footer-inner">
-				<span class="lx-brand-sm">lxc-ui</span>
-				<nav aria-label="Source">
-					<a href={REPO}>Repository</a>
-					<a href={LATEST_RELEASE_URL}>Latest release</a>
-					<a href={INSTALL_URL}>install.sh</a>
-					<a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>
-				</nav>
+				<span class="lx-brand-sm">{product === 'os' ? 'lxc-ui os' : 'lxc-ui'}</span>
+				{product === 'os' ? (
+					<nav aria-label="Source">
+						<a href={OS_REPO}>Repository</a>
+						<a href={OS_RELEASE_URL}>Latest release</a>
+						<a href={`${OS_PAGES}/get.sh`}>get.sh</a>
+						<a href={`${OS_REPO}/blob/main/LICENSE`}>MIT license</a>
+					</nav>
+				) : (
+					<nav aria-label="Source">
+						<a href={REPO}>Repository</a>
+						<a href={LATEST_RELEASE_URL}>Latest release</a>
+						<a href={INSTALL_URL}>install.sh</a>
+						<a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>
+					</nav>
+				)}
 				<span>Copyright (c) 2026 Sleek Inc</span>
 			</div>
 		</footer>

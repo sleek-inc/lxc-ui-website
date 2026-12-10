@@ -1,0 +1,87 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import Section from '../../../components/docs/Section.astro';
+import Step from '../../../components/docs/Step.astro';
+import Command from '../../../components/docs/Command.astro';
+import { atOsRelease } from '../../../release';
+---
+
+<Docs
+	id="os-first-boot"
+	title="First boot and login"
+	description="What an LXC UI OS machine does at its first boot, how its disk unlocks, and how the admin logs in."
+	lead="The first boot of the installed system sets up Incus, Cloudflare and Tailscale with the sealed secrets, runs LXC UI’s 19 checks and the post-quantum checks, then deletes the secrets. It needs no one at the keyboard."
+	facts={[
+		{ label: 'Runs', value: 'lxcui-firstboot' },
+		{ label: 'Must pass', value: '19 checks + PQC checks' },
+		{ label: 'Login', value: 'SSH keys only', mono: false },
+		{ label: 'Root', value: 'locked', mono: false },
+	]}
+>
+	<Section title="What first boot does" id="what-it-does">
+		<ol class="lx-steps">
+			<Step n={1} title="Proves the boot chain and unlocks the disk" id="unlock">
+				<p>The signed kernel image boots, the kernel refuses modules without an ML-DSA-87 signature, and the disk unlocks: by the TPM when there is one, else by your passphrase.</p>
+			</Step>
+			<Step n={2} title="Brings up Incus and LXC UI" id="incus">
+				<p>The install already put both on the disk: Incus with its pool on the <code class="lx-inline">@incus</code> subvolume and its API on loopback, and the LXC UI release, downloaded with both signatures checked. The binaries and systemd units are the release’s own, unmodified.</p>
+			</Step>
+			<Step n={3} title="Sets up Cloudflare" id="edge">
+				<p>With the one-time token, <code class="lx-inline">lxc-uictl</code> creates the tunnel, the Access application for your first admin and the DNS record. The tunnel connects over QUIC with post-quantum key exchange.</p>
+			</Step>
+			<Step n={4} title="Joins your tailnet" id="tailscale">
+				<p>With the auth key, and with Tailscale SSH and the web client off, so every login goes through the post-quantum sshd.</p>
+			</Step>
+			<Step n={5} title="Installs the Claude Code kit" id="kit">
+				<p>LXC UI’s skill, commands and auditor agent go into the admin’s <code class="lx-inline">~/.claude</code>, owned by the admin. <a href="/docs/day-to-day/">Day to day</a></p>
+			</Step>
+			<Step n={6} title="Checks everything, then deletes the secrets" id="verify">
+				<p><code class="lx-inline">lxc-uictl verify</code> must pass all 19 checks, and the post-quantum checks must pass too: TLS groups, the Go clients, sshd, the tunnel, the disk, the kernel modules and the mirrors. Then the token and the auth key are deleted. <a href="/docs/verify/">What verify checks</a></p>
+			</Step>
+		</ol>
+		<p>One failed check fails first boot, and it runs again at the next boot until it succeeds. Its output is on the console and in the journal. <a href={atOsRelease('internal/firstboot')}>internal/firstboot</a></p>
+		<Command text="journalctl -u lxcui-firstboot" id="journal" />
+	</Section>
+
+	<Section title="Unlocking the disk at boot" id="unlock-at-boot">
+		<dl class="lx-props lx-props--site">
+			<dt>With a TPM</dt>
+			<dd>The TPM unlocks the disk with no prompt, as long as the boot chain is the one that was measured at install.</dd>
+			<dt>Without a TPM</dt>
+			<dd>Type the passphrase at the console, or connect to the machine with SSH while it waits. The early-boot system runs OpenSSH with the same post-quantum settings and accepts the admin keys from your answers. A classical SSH client is refused.</dd>
+			<dt>Recovery</dt>
+			<dd>The recovery key the installer showed unlocks the disk from any Linux system, including the installer ISO.</dd>
+		</dl>
+	</Section>
+
+	<Section title="Logging in" id="login">
+		<p>Log in as the admin user from your answers, with the post-quantum key you listed. Your laptop needs OpenSSH 10.6 or newer.</p>
+		<Command text="ssh ops@lab01" id="ssh-login" />
+		<dl class="lx-props lx-props--site">
+			<dt>The admin</dt>
+			<dd>In <code class="lx-inline">wheel</code>, with no password. <code class="lx-inline">sudo</code> never asks for one, so the kit’s commands work from Claude Code. Your SSH keys are what guard root.</dd>
+			<dt>Root</dt>
+			<dd>Locked: no password, and refused over SSH. Reached only through <code class="lx-inline">sudo</code>.</dd>
+			<dt>Service accounts</dt>
+			<dd><code class="lx-inline">lxcui</code> and <code class="lx-inline">cloudflared</code> have no login shell.</dd>
+		</dl>
+		<p>The console is then live at the hostname you chose, behind Cloudflare Access.</p>
+	</Section>
+
+	<Section title="After the install" id="after">
+		<ol class="lx-steps">
+			<Step n={1} title="Revoke the Cloudflare token" id="revoke">
+				<p>It was used once and is stored nowhere on the machine. Revoke it in Cloudflare so the copy in your notes, or in a cloud provider’s metadata, is worth nothing.</p>
+			</Step>
+			<Step n={2} title="Check the Tailscale node’s key expiry" id="expiry">
+				<p>A tagged auth key leaves key expiry disabled. If you used another kind, disable key expiry for the node in the Tailscale admin console.</p>
+			</Step>
+			<Step n={3} title="Keep older devices away from it" id="posture">
+				<p>Tailscale has no setting to refuse a peer older than 1.106, which falls back to classical WireGuard. A posture rule in your tailnet policy does it:</p>
+				<Command text={`"postures": {
+  "posture:pq": ["node:tsVersion >= '1.106'"]
+}`} id="posture-rule" block label="Copy rule" />
+			</Step>
+		</ol>
+	</Section>
+</Docs>

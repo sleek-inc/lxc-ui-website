@@ -1,9 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { DOCS } from '../components/docs/pages';
+import { DOCS, OS_DOCS } from '../components/docs/pages';
 
 // Every page on the site, for the list and for the closest-match hint.
-const pages = [{ href: '/', label: 'Overview' }, ...DOCS.map((p) => ({ href: p.href, label: p.label }))];
+const pages = [
+	{ href: '/', label: 'Overview' },
+	...DOCS.map((p) => ({ href: p.href, label: p.label })),
+	{ href: '/os/', label: 'LXC UI OS' },
+	...OS_DOCS.map((p) => ({ href: p.href, label: `LXC UI OS: ${p.label}` })),
+];
 ---
 
 <Base title="Not found" description="There is no page at this address on the LXC UI site." noindex>

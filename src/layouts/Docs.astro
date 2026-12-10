@@ -1,6 +1,6 @@
 ---
 import Base from './Base.astro';
-import { DOCS, type DocId } from '../components/docs/pages';
+import { DOCS, OS_DOCS, type DocId, type OsDocId } from '../components/docs/pages';
 import '../styles/docs.css';
 
 export interface Fact {
@@ -11,7 +11,7 @@ export interface Fact {
 }
 
 interface Props {
-	id: DocId;
+	id: DocId | OsDocId;
 	/** The page's h1; also the document title. */
 	title: string;
 	description: string;
@@ -22,21 +22,25 @@ interface Props {
 }
 
 const { id, title, description, lead, facts } = Astro.props;
-const index = DOCS.findIndex((p) => p.id === id);
-const page = DOCS[index];
-const prev = DOCS[index - 1];
-const next = DOCS[index + 1];
+// LXC UI OS has its own set of pages, under /os/docs/.
+const os = OS_DOCS.some((p) => p.id === id);
+const set = os ? OS_DOCS : DOCS;
+const index = set.findIndex((p) => p.id === id);
+const page = set[index];
+const prev = set[index - 1];
+const next = set[index + 1];
 ---
 
-<Base title={title} description={description} current={page.top}>
+<Base title={title} description={description} current={page.top} product={os ? 'os' : 'console'}>
 	<div class="lx-docs">
 		<ol class="lx-crumbs lx-docs-crumbs" aria-label="Breadcrumb">
-			{id === 'how-it-works' ? <li aria-current="page">docs</li> : <li><a href="/docs/">docs</a></li>}
+			{os && <li><a href="/os/">os</a></li>}
+			{!os && (id === 'how-it-works' ? <li aria-current="page">docs</li> : <li><a href="/docs/">docs</a></li>)}
 			{id !== 'how-it-works' && <li aria-current="page">{page.crumb}</li>}
 		</ol>
 
 		<nav class="lx-tabs lx-docs-tabs" aria-label="Docs">
-			{DOCS.map((p) => (
+			{set.map((p) => (
 				<a href={p.href} aria-current={p.id === id ? 'page' : undefined}>{p.label}</a>
 			))}
 		</nav>
