@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The marketing and documentation website for [LXC UI](https://github.com/sleek-inc/lxc-ui), a multi-tenant web console for LXC containers built on Incus. Astro 7 with TypeScript (`astro/tsconfigs/strict`), Node 22.23.4+. Two products share the site: LXC UI at `/` with its docs under `/docs/`, and LXC UI OS (the Arch-based distro, [lxc-ui-distro](https://github.com/sleek-inc/lxc-ui-distro)) at `/os/` with its docs under `/os/docs/`. `src/layouts/Base.astro` takes a `product` prop; `src/layouts/Docs.astro` picks the page set from `DOCS` or `OS_DOCS` in `src/components/docs/pages.ts`.
 
+The official LXC UI website is `https://lxc-ui.sleek-inc.app` (Tista, 2026-12-10), set as `site` in `astro.config.mjs` and named in every footer. GitHub Pages only serves signed downloads; never call it the website.
+
 ## Commands
 
 ```sh

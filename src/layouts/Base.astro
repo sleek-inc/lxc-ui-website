@@ -26,6 +26,11 @@ const fullTitle = title && title !== siteName ? `${title} · ${siteName}` : site
 // root-relative share image.
 const site = Astro.site;
 const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
+// The official LXC UI website (Tista, 2026-12-10). Named in every footer and
+// in the WebSite structured data, so a copy of these pages elsewhere still
+// points people home.
+const home = (site ?? new URL('https://lxc-ui.sleek-inc.app')).origin;
+const websiteData = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'LXC UI', url: `${home}/` });
 const socialPath = product === 'os' ? '/social-preview-os.png' : '/social-preview.png';
 const socialImage = site ? new URL(socialPath, site).href : socialPath;
 // Each card's text, as scripts/render-assets.mjs draws it.
@@ -64,6 +69,7 @@ const socialAlt = product === 'os'
 		<meta property="og:image:alt" content={socialAlt} />
 		<meta name="twitter:card" content="summary_large_image" />
 
+		<script type="application/ld+json" set:html={websiteData} />
 		<meta name="generator" content={Astro.generator} />
 		<slot name="head" />
 	</head>
@@ -99,6 +105,7 @@ const socialAlt = product === 'os'
 					)}
 				</p>
 				<span>Copyright (c) 2026 Sleek Inc</span>
+				<p class="lx-footer-official"><a href={home}>{home.replace('https://', '')}</a> is the official LXC UI website.</p>
 			</div>
 		</footer>
 	</body>
