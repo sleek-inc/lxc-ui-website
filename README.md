@@ -1,8 +1,8 @@
 # LXC UI Website
 
-The marketing and documentation website for [LXC UI](https://github.com/sleek-inc/lxc-ui), a web dashboard for LXC on Linux.
+The source of **[lxc-ui.sleek-inc.app](https://lxc-ui.sleek-inc.app)**, the official LXC UI website: the pages and docs for [LXC UI](https://github.com/sleek-inc/lxc-ui), a multi-tenant web console for LXC containers on Incus, and for [LXC UI OS](https://github.com/sleek-inc/lxc-ui-distro), the Arch Linux based image that installs it.
 
-Built with [Astro](https://astro.build) and TypeScript. This is currently a bare scaffold; pages and the LXC UI design system come next.
+Built with [Astro](https://astro.build) and TypeScript, styled with the console's own design system (see `DESIGN.md`).
 
 ## Requirements
 

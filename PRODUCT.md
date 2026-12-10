@@ -55,7 +55,8 @@ Supporting points, after the security story: real per-tenant isolation; operatio
 - **LXC UI OS source of truth:** the `sleek-inc/lxc-ui-distro` repository (README, `docs/*.md`, `examples/user-data`, and the Go packages under `internal/`). `/os/` and `/os/docs/` mirror it at `OS_RELEASE` in `src/release.ts` and must not claim more than it does. `OS_HOLD` in the same file carries a current install hold as a notice on the page; set it to `null` when the hold lifts (the sqlite 3.55 hold of 2026-12-09 lifted on 2026-12-10, when v0.1.5 shipped a fixed cowsql that the installer and updater install).
 - **Commands shown to visitors (Tista, 2026-12-09):** never show a command that assumes a file is already on the visitor's machine, and never a long pinned-hash line. The download is a button plus one short line, `curl -fsSL https://sleek-inc.github.io/lxc-ui-distro/get.sh | bash`, which downloads the latest ISO and checks its signatures up to the offline root (or only checks an ISO already in the folder).
 - **Post-quantum detail is shown in full (Tista, 2026-12-09):** `/os/` carries the machine schematic, every path with its key exchange and signatures, the setting that enforces each, and the known gaps with their mitigations. It is not reduced to a few facts.
-- **Undecided:** deploy target and production domain for this website.
+- **Official website (Tista, 2026-12-10):** `https://lxc-ui.sleek-inc.app` is the official LXC UI website, for LXC UI and LXC UI OS alike. Every page's footer and the product and distro repositories say so. GitHub Pages (`sleek-inc.github.io/lxc-ui`, `sleek-inc.github.io/lxc-ui-distro`) only serves signed release files, the keyring and `get.sh`; never present it as the website.
+- **Undecided:** deploy target for this website.
 
 ## Brand Commitments
 
