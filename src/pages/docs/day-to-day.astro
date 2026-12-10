@@ -15,6 +15,17 @@ const rows: { id: string; command?: string; runs: string; effect: string }[] = [
 	{ id: 'lxc-upgrade', command: '/lxc-upgrade', runs: 'sudo lxc-uictl upgrade', effect: 'Checks the new release’s two signatures and SHA-256, verifies, replaces the binaries, verifies again, and rolls back on its own if a check that passed before fails after.' },
 	{ id: 'lxc-ui-auditor', command: 'lxc-ui-auditor agent', runs: 'reads logs and state', effect: 'Reviews what changed and whether anything was edited by hand. Never writes.' },
 ];
+
+// The image list a new install offers: config.Defaults() in lxc-ui at DOCS_RELEASE.
+const images: { aliases: string[]; name: string }[] = [
+	{ aliases: ['ubuntu/24.04', 'ubuntu/26.04'], name: 'Ubuntu LTS' },
+	{ aliases: ['debian/13'], name: 'Debian' },
+	{ aliases: ['alpine/3.25'], name: 'Alpine Linux' },
+	{ aliases: ['fedora/45'], name: 'Fedora' },
+	{ aliases: ['archlinux'], name: 'Arch Linux' },
+	{ aliases: ['rockylinux/10', 'almalinux/10'], name: 'Rocky Linux, AlmaLinux' },
+	{ aliases: ['opensuse/16.1'], name: 'openSUSE Leap' },
+];
 ---
 
 <Docs
@@ -54,6 +65,25 @@ const rows: { id: string; command?: string; runs: string; effect: string }[] = [
 
 	<Section title="The step that stays with you" id="your-step">
 		<p class="lx-body">No Cloudflare token stays on the machine, so one step is always yours: adding an email to, or removing it from, the Access policy in Cloudflare Zero Trust. <code class="lx-inline">lxc-uictl</code> prints it as a <code class="lx-inline">todo</code> line, except for the first admin's email, which the installer already put in the policy it created. The order keeps that safe.</p>
+	</Section>
+
+	<Section title="Images tenants can launch" id="images">
+		<p class="lx-body">The launch form offers the image aliases listed under <code class="lx-inline">images</code> in <code class="lx-inline">/etc/lxc-ui/config.json</code>, all from <code class="lx-inline">images.linuxcontainers.org</code>; a tenant never chooses the server. A new install offers:</p>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Alias</th><th scope="col">Distribution</th></tr></thead>
+				<tbody>
+					{images.map((i) => (
+						<tr>
+							<td data-label="Alias">{i.aliases.map((a, n) => <>{n > 0 && ', '}<code class="lx-inline">{a}</code></>)}</td>
+							<td data-label="Distribution">{i.name}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p class="lx-body">Each was launched as a tenant's container under the tenant policy (an isolated uid range, no nesting, no low-level options) on a Debian 13 host with Incus 7.0 and on an LXC UI OS host with Incus 7.7, both behind NAT and with a fixed address through cloud-init, and came up with its address, default route, DNS, outbound HTTPS and no failed units. The fixed addresses were tested on the tenant's bridge, not on a LAN. On first boot with a fixed address, cloud-init on Alpine and Arch reports that it could not create SSH host keys; nothing fails, and the warning is gone after a restart.</p>
+		<p class="lx-body">The list is yours to change. Edit <code class="lx-inline">images</code>, then restart the app with <code class="lx-inline">sudo systemctl restart lxc-ui.service</code>. An alias must exist on the image server, and for the LAN's fixed-address choice it must also have a <code class="lx-inline">/cloud</code> variant, which <code class="lx-inline">images.linuxcontainers.org</code> does not publish for every distribution (NixOS, for one, has none). Fedora, Alpine and Ubuntu's interim releases go out of support within about two years, so the list needs a new version now and then. Installs made before this list keep their own, unchanged.</p>
 	</Section>
 
 	<Section title="Adding a tenant" id="adding">
