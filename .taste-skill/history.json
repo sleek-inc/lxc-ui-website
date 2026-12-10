@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "graphite-safety-orange"
+ ],
+ "types": [
+  "instrument"
+ ],
+ "dealt": [
+  "instrument",
+  "figtree",
+  "funnel"
+ ],
+ "moments": [
+  {
+   "id": "line-carries-colour",
+   "at": "2026-12-10T15:51:55.213Z",
+   "seed": "8be2be97"
+  }
+ ]
+}

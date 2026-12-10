@@ -23,3 +23,11 @@ pnpm-debug.log*
 
 # editor directories and files
 .idea/
+
+# design skill: check output (the deal history and waivers stay tracked)
+.taste-skill/chrome-*/
+.taste-skill/shots/
+.taste-skill/gate/
+.taste-skill/gate*.json
+.taste-skill/build*.json
+.taste-skill/consistency.txt

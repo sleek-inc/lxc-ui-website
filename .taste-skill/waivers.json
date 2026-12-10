@@ -1,0 +1,4 @@
+[
+  { "check": "scroll-reveal", "target": "panel--flush > div.dg", "reason": "the kit's own diagram (diagram.js) lights its nodes when the card comes on screen; the diagram is whole at rest, nothing fades in or rises, and its pulse is already set to none" },
+  { "check": "scroll-reveal", "target": "frame--split > div.dg", "reason": "the kit's own diagram (diagram.js) lights its nodes when it comes on screen; the diagram is whole at rest, nothing fades in or rises" }
+]

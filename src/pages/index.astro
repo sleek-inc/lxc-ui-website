@@ -1,378 +1,579 @@
 ---
-import Base from '../layouts/Base.astro';
-import { REPO, INSTALL_COMMAND, INSTALL_URL, atRelease, OS_ISO_URL, OS_ISO_SIZE, OS_RELEASE } from '../release';
+// The landing page stands on the tasteskill kit in public/assets (system.css, the UI fragments, the
+// motion layer, one effect, one moment), not on Base.astro: its plan and deal are in the comment at
+// the top of <body>. Every product fact mirrors the README and docs at DOCS_RELEASE, as the docs do.
+import { REPO, INSTALL_COMMAND, INSTALL_URL, LATEST_RELEASE_URL, OS_RELEASE, OS_ISO_SIZE } from '../release';
 
+const title = 'LXC UI: web console for LXC containers on your own host';
 const description =
-	'LXC UI is a multi-tenant web console for LXC containers on Incus. The web app runs as a user with no rights, behind Cloudflare Access, on a unix socket.';
+	'LXC UI is a multi-tenant web console for LXC containers on Incus. Tenants log in through Cloudflare Access, and every network path uses post-quantum key exchange.';
 
-const facts = [
-	{
-		label: 'Web app runs as',
-		value: 'lxcui',
-		why: 'No groups, no sudo, no login shell, in a sandboxed systemd unit.',
-		src: 'deploy/lxc-ui.service',
-		check: 'Privilege',
-	},
-	{
-		label: 'Listens on',
-		value: '/run/lxc-ui/http.sock',
-		why: 'A unix socket only. No TCP port.',
-		src: 'deploy/lxc-ui.socket',
-		check: 'Edge, Privilege',
-	},
-	{
-		label: 'Inbound ports',
-		value: 'SSH only',
-		why: 'cloudflared dials out to Cloudflare. Everything else inbound is dropped.',
-		src: 'deploy/firewall.nft.in',
-		check: 'Edge',
-	},
-	{
-		label: 'Runs as root',
-		value: 'Incus daemon only',
-		why: 'It enforces each tenant project’s policy.',
-		src: 'internal/tenancy/tenancy.go',
-	},
-	{
-		label: 'Built from',
-		value: 'Go standard library',
-		why: 'One binary, no third-party module, no os/exec.',
-		src: 'scripts/check.sh',
-		check: 'Supply chain',
-	},
-	{
-		label: 'API token stored',
-		value: 'nowhere',
-		why: 'The installer uses the Cloudflare token once, for that run.',
-		src: 'install.sh',
-		anchor: '#L767',
-	},
+const site = Astro.site;
+const home = (site ?? new URL('https://lxc-ui.sleek-inc.app')).origin;
+const canonical = site ? new URL('/', site).href : undefined;
+const shareImage = site ? new URL('/share.jpg', site).href : '/share.jpg';
+const websiteData = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'LXC UI', url: `${home}/` });
+
+// The lit ground behind the hero window (cards.md, sage).
+const sage = JSON.stringify({ bg: '#cdd6c6', surface: '#dce3d6', ink: '#262d24', accent: '#6c8e63' });
+
+// The app window's list: one tenant's instances. Names, images and addresses are the console's
+// test data (alice, db-01, web-01, build-tmp) carried on in the same pattern.
+const instances = [
+	{ name: 'db-01', icon: 'debian', sub: 'debian/13 · 10.42.0.18', state: 'Running', on: true, sel: true },
+	{ name: 'web-01', icon: 'debian', sub: 'debian/13 · 10.42.0.17', state: 'Running', on: true },
+	{ name: 'queue-01', icon: 'ubuntu', sub: 'ubuntu/24.04 · 10.42.0.21', state: 'Running', on: true },
+	{ name: 'cache-01', icon: 'fedora', sub: 'fedora/45 · 10.42.0.22', state: 'Running', on: true },
+	{ name: 'build-tmp', icon: 'debian', sub: 'debian/13', state: 'Stopped', on: false },
+	{ name: 'mail-01', icon: 'rocky-linux', sub: 'rockylinux/10 · 10.42.0.24', state: 'Running', on: true },
+	{ name: 'ci-runner', icon: 'archlinux', sub: 'archlinux · 10.42.0.25', state: 'Running', on: true },
+	{ name: 'docs-01', icon: 'ubuntu', sub: 'ubuntu/26.04 · 10.42.0.26', state: 'Running', on: true },
+	{ name: 'pg-replica', icon: 'debian', sub: 'debian/13', state: 'Stopped', on: false },
+	{ name: 'staging', icon: 'fedora', sub: 'fedora/45 · 10.42.0.28', state: 'Running', on: true },
 ];
 
-const path = [
-	{ name: 'browser', notes: [] as { t: string; code?: boolean }[] },
-	{ name: 'Cloudflare Access', notes: [{ t: 'login' }, { t: 'signs a JWT' }] },
-	{ name: 'cloudflared', notes: [{ t: 'outbound only' }] },
-	{ name: 'lxc-ui', notes: [{ t: 'uid lxcui', code: true }, { t: 'unix socket' }, { t: 'no TCP port' }] },
-	{ name: 'Incus daemon', notes: [{ t: 'uid 0', code: true }, { t: '127.0.0.1:8443', code: true }, { t: 'enforces each project’s policy' }] },
-	{ name: 'kernel', notes: [] },
+const props = [
+	['Image', 'debian/13'],
+	['IPv4', '10.42.0.18'],
+	['Uid base', '1065536'],
+	['Memory', '38 MiB of 2 GiB'],
+	['Created', '2026-12-09'],
+	['Privileged', 'no'],
 ];
 
+// A container beside a virtual machine: what a tenant gets in each.
+const compare = [
+	['Kernel', 'The host’s kernel', 'Its own kernel'],
+	['Init and services', 'Its own systemd', 'Its own systemd'],
+	['Root user', 'Its own, mapped to an unprivileged uid range', 'Its own'],
+	['Network', 'Its own address on the tenant’s bridge', 'Its own address'],
+	['Disk', 'A root filesystem from an image', 'A virtual disk'],
+	['Hardware', 'None emulated', 'Emulated devices and firmware'],
+];
+
+// The request path, and the one other way in.
+const pathDiagram = JSON.stringify({
+	layout: 'free',
+	alt: 'A browser reaches lxc-ui only through Cloudflare Access and the cloudflared tunnel; lxc-ui asks the Incus daemon, which runs the tenant’s containers. The operator reaches sshd over Tailscale.',
+	nodes: [
+		{ id: 'browser', label: 'Browser', icon: 'ui:globe', at: [0.16, 0.18], atCompact: [0.25, 0.12] },
+		{ id: 'access', label: 'Cloudflare Access', icon: 'cloudflare', meta: 'signs a JWT', at: [0.5, 0.18], atCompact: [0.75, 0.12] },
+		{ id: 'tunnel', label: 'cloudflared', icon: 'ui:cable', meta: 'outbound only', at: [0.84, 0.18], atCompact: [0.75, 0.38] },
+		{ id: 'app', label: 'lxc-ui', icon: 'ui:app-window', meta: 'uid lxcui', at: [0.84, 0.52], atCompact: [0.25, 0.38] },
+		{ id: 'incus', label: 'Incus daemon', icon: 'ui:server', meta: 'uid 0', at: [0.5, 0.52], atCompact: [0.25, 0.64] },
+		{ id: 'box', label: 'Containers', icon: 'ui:box', meta: 'one project', at: [0.16, 0.52], atCompact: [0.75, 0.64] },
+		{ id: 'tailscale', label: 'Tailscale', icon: 'tailscale', meta: '1.106 or newer', at: [0.16, 0.84], atCompact: [0.25, 0.9] },
+		{ id: 'sshd', label: 'sshd', icon: 'ui:terminal', meta: 'operator', at: [0.5, 0.84], atCompact: [0.75, 0.9] },
+	],
+	edges: [
+		{ from: 'browser', to: 'access' },
+		{ from: 'access', to: 'tunnel' },
+		{ from: 'tunnel', to: 'app' },
+		{ from: 'app', to: 'incus' },
+		{ from: 'incus', to: 'box' },
+		{ from: 'tailscale', to: 'sshd' },
+	],
+});
+
+// Every TLS client in lxc-ui and lxc-uictl (docs, "Post-quantum key exchange and signed releases").
+const tlsDiagram = JSON.stringify({
+	layout: 'hub',
+	alt: 'lxc-ui and lxc-uictl reach the Incus API, Access’s signing keys, the Cloudflare API, the public hostname and release downloads over TLS 1.3 with hybrid ML-KEM only.',
+	motion: { pulse: 'none' },
+	center: { label: 'lxc-ui', icon: 'ui:app-window' },
+	spokes: [
+		{ label: 'Incus API', icon: 'ui:server' },
+		{ label: 'Access keys', icon: 'cloudflare' },
+		{ label: 'Cloudflare API', icon: 'ui:cloud' },
+		{ label: 'Public hostname', icon: 'ui:globe' },
+		{ label: 'Releases', icon: 'ui:download' },
+	],
+});
+
+const checks = ['Edge', 'Identity', 'Privilege', 'Tenancy', 'Supply chain'];
+// The installer's seven phases, in order (docs, Install).
 const phases = [
-	['1 Preflight', 'Checks systemd, cgroup v2, architecture, distribution and free subuid ranges. Stops before changing anything if one is missing.'],
-	['2 Packages', 'Incus, cloudflared and nftables from signed repositories whose keys are pinned by fingerprint.'],
-	['3 Engine', 'incus admin init --preseed from a fixed YAML on a fresh machine; the API on 127.0.0.1:8443 either way.'],
-	['4 App', 'Users lxcui and cloudflared, the two binaries after the release manifest’s signatures verify and their SHA-256 matches it, the systemd units. An existing account of either name is used only if it is a locked system account; a login user called lxcui stops the install.'],
-	['5 Edge', 'Firewall: inbound dropped, SSH kept on the port it had. LLMNR and mDNS switched off where systemd-resolved runs, so it stops listening on every address. Then, through the Cloudflare API: tunnel, Access policy and application, and the DNS record last, followed by a 60-second wait so nothing on the host looks the name up before it has spread. Last, the unix socket, once the app’s config exists.'],
-	['6 Claude Code kit', 'Skill, commands and auditor agent into ~/.claude of the user who ran sudo.'],
-	['7 Verify', 'lxc-uictl verify. One failed check makes the install exit non-zero.'],
+	['Preflight', 'systemd, cgroup v2, architecture'],
+	['Packages', 'Incus, cloudflared, nftables'],
+	['Engine', 'incus admin init --preseed'],
+	['App', 'users, binaries, systemd units'],
+	['Edge', 'firewall, tunnel, Access, DNS'],
+	['Claude Code kit', 'skill, commands, auditor agent'],
+	['Verify', 'lxc-uictl verify'],
 ];
 
-const checks = [
-	['Edge', 'No TCP listener outside loopback except sshd and, when Tailscale runs, its peer API. lxc-ui.service owns no TCP socket. nftables input policy is drop. The hostname without a session redirects to Access, reached over post-quantum TLS through a tunnel configured post-quantum only.'],
-	['Identity', 'A request with no JWT, with a JWT signed by an unknown key, and with only an email header each get 403.'],
-	['Privilege', 'lxcui has no groups, no sudo rule, no login shell. http.sock is 0660 lxcui:cloudflared. The Incus API is bound to 127.0.0.1 only. The systemd sandbox matches the release.'],
-	['Tenancy', 'Two throwaway projects are built the way tenants are; one’s certificate cannot read the other’s container, create a privileged container, or attach host path /. Every tenant project is restricted. No two containers share a uid range.'],
-	['Supply chain', 'Both binaries match the release manifest and embed no third-party module. The installed kit matches the release manifest. The manifest itself was checked against its two signatures when it was downloaded.'],
+const questions = [
+	[
+		'Is a container as isolated as a virtual machine?',
+		'No. A container shares the host’s kernel, so a kernel bug is shared too. LXC UI narrows what a tenant can reach: unprivileged containers in their own uid range, no nesting and no host paths.',
+	],
+	[
+		'Which images can a tenant launch?',
+		'A new install offers nine aliases from images.linuxcontainers.org: Ubuntu 24.04 and 26.04, Debian 13, Alpine 3.25, Fedora 45, Arch Linux, Rocky Linux 10, AlmaLinux 10 and openSUSE Leap 16.1. You can change the list.',
+	],
+	[
+		'Which hosts does LXC UI run on?',
+		'Debian 13 or Ubuntu 24.04, on x86_64 or aarch64, with Incus 7.0 or newer. On a bare machine or a VM, LXC UI OS installs the whole host from one ISO.',
+	],
+	[
+		'Who runs the LXC UI host?',
+		'You do, from Claude Code and one admin program, lxc-uictl. Five commands add and remove tenants, check health and upgrade.',
+	],
+	['What does LXC UI cost?', 'Nothing. LXC UI is open source under the MIT license.'],
 ];
 
-// Words the page sets in mono inside sans sentences: things a reader could type.
-const codeWords = /(incus admin init --preseed|lxc-uictl verify|lxc-ui\.service|http\.sock|0660 lxcui:cloudflared|lxcui:cloudflared|127\.0\.0\.1:8443|127\.0\.0\.1|~\/\.claude|incus exec|lxcui|cloudflared|nftables|sshd|os\/exec|\bdir\b|host path \/)/g;
-const withCode = (text: string) =>
-	text
-		.split(codeWords)
-		.map((part, i) => (i % 2 === 1 ? `<code class="lx-inline">${part}</code>` : part))
-		.join('');
-
-const agentPrompt = `Install lxc-ui on this machine. I have sudo.
-
-1. Fetch ${INSTALL_URL} and read it. Tell me in a few lines what it will change before you run anything.
-2. Ask me for three things: the hostname to serve on, the first admin's email, and a Cloudflare API token scoped to Cloudflare Tunnel: Edit, Access: Apps and Policies: Edit and Access: Organizations, Identity Providers, and Groups: Read on the account, and Zone: Read and DNS: Edit for that zone. If I do not have a token, walk me through creating one. Do not echo the token or write it to a file.
-3. Run the installer with those answers. Do not perform by hand any step the installer performs. If a step fails, show me the step and its output, then stop.
-4. Run \`sudo lxc-uictl verify\` and show me every line. If any check fails, the install is not complete. Say so and help me fix that check only.
-5. Remind me to revoke the API token. Then have me open the hostname, log in through Cloudflare Access, and add the first tenant with /lxc-tenant-add.
-
-From then on, administer this machine only through the lxc-ui skill and its commands.`;
-
-// The first shot is the product shot under the hero; the rest follow the request path.
-const [heroShot, ...shots] = [
-	{
-		file: 'instances',
-		wideH: 738,
-		narrowH: 738,
-		alt: 'The Instances page of tenant alice: three instances, build-tmp stopped, db-01 and web-01 running, 3 of 6 used, with a Launch instance button.',
-	},
-	{
-		file: 'instance',
-		wideH: 1092,
-		narrowH: 1220,
-		alt: 'The db-01 instance page: running, image debian/13, a uid base, privileged no, an incus exec command to copy, and a delete section that asks for the name to be typed.',
-	},
-];
-
-const tabs = [
-	['rights', 'Rights'],
-	['request-path', 'Request path'],
-	['install', 'Install phases'],
-	['checks', '19 checks'],
-];
+const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
 ---
 
-<Base description={description} current="overview">
-	<div class="lx-hero">
-		<ol class="lx-crumbs" aria-label="Release">
-			<li><a href="https://github.com/sleek-inc">sleek-inc</a></li>
-			<li><a href={REPO}>lxc-ui</a></li>
-			<li aria-current="page">latest</li>
-		</ol>
-		<h1 class="lx-display">A container console whose web app has no rights of its own.</h1>
-		<p class="lx-lead">
-			Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else. You run the host from Claude Code and <code class="lx-inline">lxc-uictl</code>.
-		</p>
-		<fieldset class="lx-start" data-start>
-			<legend class="lx-start-legend">Where are you installing it?</legend>
-			<div class="lx-start-options">
-				<input type="radio" name="start" id="start-host" value="host" checked />
-				<label for="start-host">On my Debian or Ubuntu host</label>
-				<input type="radio" name="start" id="start-os" value="os" />
-				<label for="start-os">On a bare machine or a VM <span class="lx-start-tag">LXC UI OS</span></label>
-			</div>
-		</fieldset>
-		<div class="lx-start-panel" data-panel="host">
-			<div class="lx-act">
-				<div class="lx-cmd lx-cmd--site">
-					<code id="install-command">{INSTALL_COMMAND}</code>
-					<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command" aria-describedby="install-note">Copy</button>
-				</div>
-				<a class="lx-btn lx-btn--lg" href={INSTALL_URL}>Download install.sh</a>
-			</div>
-			<p class="lx-act-note" id="install-note">
-				Always the latest release: the script installs exactly the release it came from after checking its SHA-256, and is safe to run again. Or <a href="#agent">let an agent do it</a>.
-			</p>
-		</div>
-		<div class="lx-start-panel" data-panel="os">
-			<div class="lx-act">
-				<a class="lx-btn lx-btn--primary lx-btn--lg" href="/os/">Get LXC UI OS</a>
-				<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download the ISO ({OS_ISO_SIZE})</a>
-			</div>
-			<p class="lx-act-note">
-				One ISO, based on Arch Linux, {OS_RELEASE}. Flash it to a USB stick or attach it to a VM, and it installs the whole machine with LXC UI and post-quantum key exchange on every path it owns. Its page has one command that downloads the ISO and checks its signatures before you boot it.
-			</p>
-		</div>
-		<figure class="lx-hero-shot">
-			<picture><source srcset="/console/instances-dark-narrow.png" media="(max-width: 640px)" width="780" height={heroShot.narrowH} /><img src="/console/instances-dark.png" width="2400" height={heroShot.wideH} alt={heroShot.alt} fetchpriority="high" /></picture>
-			<figcaption>The console from its development server, signed in as the test tenant alice. Every name, address and number here is test data.</figcaption>
-		</figure>
-	</div>
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="pill" data-motion>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		{canonical && <link rel="canonical" href={canonical} />}
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="LXC UI" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{canonical && <meta property="og:url" content={canonical} />}
+		<meta property="og:image" content={shareImage} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<meta name="theme-color" content="#18191b" />
+		<meta name="site-kind" content="software" />
+		<meta name="page-type" content="software" />
+		<script type="application/ld+json" is:inline set:html={websiteData} />
 
-	<nav class="lx-tabs lx-tabs--site" aria-label="On this page" data-tabs>
-		{tabs.map(([id, label], i) => <a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{label}</a>)}
-	</nav>
-
-	<section id="rights" class="lx-rights" aria-labelledby="rights-h">
-		<h2 id="rights-h" class="lx-sr">Rights</h2>
-		<dl class="lx-facts">
-			{facts.map((f) => (
-				<div>
-					<dt>{f.label}</dt>
-					<dd class="lx-fact">{f.value}</dd>
-					<dd class="lx-why" set:html={withCode(f.why)} />
-					<dd class="lx-src"><a href={atRelease(f.src) + (f.anchor ?? '')}>{f.src}</a></dd>
-					{f.check && <dd class="lx-src">verify: <a href="#checks">{f.check}</a></dd>}
-				</div>
-			))}
-		</dl>
-		<div class="lx-callout lx-callout--site">
-			<p><strong>If the web app is taken over,</strong> the attacker holds tenant certificates and nothing more. The Incus daemon still refuses privileged containers, host paths, nesting and any other project.</p>
-		</div>
-	</section>
-
-	<section id="request-path" class="lx-section" aria-labelledby="path-h">
-		<div class="lx-section-head">
-			<h2 id="path-h" class="lx-headline">Every request takes one path. <span class="lx-lede">Cloudflare is the only door.</span></h2>
-			<p class="lx-body lx-body--muted"><code class="lx-inline">cloudflared</code> dials out, so the host has no inbound port besides SSH. The Incus daemon is the only thing on the path that runs as root.</p>
-		</div>
-		<ol class="lx-path">
-			{path.map((hop) => (
-				<li>
-					<span class="lx-hop">{hop.name}</span>
-					{hop.notes.length > 0 && (
-						<ul>{hop.notes.map((n) => <li class={n.code ? 'lx-note-code' : undefined}>{n.t}</li>)}</ul>
-					)}
-				</li>
-			))}
-		</ol>
-		<dl class="lx-props lx-props--site">
-			<dt>Every request</dt>
-			<dd>The app checks the signature, issuer, audience and expiry of the <code class="lx-inline">Cf-Access-Jwt-Assertion</code> token, maps the email to exactly one project, and answers 403 to everything else.</dd>
-			<dt>Every tenant</dt>
-			<dd>One restricted Incus project, with its own bridge and its own restricted client certificate.</dd>
-		</dl>
-		<div class="lx-shots">
-			<h3 class="lx-title">What a tenant sees at the end of the path</h3>
-			{shots.map((shot) => (
-				<figure class="lx-shot">
-					<picture>
-						<source srcset={`/console/${shot.file}-dark-narrow.png`} media="(max-width: 640px)" width="780" height={shot.narrowH} />
-						<img src={`/console/${shot.file}-dark.png`} width="2400" height={shot.wideH} alt={shot.alt} loading="lazy" decoding="async" />
-					</picture>
-				</figure>
-			))}
-			<p class="lx-shot-caption">The console from its development server, which serves the real handlers against a fake Incus daemon, signed in as the test tenant alice. Every name, address and number here is test data.</p>
-		</div>
-	</section>
-
-	<section id="install" class="lx-section" aria-labelledby="install-h">
-		<div class="lx-section-head">
-			<h2 id="install-h" class="lx-headline">One command. <span class="lx-lede">Seven phases.</span></h2>
-			<p class="lx-body lx-body--muted">The installer asks for three things: the hostname, the first admin’s email, and a Cloudflare API token. It is idempotent: run it again and it repairs drift and changes nothing else.</p>
-		</div>
-		<dl class="lx-props lx-props--site">
-			<dt>Host</dt>
-			<dd>Debian 13 or Ubuntu 24.04, on x86_64 or aarch64, with systemd and cgroup v2. Root access through <code class="lx-inline">sudo</code>.</dd>
-			<dt>Cloudflare</dt>
-			<dd>A domain with Zero Trust enabled and a hostname under it for the console, plus a scoped API token for the install. <a href="/docs/requirements/">Token scopes</a></dd>
-			<dt>Administration</dt>
-			<dd>Claude Code on the host. The installer adds a skill, five commands and an auditor agent to <code class="lx-inline">~/.claude</code>.</dd>
-		</dl>
-		<div class="lx-table-wrap">
-			<table class="lx-table lx-table--site">
-				<thead><tr><th scope="col">Phase</th><th scope="col">What it does</th></tr></thead>
-				<tbody>
-					{phases.map(([phase, what]) => (
-						<tr><td>{phase}</td><td class="lx-prose" set:html={withCode(what)} /></tr>
-					))}
-				</tbody>
-			</table>
-		</div>
-
-		<div id="agent" class="lx-agent">
-			<h3 class="lx-title">Let an agent do it</h3>
-			<p class="lx-body lx-body--muted">Paste this into Claude Code on the host. It reads the script before it runs anything, and stops on the first failure.</p>
-			<div class="lx-cmd lx-cmd--site lx-cmd--block">
-				<pre id="agent-prompt">{agentPrompt}</pre>
-				<button class="lx-btn lx-btn--lg" type="button" data-copy="agent-prompt">Copy</button>
-			</div>
-		</div>
-
-		<div class="lx-daytoday">
-			<h3 class="lx-title">After the install</h3>
-			<p class="lx-body">
-				Tenants use the web console. You run everything above a tenant through the kit in Claude Code: <code class="lx-inline">/lxc-status</code>, <code class="lx-inline">/lxc-verify</code>, <code class="lx-inline">/lxc-tenant-add</code>, <code class="lx-inline">/lxc-tenant-remove</code> and <code class="lx-inline">/lxc-upgrade</code>, plus the read-only <code class="lx-inline">lxc-ui-auditor</code> agent. One step is always yours: adding an email to, or removing it from, the Access policy in Cloudflare Zero Trust. <code class="lx-inline">lxc-uictl</code> prints it as a <code class="lx-inline">todo</code> line. <a href="/docs/day-to-day/">Day to day</a>
-			</p>
-		</div>
-	</section>
-
-	<section id="checks" class="lx-section" aria-labelledby="checks-h">
-		<div class="lx-section-head">
-			<h2 id="checks-h" class="lx-headline">Verify asks the system, not the agent.</h2>
-			<p class="lx-body lx-body--muted"><code class="lx-inline">lxc-uictl verify</code> runs 19 checks. It reads procfs, cgroupfs, netlink, <code class="lx-inline">/etc</code> and the Incus API directly, and compares each answer with a fixed expectation.</p>
-		</div>
-		<div class="lx-table-wrap">
-			<table class="lx-table lx-table--site">
-				<thead><tr><th scope="col">Group</th><th scope="col">Checks</th></tr></thead>
-				<tbody>
-					{checks.map(([group, what]) => (
-						<tr><td>{group}</td><td class="lx-prose" set:html={withCode(what)} /></tr>
-					))}
-				</tbody>
-			</table>
-		</div>
-		<p class="lx-body lx-body--muted">Audience, issuer and expiry handling of the token cannot be probed on a live host without Cloudflare’s signing key. Those cases are unit tests that run with a test key when the binary is built. <a href="/docs/verify/">All 19 checks</a></p>
-	</section>
-
-	<section class="lx-section lx-close" aria-labelledby="close-h">
-		<div class="lx-section-head">
-			<h2 id="close-h" class="lx-headline">Read it, then run it.</h2>
-			<p class="lx-body lx-body--muted">The installer, the systemd units, the firewall table and the 19 checks are all in the repository. LXC UI is open source under the <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>.</p>
-		</div>
-		<div class="lx-act">
-			<div class="lx-cmd lx-cmd--site">
-				<code id="install-command-2">{INSTALL_COMMAND}</code>
-				<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command-2">Copy</button>
-			</div>
-			<a class="lx-btn lx-btn--lg" href={REPO}>Open on GitHub</a>
-		</div>
-	</section>
-</Base>
-
-<script>
-	// Copy: the button flips to the console's "copied" state for two seconds.
-	for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-		const source = document.getElementById(btn.dataset.copy ?? '');
-		if (!source) continue;
-		const label = btn.textContent;
-		let timer: number | undefined;
-		btn.addEventListener('click', async () => {
-			const text = source.textContent ?? '';
-			try {
-				await navigator.clipboard.writeText(text);
-				btn.textContent = 'Copied';
-				btn.dataset.copied = '';
-			} catch {
-				const range = document.createRange();
-				range.selectNodeContents(source);
-				const sel = getSelection();
-				sel?.removeAllRanges();
-				sel?.addRange(range);
-				btn.textContent = 'Selected. Copy it with your keyboard';
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+		<link rel="stylesheet" href="/assets/system.css" />
+		<link rel="stylesheet" href="/assets/ui/cards.css" />
+		<link rel="stylesheet" href="/assets/motion/motion.css" />
+		<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css" />
+		<link rel="stylesheet" href="/assets/layout/layout.css" />
+		<link rel="stylesheet" href="/assets/icons/icon.css" />
+		<!-- the palette and type as start.mjs dealt them: graphite-safety-orange, instrument -->
+		<style is:inline>
+			:root {
+				--p-bg: #18191b; --p-surface: #222427; --p-ink: #eff0f1; --p-muted: #9c9ea3;
+				--p-accent: #ff4a1f; --p-accent-ink: #18191b; --p-action: #ff4a1f; --p-action-ink: #18191b;
+				--p-inv-bg: #eff0f1; --p-inv-surface: #dedfe0; --p-inv-ink: #18191b; --p-inv-muted: #5b5c5e;
+				--p-inv-accent: #18191b; --p-inv-accent-ink: #eff0f1; --p-inv-action: #18191b; --p-inv-action-ink: #eff0f1;
+				--font-display: "Instrument Sans", system-ui, sans-serif;
+				--font-text: "Instrument Sans", system-ui, sans-serif;
+				--font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+				--display-weight: 500;
+				--display-tracking: -0.028em;
+				--display-tracking-xl: -0.036em;
+				--display-stretch: 96%;
+				--ly-scale: 1.04;
 			}
-			clearTimeout(timer);
-			timer = window.setTimeout(() => {
-				btn.textContent = label;
-				delete btn.dataset.copied;
-			}, 2000);
-		});
-	}
+		</style>
+		<link rel="stylesheet" href="/assets/ui/base.css" />
+		<link rel="stylesheet" href="/assets/ui/window/fragment.css" />
+		<link rel="stylesheet" href="/assets/ui/checklist/fragment.css" />
+		<link rel="stylesheet" href="/assets/diagrams/diagram.css" />
+		<script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+		<script is:inline src="/assets/backgrounds/backgrounds.js"></script>
+		<script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+		<link rel="modulepreload" href="/assets/moments/moments.js" />
+		<link rel="modulepreload" href="/assets/moments/lib.js" />
+		<link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js" />
+		<!-- page CSS: what sits inside the product windows, the comparison's rows, the command line -->
+		<style is:inline>
+			/* the hero window's ground when WebGL is not there: the lit ground, flat */
+			.hero__window { background: var(--ground-bg, #cdd6c6); }
+			/* the console window, drawn from the real console: a bar, the project's pages, the launch form, the list */
+			.lxw { overflow: hidden; }
+			.lxw .ui-win__body { min-height: 0; }
+			.lxw__main { min-width: 0; display: grid; align-content: start; }
+			.lxw__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--u-line); }
+			.lxw__field { display: grid; gap: 4px; min-width: 0; font-size: 13px; line-height: 16px; color: var(--u-muted); }
+			.lxw__field b { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 7px; background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-line-2); font: 400 13px/16px var(--font-mono); color: var(--u-ink); white-space: nowrap; overflow: hidden; }
+			.lxw__tool { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; font-size: 13px; color: var(--u-muted); border-bottom: 1px solid var(--u-line); white-space: nowrap; overflow: hidden; }
+			.lxw__tool code, .ui-win__who, .inst code, .inst dd { font-family: var(--font-mono); }
+			.ui-win__row .ui-logo { width: 24px; height: 24px; border-radius: 6px; }
+			.ui-win__row .ui-logo img { width: 14px; height: 14px; }
+			.ui-win__st.is-on { color: var(--u-ink); }
+			.ui-win__st.is-on::before { background: var(--u-accent); opacity: 1; }
+			@media (max-width: 639px) { .lxw .ui-win__side, .lxw .ui-win__bar .ui-meta { display: none; } .lxw .ui-win__body { grid-template-columns: minmax(0, 1fr); } .lxw__form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lxw__form .ui-btn { grid-column: 1 / -1; justify-self: start; } }
 
-	// The start choice: remembered for the next visit; without JavaScript the
-	// radios still switch the panels (CSS :has).
-	const start = document.querySelector('[data-start]');
-	if (start) {
-		try {
-			const saved = localStorage.getItem('lxc-start');
-			const radio = saved && start.querySelector<HTMLInputElement>(`input[value="${saved === 'os' ? 'os' : 'host'}"]`);
-			if (radio) radio.checked = true;
-		} catch {}
-		start.addEventListener('change', (e) => {
-			const v = (e.target as HTMLInputElement).value;
-			try { localStorage.setItem('lxc-start', v); } catch {}
-		});
-	}
-
-	// Tabs: in-page anchors that mark the section in view.
-	const tabs = document.querySelector('[data-tabs]');
-	if (tabs) {
-		const links = [...tabs.querySelectorAll<HTMLAnchorElement>('a')];
-		const sections = links
-			.map((a) => document.getElementById(a.hash.slice(1)))
-			.filter((s): s is HTMLElement => s !== null);
-		const mark = () => {
-			const line = window.innerHeight * 0.35;
-			let current = sections[0];
-			for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
-			const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-			if (atEnd) current = sections[sections.length - 1];
-			for (const a of links) {
-				if (a.hash === `#${current.id}`) {
-					a.setAttribute('aria-current', 'true');
-					// scrollIntoView would also scroll the page, because the row is sticky
-					if (tabs.scrollWidth > tabs.clientWidth) {
-						const t = tabs.getBoundingClientRect(), c = a.getBoundingClientRect();
-						tabs.scrollLeft += c.left - t.left - (t.width - c.width) / 2;
-					}
-				} else a.removeAttribute('aria-current');
+			/* app-frame (sections-library.md): one window across the wrap, the list beside the open instance */
+			.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+			.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+			.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+			.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+			.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+			@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+			@media (max-width: 1023px) {
+				.app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+				.app > .app__pane--list { max-height: 252px; }
+				.app > .app__pane--list::after { display: none; }
+				.app .ui-win__side { display: none; }
+				.app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+				.app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
 			}
-		};
-		let queued = false;
-		addEventListener('scroll', () => {
-			if (queued) return;
-			queued = true;
-			requestAnimationFrame(() => {
-				queued = false;
-				mark();
-			});
-		}, { passive: true });
-		mark();
-	}
-</script>
+			@media (max-width: 639px) {
+				.app.ui { grid-template-rows: minmax(0, 1fr); }
+				.app > .app__pane--list { display: none; }
+				.app > .app__pane + .app__pane { border-top: 0; }
+			}
+			/* the open instance, as the console's instance page lays it out */
+			.inst { display: grid; align-content: start; gap: 20px; padding: 20px 24px 24px; font-size: 13px; line-height: 20px; }
+			.inst__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+			.inst__head b { font: 500 20px/28px var(--font-mono); letter-spacing: -0.01em; }
+			.inst__tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--u-line); color: var(--u-muted); }
+			.inst__tabs span { padding-bottom: 10px; }
+			.inst__tabs .is-on { color: var(--u-ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--u-ink); }
+			.inst dl { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 16px; margin: 0; }
+			.inst dt { color: var(--u-muted); }
+			.inst dd { margin: 0; }
+			.inst__cmd { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 14px; border-radius: 8px; background: var(--u-fill); box-shadow: inset 0 0 0 1px var(--u-line); white-space: nowrap; overflow: hidden; }
+			.inst__cmd i { font-style: normal; color: var(--u-soft); }
+			.inst__cmd code { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+			.inst__del { display: grid; gap: 4px; padding: 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--u-line-2); }
+			.inst__del b { font-weight: 500; }
+			.inst__del span { color: var(--u-muted); }
+			@media (max-width: 639px) { .inst { padding: 16px; } .inst__head .ui-btn--ghost { display: none; } }
+
+			/* the comparison's rows: 48px, each closed by its own rule */
+			.cmp { display: grid; }
+			.cmp > .grid { align-items: center; min-height: 64px; padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+			.cmp > .cmp__head { font-weight: 500; border-bottom: 0; }
+			.cmp [role="rowheader"] { font-weight: 500; }
+			@media (max-width: 639px) { .cmp > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; align-items: start; } .cmp > .grid > [role="rowheader"] { grid-column: 1 / -1; } .cmp > .grid > :is([role="cell"], [role="columnheader"]) { grid-column: auto; } .cmp > .cmp__head > :first-child { display: none; } }
+
+			/* the install command: one line that scrolls inside its own box, the copy button beside it */
+			.cmdline { display: grid; justify-items: start; gap: var(--s-3); }
+			.cmdline code { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font: 400 14px/22px var(--font-mono); padding-block: var(--s-2); }
+			.cmdline .btn { flex: none; }
+
+			.hero--centred .hero__lead, .hero__window .loop-pause:focus-visible { color: var(--ink); }
+			.hero__window .loop-pause:focus-visible { outline-color: var(--p-bg); }
+			.lxw .ui-win__nav.is-on { background: none; }
+			.inst-links { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+			@media (max-width: 639px) {
+				.pill__more, .lxw__tool, .sec__facts, .inst__del, .inst__cmd .ui-btn, #containers .section-head p { display: none; }
+				.inst__cmd { height: auto; padding: 10px 14px; white-space: normal; align-items: start; }
+				.inst__cmd code { overflow: visible; }
+				#security .frame { --ratio: 0px; height: 300px; } #install .frame { --ratio: 0px; }
+				#security .grid.fill { flex: 0 0 auto; }
+				#install .grid.fill { display: contents; }
+				#questions .faq__item:nth-child(n+4), #questions .span-5 > p { display: none; }
+				.cmp > .grid { min-height: 0; }
+			}
+			@media (min-width: 640px) and (max-width: 1023px) {
+				#install .frame { --ratio: 0px; height: 320px; align-self: start; }
+				.cmp > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+				.cmp > .grid > * { grid-column: auto; }
+				.sec__facts, #questions .span-5 > p { display: none; }
+				#security .grid.fill { flex: 0 0 auto; }
+				#security .frame { --ratio: 0px; height: 400px; }
+				#checks .panel { --p-h: 280px; }
+			}
+			#install .frame--split { --ratio: 80%; }
+			#install .ui-checks { width: 100%; --u-bg: #1c1d20; --u-ink: #eff0f1; --u-muted: #a9abb0; color: var(--u-ink); }
+			#install .ui-check { height: 48px; }
+			@media (max-width: 639px) { #install .ui-check .ui-meta { display: none; } #install .frame { height: 100%; min-height: 480px; } }
+			#checks .panel { --p-h: 336px; }
+			@media (max-width: 639px) { #checks .panel { --p-h: 430px; } .closing__links .footer__lede { display: none; } }
+		</style>
+	</head>
+	<body>
+		<!-- type: software (site-kind software)
+		     deal: hero centred, nav nav-centre, close close-type (close-word dealt; the six-letter name cannot span the wrap in one screen), footer footer-dark, rhythm dark-band,
+		     buttons pill, mark dots, radius sharp, lit ground sage; palette graphite-safety-orange,
+		     type instrument (Instrument Sans + DM Mono); effect fluted-glass in the hero frame
+		     moments: line-carries-colour on #containers (the dark band)
+		     screens: hero 1, console 1 (app-frame), containers 1 (comparison), security 1 (split, diagram),
+		     checks 1 (two cards), install 1, questions 1, footer.closing 1 -->
+		<header class="nav nav--centre">
+			<div class="wrap nav__bar">
+				<a class="skip-link" href="#top">Skip to content</a>
+				<a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>LXC UI</a>
+				<nav class="nav__links" aria-label="Main">
+					<div class="nav__item"><a class="nav__link" href="#console">Console</a></div>
+					<div class="nav__item"><a class="nav__link" href="#containers">Containers</a></div>
+					<div class="nav__item"><a class="nav__link" href="#security">Security</a></div>
+					<div class="nav__item"><a class="nav__link" href="#checks">Checks</a></div>
+					<div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+				</nav>
+				<div class="nav__actions">
+					<a class="nav__link" href="/docs/">Docs</a>
+					<a class="btn btn--primary" href="#install">Install LXC UI</a>
+				</div>
+				<button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+					<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+				</button>
+			</div>
+		</header>
+
+		<main id="top">
+			<section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+				<div class="wrap"><div class="hero-text">
+					<div class="hero__c">
+						<a class="pill" href="/os/"><span>LXC UI OS {OS_RELEASE}</span><span class="muted pill__more">One ISO, based on Arch Linux</span></a>
+						<h1 id="hero-h">Web console for LXC containers</h1>
+						<p class="hero__lead">Each tenant launches isolated containers on your Linux host. Post-quantum key exchange on every path.</p>
+						<div class="btn-row"><a class="btn btn--primary" href="#install">Install LXC UI</a><a class="btn btn--secondary" href="#console">See the console</a></div>
+					</div>
+					<div class="hero__window" data-ui-pause-host data-fx="fluted-glass" data-fx-seed="7" data-fx-palette={sage} role="img" aria-label="The LXC UI console: tenant alice launches db-01 from the debian/13 image, and it appears in the instance list as running at 10.42.0.18">
+						<div class="ly-piece ui ui-panel lxw" aria-hidden="true">
+							<div class="ui-win__bar">
+								<span class="ui-dots"><i></i><i></i><i></i></span>
+								<span class="ui-win__crumb">lxc-ui <i>/</i> alice <i>/</i> <b>instances</b></span>
+								<span class="ui-spacer"></span>
+								<span class="ui-meta">alice@example.com</span>
+							</div>
+							<div class="ui-win__body">
+								<nav class="ui-win__side">
+									<span class="ui-win__nav is-on">Instances<em>3 of 6</em></span>
+									<span class="ui-win__nav">Volumes</span>
+									<span class="ui-win__nav">Activity</span>
+									<span class="ui-win__nav">Limits</span>
+								</nav>
+								<div class="lxw__main" data-ly-steps="900">
+									<div class="lxw__form">
+										<span class="lxw__field">Name<b>db-01</b></span>
+										<span class="lxw__field">Image<b>debian/13</b></span>
+										<span class="ui-btn ui-btn--accent">Launch instance</span>
+									</div>
+									<div class="lxw__tool" data-step>Creating <code>db-01</code><span class="lxw__from"> from <code>images.linuxcontainers.org</code></span></div>
+									<ul class="ui-win__rows">
+										<li class="ui-win__row" data-step><span class="ui-logo"><img data-icon="debian" src="/assets/icons/debian.svg" width="14" height="14" alt="" /></span><span class="ui-win__who">db-01</span><span class="ui-win__sub">debian/13 · 10.42.0.18</span><span class="ui-win__st is-on">Running</span></li>
+										<li class="ui-win__row"><span class="ui-logo"><img data-icon="debian" src="/assets/icons/debian.svg" width="14" height="14" alt="" /></span><span class="ui-win__who">web-01</span><span class="ui-win__sub">debian/13 · 10.42.0.17</span><span class="ui-win__st is-on">Running</span></li>
+										<li class="ui-win__row"><span class="ui-logo"><img data-icon="debian" src="/assets/icons/debian.svg" width="14" height="14" alt="" /></span><span class="ui-win__who">build-tmp</span><span class="ui-win__sub">debian/13</span><span class="ui-win__st is-done">Stopped</span></li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div></div>
+			</section>
+
+			<section class="section" id="console" aria-labelledby="console-h">
+				<div class="wrap">
+					<div class="grid">
+						<h2 class="span-5" id="console-h">A container for every service</h2>
+						<div class="span-6 start-7 stack-4">
+							<p>A tenant names an instance, picks one of nine images and launches it. The list shows its state and address. Its own page restarts it, stops it, snapshots it or deletes it.</p>
+							<p><a class="link" href="/docs/day-to-day/">Read the day-to-day docs</a></p>
+						</div>
+					</div>
+					<div class="ui app fill" role="img" aria-label="The console of tenant alice: ten instances in a list, eight running and two stopped, beside the page of db-01, a running debian/13 container at 10.42.0.18 with its incus exec command">
+						<div class="app__pane app__pane--list" aria-hidden="true">
+							<div class="ui ui-panel ui-win" data-ui="window" data-ui-still data-open="Starting" data-work="Starting" data-done="Running">
+								<div class="ui-win__bar">
+									<span class="ui-dots"><i></i><i></i><i></i></span>
+									<span class="ui-win__crumb">lxc-ui <i>/</i> alice <i>/</i> <b>instances</b></span>
+									<span class="ui-spacer"></span>
+									<span class="ui-win__search"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg><span class="ui-win__ph">Filter</span><span class="ui-kbd">/</span></span>
+								</div>
+								<div class="ui-win__body">
+									<nav class="ui-win__side">
+										<span class="ui-win__nav is-on">Instances<em>10</em></span>
+										<span class="ui-win__nav">Volumes</span>
+										<span class="ui-win__nav">Activity</span>
+										<span class="ui-win__nav">Limits</span>
+									</nav>
+									<div class="ui-win__main">
+										<div class="ui-win__cols"><span>Name</span><span>Image and address</span><span>State</span><span></span></div>
+										<ul class="ui-win__rows">
+											{instances.map((i) => (
+												<li class={`ui-win__row${i.sel ? ' is-sel' : ''}`}><span class="ui-logo"><img data-icon={i.icon} src={`/assets/icons/${i.icon}.svg`} width="14" height="14" loading="lazy" alt="" /></span><span class="ui-win__who">{i.name}</span><span class="ui-win__sub">{i.sub}</span><span class={`ui-win__st ${i.on ? 'is-on' : 'is-done'}`}>{i.state}</span><span class="ui-win__age"></span></li>
+											))}
+										</ul>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="app__pane app__pane--open" aria-hidden="true">
+							<div class="ui-panel inst">
+								<div class="inst__head"><b>db-01</b><span class="ui-win__st is-on">Running</span><span class="ui-spacer"></span><span class="ui-btn ui-btn--ghost">Restart</span><span class="ui-btn">Stop</span></div>
+								<div class="inst__tabs"><span class="is-on">Overview</span><span>Snapshots</span><span>Config</span><span>Activity</span></div>
+								<dl>{props.map(([k, v]) => (<Fragment><dt>{k}</dt><dd>{v}</dd></Fragment>))}</dl>
+								<div class="inst__cmd"><i>$</i><code>incus exec db-01 --project alice -- sh</code><span class="ui-spacer"></span><span class="ui-btn ui-btn--quiet ui-btn--sm">Copy</span></div>
+								<div class="inst__del"><b>Delete this instance</b><span>Deletes db-01, its disk and its 1 snapshot (12 MiB). This cannot be undone.</span></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section ground-inverse" id="containers" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="containers-h">
+				<div class="wrap">
+					<div class="section-head">
+						<h2 id="containers-h">An LXC container works like a small VM</h2>
+						<p>It boots its own init, keeps its own users and packages and holds its own address. The kernel is the host’s.</p>
+					</div>
+					<div class="cmp" role="table" aria-label="An LXC container beside a virtual machine">
+						<div class="grid cmp__head" role="row">
+							<span class="span-4" role="columnheader"><span class="sr-only">What a tenant gets</span></span>
+							<span class="span-4 start-5" role="columnheader">LXC container</span>
+							<span class="span-4 start-9" role="columnheader">Virtual machine</span>
+						</div>
+						{compare.map(([what, lxc, vm]) => (
+							<div class="grid" role="row">
+								<span class="span-4" role="rowheader">{what}</span>
+								<span class="span-4 start-5" role="cell" data-col="LXC">{lxc}</span>
+								<span class="span-4 start-9" role="cell" data-col="VM">{vm}</span>
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<section class="section" id="security" aria-labelledby="security-h">
+				<div class="wrap">
+					<div class="grid fill">
+						<div class="span-5 stack-5">
+							<h2 id="security-h">Cloudflare Access is the only door</h2>
+							<p class="t-lead"><code>cloudflared</code> dials out over QUIC with hybrid ML-KEM, so the host opens no inbound port besides SSH. Each request’s Access token is checked and mapped to one project. Anything else gets a 403.</p>
+							<ul class="stack-2 sec__facts">
+								<li>The web app runs as user <code>lxcui</code>, on a unix socket.</li>
+								<li>The Incus daemon is the only root process.</li>
+								<li>Tailscale is the one VPN the host may run.</li>
+							</ul>
+							<p><a class="link" href="/docs/">Read how LXC UI works</a></p>
+						</div>
+						<div class="frame frame--split span-6 start-7" data-visual>
+							<div class="dg" data-diagram={pathDiagram}></div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section" id="checks" style="--hm: 2" aria-labelledby="checks-h">
+				<div class="wrap">
+					<div class="section-head">
+						<h2 id="checks-h">Post-quantum key exchange on every path. <span class="muted">Then 19 checks read the host itself.</span></h2>
+					</div>
+					<div class="grid">
+						<article class="card card--row span-6 m-nolift">
+							<h3>Refuses classical key exchange</h3>
+							<p>Every TLS client accepts X25519MLKEM768, SecP256r1MLKEM768 or SecP384r1MLKEM1024. A peer that offers less is refused.</p>
+							<div class="panel panel--flush"><div class="dg" data-diagram={tlsDiagram}></div></div>
+						</article>
+						<article class="card card--row span-6 m-nolift">
+							<h3>Runs 19 checks on the host</h3>
+							<p><code>lxc-uictl verify</code> reads procfs, cgroupfs, netlink, <code>/etc</code> and the Incus API directly. One failed check fails the install.</p>
+							<div class="panel panel--flush">
+								<div class="stage"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:24px">
+									<div class="ui ui-panel ui-checks" data-ui="checklist" data-ui-still role="img" aria-label="lxc-uictl verify: all five groups of checks passed">
+										<div class="ui-checks__head"><div class="ui-title">lxc-uictl verify</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>5 of 5 groups</div></div>
+										<div class="ui-checks__bar"><i data-checks-bar style="--k:1"></i></div>
+										<ul class="ui-checks__list">
+											{checks.map((c) => (
+												<li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5" /></svg></span><span class="ui-check__label">{c}</span></li>
+											))}
+										</ul>
+									</div>
+								</div></div>
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<section class="section" id="questions" aria-labelledby="questions-h">
+				<div class="wrap">
+					<div class="grid">
+						<div class="span-5 stack-4">
+							<h2 id="questions-h">Questions</h2>
+							<p>Each answer comes from the README and the docs.</p>
+							<p><a class="link" href={REPO}>Open the repository on GitHub</a></p>
+						</div>
+						<div class="faq span-6 start-7">
+							{questions.map(([q, a]) => (
+								<div class="faq__item"><h3>{q}</h3><p>{a}</p></div>
+							))}
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section g2m" id="install" aria-labelledby="install-h">
+				<div class="wrap">
+					<div class="grid fill">
+						<div class="span-5 stack-5">
+							<h2 id="install-h">Install LXC UI with one command</h2>
+							<p class="t-lead">On Debian 13 or Ubuntu 24.04 the installer asks for a hostname, the first admin’s email and a Cloudflare API token. It is safe to run again.</p>
+							<div class="cmdline">
+								<code id="install-command">{INSTALL_COMMAND}</code>
+								<button class="btn btn--secondary" type="button" data-copy="install-command" data-copied="Copied">Copy the command</button>
+							</div>
+							<p>On a bare machine or a VM, LXC UI OS {OS_RELEASE} installs the whole host from one {OS_ISO_SIZE} ISO, based on Arch Linux.</p>
+							<p class="inst-links"><a class="link" href="/docs/install/">Read the install docs</a><a class="link" href="/os/">Get LXC UI OS</a></p>
+						</div>
+						<div class="frame frame--split frame--lit span-6 start-7">
+							<div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:540px;--ax:max(24px, 50% - 270px);--ay:max(32px, 50% - 204px);--ay-sm:24px">
+								<div class="ui ui-panel ui-checks" data-ui="checklist" data-ui-still role="img" aria-label="install.sh: all seven phases done, from Preflight to Verify">
+									<div class="ui-checks__head"><div class="ui-title">install.sh</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>7 of 7 phases</div></div>
+									<div class="ui-checks__bar"><i data-checks-bar style="--k:1"></i></div>
+									<ul class="ui-checks__list">
+										{phases.map(([c, what]) => (
+											<li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5" /></svg></span><span class="ui-check__label">{c}</span><span class="ui-spacer"></span><span class="ui-meta">{what}</span></li>
+										))}
+									</ul>
+								</div>
+							</div></div>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="footer closing footer--dark ground-inverse g2m" id="contact" aria-labelledby="close-h">
+			<div class="wrap">
+				<div class="closing__cta close--type">
+					<div class="section-head">
+						<h2 id="close-h">Run LXC UI on your own host</h2>
+						<p>Free and open source under the MIT license.</p>
+					</div>
+					<a class="btn btn--primary btn--xl btn--wide" href="#install">Install LXC UI<Fragment set:html={arrow} /></a>
+				</div>
+				<div class="closing__links">
+					<div class="grid">
+						<div class="span-4 stack-4">
+							<a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>LXC UI</a>
+							<p class="footer__lede">A web console for LXC containers on Incus.</p>
+						</div>
+						<div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#console">Console</a></li><li><a href="#containers">Containers</a></li><li><a href="#security">Security</a></li><li><a href="#checks">Checks</a></li></ul></div>
+						<div class="span-2 footer__col"><h3>Install</h3><ul><li><a href="#install">On your host</a></li><li><a href="/os/">LXC UI OS</a></li><li><a href="#questions">Questions</a></li></ul></div>
+						<div class="span-2 footer__col"><h3>Docs</h3><ul><li><a href="/docs/">How it works</a></li><li><a href="/docs/install/">Install phases</a></li><li><a href="/docs/day-to-day/">Day to day</a></li><li><a href="/docs/verify/">The 19 checks</a></li></ul></div>
+						<div class="span-2 footer__col"><h3>Source</h3><ul><li><a href={REPO}>Repository</a></li><li><a href={LATEST_RELEASE_URL}>Latest release</a></li><li><a href={INSTALL_URL}>install.sh</a></li><li><a href={`${REPO}/blob/main/LICENSE`}>MIT license</a></li></ul></div>
+					</div>
+					<div class="footer__legal">
+						<span>&copy; 2026 Sleek Inc &nbsp; <a href={home}>{home.replace('https://', '')}</a> is the official LXC UI website.</span>
+						<span>Not affiliated with or endorsed by Incus. Product names and logos are trademarks of their owners.</span>
+					</div>
+				</div>
+			</div>
+		</footer>
+
+		<script is:inline type="module" src="/assets/system.js"></script>
+		<script is:inline type="module" src="/assets/motion/motion.js"></script>
+		<script is:inline type="module" src="/assets/layout/layout.js"></script>
+		<script is:inline type="module" src="/assets/diagrams/mount.js"></script>
+		<!-- copy: the button names its state for two seconds, then its own words again -->
+		<script is:inline>
+			for (const btn of document.querySelectorAll('[data-copy]')) {
+				const source = document.getElementById(btn.dataset.copy);
+				const label = btn.textContent;
+				let timer;
+				btn.addEventListener('click', async () => {
+					try { await navigator.clipboard.writeText(source.textContent.trim()); } catch { return; }
+					btn.textContent = btn.dataset.copied;
+					clearTimeout(timer);
+					timer = setTimeout(() => { btn.textContent = label; }, 2000);
+				});
+			}
+		</script>
+	</body>
+</html>
