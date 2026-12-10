@@ -13,7 +13,7 @@ export const INSTALL_COMMAND = `curl -fsSL ${INSTALL_URL} | sudo bash`;
 // fact source links and console screenshots point into. It is not shown as the
 // release people install, and no page names it; move it forward when the docs
 // are mirrored from a newer release.
-export const DOCS_RELEASE = 'v0.5.0';
+export const DOCS_RELEASE = 'v0.5.1';
 
 /** A file in the product repo at the release the docs mirror. */
 export const atRelease = (path: string) => `${REPO}/blob/${DOCS_RELEASE}/${path}`;
