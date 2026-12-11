@@ -1,3 +1,17 @@
+/* Hallmark · shape: kept (two product pages and a runbook) · genre: modern-minimal · theme: brand (locked: DESIGN.md, the console's tokens) · redesign: full
+ * paper: oklch(14.9% 0.005 264) · accent: oklch(74.9% 0.128 268) · display: Inter · body: Inter · hero: Showcase on both pages (text, the start choice, then the product at work) · nav: one bar for both products with an install menu · footer: a mast over both products' links · signature: the same start choice heads both pages, open on each page's own way
+ * axes: dark/sans/blue · posture: showcase · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the composition is the approved one kept; the change is the flow between the two products, so both pages now share one chrome, one hero shape and one close */
+/* Hallmark · finish-review: subagent · 8 findings · 8 resolved · gap: none */
+/* Hallmark · dropped the hero breadcrumbs (sleek-inc, the repository, the release) and the docs breadcrumbs · 66 names a version strip in the hero, and the docs sidebar now names the place; the sleek-inc link moved to the footer's copyright line */
+/* Hallmark · dropped the lxc-ui | os product switch and each product's own nav row · one bar now carries both products and Docs on every page */
+/* Hallmark · waive 44c · Showcase posture, the product follows the hero block within the first screen · the console capture is 3.25 to 1 and only reads at full width, so it starts under the start choice instead of beside it; docs pages are a Banner over the runbook */
+/* Hallmark · waive 79 · the console capture or the first-boot log fills the space under the hero block on both landing pages · the linter measures the hero block alone; on docs pages the runbook's steps start inside the first screen */
+/* Hallmark · waive 72 · the copy button sits 4px inside the command pill · it is the console's command pattern, and the pill itself is the control's frame */
+/* Hallmark · waive 49b · the path names in the post-quantum table wrap at 320px · each names a real network path ("Tenant browser to Cloudflare edge") and cannot shorten without losing which path it is */
+/* Hallmark · waive 71 · the gap titles sit in a two-column row beside their Why, Mitigation and Off-the-list rows · the head is beside its content, not above it, so the measure reads a row gap as space over the head */
+/* Hallmark · dismissed 49 · Download the ISO labels sit in .lx-btn, which the console sets white-space: nowrap */
+/* Hallmark · reworded section heads "Every request takes one path. Cloudflare is the only door." and the other two-sentence heads to the first sentence as h2 and the second as the line beneath · 38iii names the muted second sentence inside the head */
 /* LXC UI website: additions to the console's design system.
    tokens.css and console.css are the console's tokens.css and bundle.css at
    the pinned release, copied byte for byte. Everything below is additive and
@@ -7,75 +21,123 @@
 
 :root{
   --site-gutter:var(--space-4);
+  --space-5:20px;
   --space-16:64px;
   --site-tabs-height:44px;
   --hairline:1px;
+  /* Hallmark's scale, on the console's tokens */
+  --text-display-s:clamp(2.5rem, 1.2rem + 3.2vw, 3.75rem);
+  --text-section:clamp(2rem, 1.2rem + 2vw, 3rem);
+  --text-lead:clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --section-gap-s:var(--space-24);
+  --section-gap:120px;
+  --section-gap-l:144px;
+  /* what a second sticky row sits under: the top bar, at every width */
+  --sticky-offset:var(--site-topbar-height);
+  --z-tabs:5;
+  --z-bar:20;
+  --z-menu:30;
 }
 @media (min-width:768px){:root{--site-gutter:var(--space-6)}}
+@media (min-width:641px){:root{--section-gap-s:120px;--section-gap:144px;--section-gap-l:176px}}
 /* on a HiDPI screen a hairline is one device pixel */
 @media (min-resolution:2dppx){:root{--hairline:.5px}}
 
 /* ---- browser surfaces ---- */
-html{scroll-padding-top:calc(var(--site-tabs-height) + var(--space-6));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip}
+html{scroll-padding-top:calc(var(--site-topbar-height) + var(--site-tabs-height) + var(--space-6));-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media (min-width:641px){html{scroll-padding-top:calc(var(--site-topbar-height) + var(--site-tabs-height) + var(--space-6))}}
 body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-height:24px;letter-spacing:-.011em;font-variant-numeric:tabular-nums;caret-color:var(--accent);scrollbar-color:var(--border-strong) var(--bg)}
 .lx a{text-decoration-thickness:1px}
 .lx a:hover{text-decoration-thickness:2px}
 .lx code{font-family:var(--font-mono)}
 .lx-skip{position:absolute;left:var(--space-4);top:-100px;z-index:10;padding:var(--space-2) var(--space-3);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-md)}
 .lx-skip:focus{top:var(--space-2)}
+/* every control shows focus at once, in the accent */
+.lx a:focus-visible,.lx button:focus-visible,.lx summary:focus-visible,.lx [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lx .lx-btn:active,.lx a.lx-btn:active{transform:translateY(1px)}
+.lx .lx-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.lx button[data-copy][hidden]{display:none}
 
-/* ---- top bar (site: 64px, sticky from 641px, contents on the page column, release tag and GitHub at the end) ---- */
-.lx-topbar.lx-topbar--site{height:var(--site-topbar-height);padding:0 max(var(--site-gutter),calc((100vw - var(--site-content-max)) / 2));overflow:visible;border-bottom-width:var(--hairline)}
-@media (min-width:641px){.lx-topbar.lx-topbar--site{position:sticky;top:0;z-index:20}}
-.lx-topbar--site .lx-brand{margin-right:var(--space-4);font-size:15px}
-.lx-topbar--site .lx-nav{overflow-x:auto;scrollbar-width:none}
+/* ---- top bar (site: one bar for both products) ----
+   64px, sticky from 641px, contents on the page column: the wordmark, the
+   three sections (LXC UI, LXC UI OS, Docs), GitHub, then the install menu. */
+.lx-topbar.lx-topbar--site{position:sticky;top:0;z-index:var(--z-bar);height:var(--site-topbar-height);align-items:center;gap:var(--space-6);padding:0 max(var(--site-gutter),calc((100% - var(--site-content-max)) / 2));overflow:visible;border-bottom-width:var(--hairline)}
+.lx-topbar--site .lx-brand{flex:none;font-size:15px;white-space:nowrap}
+.lx-topbar--site .lx-nav{flex:1;align-self:stretch;min-width:0;overflow-x:auto;scrollbar-width:none}
 .lx-topbar--site .lx-nav::-webkit-scrollbar{display:none}
-.lx-topbar--site .lx-nav a{white-space:nowrap;font-size:13px}
-.lx-topbar--site .lx-topbar-end{display:flex;font-size:13px;line-height:20px}
-.lx-topbar--site .lx-topbar-release{display:inline-flex;align-items:center;min-height:44px;font:400 13px/20px var(--font-sans);color:var(--ink-muted);text-decoration:none}
-.lx-topbar--site .lx-topbar-release:hover{color:var(--ink);text-decoration:underline}
+.lx-topbar--site .lx-nav a{white-space:nowrap;font-size:14px;border-bottom:0;box-shadow:inset 0 -2px 0 transparent}
+.lx-topbar--site .lx-nav a[aria-current="page"]{color:var(--ink);font-weight:510;box-shadow:inset 0 -2px 0 var(--accent)}
+.lx-topbar--site .lx-nav .lx-nav-repo{margin-left:auto}
+/* the phone row of section links, under the bar; it scrolls away with the page */
+.lx-nav.lx-nav--phone{display:none}
 @media (max-width:640px){
-  .lx-topbar.lx-topbar--site{display:grid;grid-template-columns:1fr auto;grid-template-rows:var(--site-topbar-height) 44px;height:auto;gap:0;padding:0 var(--site-gutter)}
-  .lx-topbar--site .lx-brand{grid-column:1;grid-row:1}
-  .lx-topbar--site .lx-topbar-end{grid-column:2;grid-row:1;display:flex}
-  .lx-topbar--site .lx-nav{grid-column:1 / -1;grid-row:2;margin:0 calc(-1 * var(--site-gutter));padding:0 calc(var(--site-gutter) - var(--space-3));border-top:var(--hairline) solid var(--border)}
+  .lx-topbar.lx-topbar--site{gap:var(--space-4);padding:0 var(--site-gutter)}
+  .lx-topbar--site .lx-nav{display:none}
+  .lx-topbar--site .lx-get{margin-left:auto}
+  .lx-nav.lx-nav--phone{display:flex;height:44px;padding:0 calc(var(--site-gutter) - var(--space-3));overflow-x:auto;scrollbar-width:none;border-bottom:var(--hairline) solid var(--border)}
+  .lx-nav--phone::-webkit-scrollbar{display:none}
+  .lx-nav--phone a{white-space:nowrap;font-size:14px;border-bottom:0;box-shadow:inset 0 -2px 0 transparent}
+  .lx-nav--phone a[aria-current="page"]{color:var(--ink);font-weight:510;box-shadow:inset 0 -2px 0 var(--accent)}
+  .lx-nav--phone .lx-nav-repo{margin-left:auto}
 }
+
+/* ---- the install menu: a <details> in the top bar ----
+   Both ways to get LXC UI from any page: the install command, and the ISO
+   with its download-and-check line. It opens without JavaScript. */
+.lx-get{flex:none}
+.lx-get:not([open]) .lx-get-panel{display:none}
+.lx-get>summary{list-style:none;user-select:none}
+.lx-get>summary::-webkit-details-marker{display:none}
+.lx-get>summary::after{content:"";width:var(--space-2);height:var(--space-2);margin:0 0 0 var(--space-1);border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .16s var(--ease)}
+.lx-get[open]>summary{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.lx-get[open]>summary::after{transform:translateY(3px) rotate(-135deg)}
+.lx-get-panel{position:absolute;top:calc(100% + var(--space-2));right:max(var(--site-gutter),calc((100% - var(--site-content-max)) / 2));z-index:var(--z-menu);display:grid;width:min(52rem,calc(100% - 2 * var(--site-gutter)));background:var(--surface-raised);border-radius:var(--radius-lg);box-shadow:inset 0 0 0 var(--hairline) var(--border),var(--shadow-overlay)}
+.lx-get-way{display:grid;gap:var(--space-3);padding:var(--space-5) var(--space-6) var(--space-6)}
+.lx-get-way+.lx-get-way{border-top:var(--hairline) solid var(--border)}
+.lx-get-title{margin:0;font:590 15px/22px var(--font-sans);color:var(--ink)}
+.lx-get .lx-cmd.lx-cmd--site{padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);font-size:13px;line-height:20px;background:var(--bg);box-shadow:inset 0 0 0 var(--hairline) var(--border)}
+.lx-get .lx-cmd--site code{white-space:normal;overflow-wrap:break-word;padding:var(--space-2) 0}
+.lx-get .lx-cmd--site .lx-btn{align-self:center}
+.lx-get-iso{justify-self:start}
+.lx-get-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-6);margin:0;font:400 13px/20px var(--font-sans)}
+.lx .lx-get-links a{color:var(--ink-muted)}
+.lx .lx-get-links a:hover{color:var(--ink)}
+@media (max-width:640px){.lx-get-panel{left:var(--site-gutter);right:var(--site-gutter);width:auto}.lx-get-way{padding:var(--space-4)}}
+@media (prefers-reduced-motion:reduce){.lx-get>summary::after{transition:none}}
 
 /* ---- page column ---- */
 .lx-site{flex:1;width:100%;max-width:calc(var(--site-content-max) + 2 * var(--site-gutter));margin:0 auto;padding:0 var(--site-gutter)}
 
 /* ---- type additions ---- */
-.lx-display{margin:0;max-width:19em;font:590 clamp(2.5rem, 1.4rem + 3vw, 3.5rem)/1.06 var(--font-sans);letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
-.lx-headline{margin:0;max-width:28ch;font:590 clamp(1.75rem, 1.1rem + 2vw, 2.5rem)/1.1 var(--font-sans);letter-spacing:-.022em;color:var(--ink);text-wrap:balance}
-/* the second sentence of a two-sentence headline steps back */
-.lx-headline .lx-lede{color:var(--ink-muted)}
+.lx-display{margin:0;max-width:19em;min-width:0;font:590 var(--text-display-s)/1.04 var(--font-sans);letter-spacing:-.024em;color:var(--ink);text-wrap:balance;overflow-wrap:break-word}
+.lx-headline{margin:0;max-width:24ch;min-width:0;font:590 var(--text-section)/1.08 var(--font-sans);letter-spacing:-.024em;color:var(--ink);text-wrap:balance;overflow-wrap:break-word}
+/* the line under a section head: its second sentence, one size down */
+.lx-lead.lx-lead--head{color:var(--ink-2)}
 .lx-title{margin:0;font:590 20px/28px var(--font-sans);letter-spacing:-.012em;text-wrap:balance}
-.lx-lead{margin:0;max-width:56ch;font:400 clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem)/1.6 var(--font-sans);letter-spacing:-.011em;color:var(--ink-muted);text-wrap:pretty}
-.lx-body{margin:0;max-width:68ch;font:400 15px/24px var(--font-sans);letter-spacing:-.011em;color:var(--ink-2);text-wrap:pretty}
+.lx-lead{margin:0;max-width:56ch;font:400 var(--text-lead)/1.55 var(--font-sans);letter-spacing:-.011em;color:var(--ink-muted);text-wrap:pretty}
+.lx-body{margin:0;max-width:62ch;font:400 15px/24px var(--font-sans);letter-spacing:-.011em;color:var(--ink-2);text-wrap:pretty}
 .lx-body--muted{color:var(--ink-muted)}
 .lx-inline{font:400 .9em/1 var(--font-mono);letter-spacing:0;color:var(--ink);overflow-wrap:anywhere}
 
 /* ---- buttons ---- */
-.lx-btn.lx-btn--lg,.lx a.lx-btn.lx-btn--lg{height:var(--control-height-lg);padding:0 20px;font-size:15px}
+.lx-btn.lx-btn--lg,.lx a.lx-btn.lx-btn--lg{height:var(--control-height-lg);padding:0 var(--space-5);font-size:15px}
 
 /* ---- command line (site: command type, copy button kept in view) ---- */
 /* a pill on the surface, raised; the block form is a rounded panel */
-.lx-cmd.lx-cmd--site{gap:var(--space-4);padding:6px 6px 6px var(--space-6);overflow:hidden;font:400 15px/24px var(--font-mono);background:var(--surface);border:0;border-radius:var(--radius-pill);box-shadow:var(--shadow-raised)}
+.lx-cmd.lx-cmd--site{gap:var(--space-4);padding:var(--space-1) var(--space-1) var(--space-1) var(--space-6);overflow:hidden;font:400 15px/24px var(--font-mono);background:var(--surface);border:0;border-radius:var(--radius-pill);box-shadow:var(--shadow-raised)}
 .lx-cmd--site code{min-width:0;overflow-x:auto;scrollbar-width:thin;padding:var(--space-2) 0}
 .lx-cmd--site .lx-btn{flex:none}
-.lx-cmd.lx-cmd--site.lx-cmd--block{align-items:flex-start;padding:var(--space-4) var(--space-2) var(--space-4) 20px;border-radius:var(--radius-lg)}
+.lx-cmd.lx-cmd--site.lx-cmd--block{align-items:flex-start;padding:var(--space-4) var(--space-2) var(--space-4) var(--space-5);border-radius:var(--radius-lg)}
 .lx-cmd--block pre{flex:1;min-width:0;margin:0;overflow-x:auto;font:400 14px/22px var(--font-mono);white-space:pre-wrap}
 @media (max-width:640px){
-  .lx-cmd.lx-cmd--site{align-items:flex-start;font-size:14px;line-height:20px;padding:6px 6px 6px var(--space-4);gap:var(--space-3);border-radius:var(--radius-lg)}
+  .lx-cmd.lx-cmd--site{align-items:flex-start;font-size:14px;line-height:20px;padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4);gap:var(--space-3);border-radius:var(--radius-lg)}
   .lx-cmd--site code{white-space:normal;overflow-wrap:anywhere;overflow-x:visible;padding:var(--space-3) 0}
 }
 
 /* ---- tabs (site: in-page anchors, the row stays in view) ---- */
 /* translucent and blurred like the top bar; it sticks under the bar from 641px */
-.lx-tabs--site{position:sticky;top:0;z-index:5;margin:0 calc(-1 * var(--site-gutter));padding:0 calc(var(--site-gutter) - var(--space-3));background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-width:var(--hairline);scrollbar-width:none}
-@media (min-width:641px){.lx-tabs--site{top:var(--site-topbar-height)}}
+.lx-tabs--site{position:sticky;top:var(--sticky-offset);z-index:var(--z-tabs);margin:0 calc(-1 * var(--site-gutter));padding:0 calc(var(--site-gutter) - var(--space-3));background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-width:var(--hairline);scrollbar-width:none}
 .lx-tabs--site::-webkit-scrollbar{display:none}
 .lx .lx-tabs--site a{padding:var(--space-3);font:400 14px/20px var(--font-sans)}
 @media (min-width:768px){.lx-tabs--site{margin:0;padding:0}}
@@ -84,7 +146,7 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 /* a hairline grid: the gaps show the border colour between raised cells */
 .lx-facts{display:grid;grid-template-columns:1fr;gap:1px;margin:0;background:var(--border);border:var(--hairline) solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
 .lx-facts>div{display:grid;align-content:start;gap:2px;padding:var(--space-6);background:var(--surface)}
-.lx-facts dt{font:500 11px/16px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+.lx-facts dt{font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
 .lx-facts dd{margin:0}
 .lx-facts .lx-fact{margin-top:var(--space-1);font:500 19px/28px var(--font-mono);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .lx-facts .lx-why{font:400 14px/21px var(--font-sans);color:var(--ink-muted)}
@@ -95,9 +157,11 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 @media (min-width:1024px){.lx-facts{grid-template-columns:repeat(3,1fr)}}
 
 /* ---- sections ---- */
-.lx-section{display:grid;gap:var(--space-8);padding-top:var(--space-40)}
-.lx-section-head{display:grid;gap:var(--space-3)}
-@media (max-width:640px){.lx-section{padding-top:var(--space-24)}}
+.lx-section{display:grid;gap:var(--space-12);padding-top:var(--section-gap-s)}
+.lx-section-head{display:grid;gap:var(--space-4)}
+/* the gaps vary with what they follow: wider after the long tables, widest before the close */
+#install,#updates,#people{padding-top:var(--section-gap)}
+.lx-close{padding-top:var(--section-gap-l)}
 
 /* ---- tables (site) ---- */
 .lx-table.lx-table--site{font-size:14px;line-height:22px}
@@ -110,40 +174,51 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 .lx-shot{display:grid;gap:var(--space-3);margin:0}
 .lx-shot img{display:block;width:100%;height:auto;background:var(--surface);border:var(--hairline) solid var(--border);border-radius:var(--radius-lg)}
 /* the product shot under the hero: a framed window */
-.lx-hero-shot{margin:var(--space-4) 0 0;padding:6px;background:var(--surface);border:var(--hairline) solid var(--border);border-radius:16px;box-shadow:var(--shadow-frame)}
+.lx-hero-shot{margin:0;padding:var(--space-1);background:var(--surface);border:var(--hairline) solid var(--border);border-radius:16px;box-shadow:var(--shadow-frame)}
 .lx-hero-shot img{display:block;width:100%;height:auto;border-radius:11px}
-.lx-hero-shot figcaption{padding:10px var(--space-2) var(--space-1);font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
-@media (max-width:640px){.lx-hero-shot{padding:4px;border-radius:12px}.lx-hero-shot img{border-radius:9px}}
+.lx-hero-shot figcaption{padding:var(--space-3) var(--space-3) var(--space-2);font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
+@media (max-width:640px){.lx-hero-shot{padding:var(--space-1);border-radius:var(--radius-lg)}.lx-hero-shot img{border-radius:9px}}
 
-/* ---- footer ---- */
-.lx-footer{margin-top:var(--space-40);background:var(--bg);border-top:var(--hairline) solid var(--border)}
-.lx-footer-inner{max-width:calc(var(--site-content-max) + 2 * var(--site-gutter));margin:0 auto;padding:var(--space-8) var(--site-gutter);display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);align-items:baseline;font:400 13px/20px var(--font-mono);color:var(--ink-muted)}
-.lx-footer-inner nav{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-6)}
+/* ---- footer: one for both products ----
+   A mast (the wordmark large, one line on what the site covers) beside a
+   column of links for each product, then the credit, the official site and
+   the copyright. */
+.lx-footer{margin-top:var(--section-gap-l);background:var(--bg);border-top:var(--hairline) solid var(--border)}
+.lx-footer-inner{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,3fr);gap:var(--space-12) var(--space-8);max-width:calc(var(--site-content-max) + 2 * var(--site-gutter));margin:0 auto;padding:var(--space-16) var(--site-gutter) var(--space-12);font:400 14px/22px var(--font-sans);color:var(--ink-muted)}
+.lx-footer-inner p{margin:0}
+.lx-footer-mast{display:grid;align-content:start;gap:var(--space-3)}
+.lx-footer-mast p{max-width:36ch;color:var(--ink-2)}
+.lx .lx-footer-inner .lx-footer-mark{justify-self:start;font:600 28px/36px var(--font-mono);letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.lx-footer-head{font:510 14px/22px var(--font-sans);color:var(--ink)}
+.lx-footer-col{display:grid;align-content:start;gap:var(--space-3)}
+.lx-footer-col ul{display:grid;gap:var(--space-2);margin:0;padding:0;list-style:none}
 .lx .lx-footer-inner a{color:var(--ink-muted)}
 .lx .lx-footer-inner a:hover{color:var(--ink)}
-.lx-footer-inner .lx-brand-sm{font-weight:600;color:var(--ink)}
-.lx-footer-credit{margin:0;flex-basis:100%;order:1;font:400 13px/20px var(--font-sans)}
-.lx-footer-official{margin:0;flex-basis:100%;order:2;font:400 13px/20px var(--font-sans)}
+.lx-footer-legal{grid-column:1 / -1;display:grid;gap:var(--space-1);padding-top:var(--space-6);border-top:var(--hairline) solid var(--border);font-size:13px;line-height:20px}
+@media (max-width:760px){
+  .lx-footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-8) var(--space-6);padding-top:var(--space-12)}
+  .lx-footer-mast{grid-column:1 / -1}
+}
 .lx .lx-tabs--site a[aria-current]{color:var(--ink);font-weight:510;border-bottom-color:var(--accent)}
 
 /* ---- landing: first viewport ---- */
 .lx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.lx-hero{display:grid;gap:var(--space-6);padding:var(--space-24) 0 var(--space-12)}
-.lx-hero .lx-crumbs{font:400 13px/20px var(--font-mono)}
-.lx-hero .lx-display{margin-top:var(--space-1)}
+.lx-hero{display:grid;gap:var(--space-6);padding:var(--space-16) 0 var(--space-8)}
+.lx-hero-text{display:grid;gap:var(--space-5)}
+.lx-hero-act{display:grid;gap:var(--space-4)}
 .lx-act{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin-top:var(--space-2)}
 .lx-act .lx-cmd{flex:1 1 32rem;min-width:0}
 .lx-act-note{margin:0;max-width:68ch;font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
 @media (max-width:640px){
-  .lx-hero{padding-top:var(--space-12)}
+  .lx-hero{padding-top:var(--space-8)}
   .lx-act .lx-cmd{flex-basis:100%}
 }
 
 /* ---- landing: rights ---- */
 .lx-rights{display:grid;gap:var(--space-6);padding-top:var(--space-12)}
-.lx-callout.lx-callout--site{padding:var(--space-4) 20px;font:400 15px/24px var(--font-sans);color:var(--ink-2)}
+.lx-callout.lx-callout--site{padding:var(--space-4) var(--space-5);font:400 15px/24px var(--font-sans);color:var(--ink-2)}
 .lx-callout--site::before{font-size:15px;line-height:24px}
-.lx-callout--site p{max-width:78ch}
+.lx-callout--site p{max-width:72ch}
 .lx-callout--site strong{font-weight:590;color:var(--ink)}
 
 /* ---- landing: request path ---- */
@@ -172,11 +247,11 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 .lx-agent,.lx-daytoday{display:grid;gap:var(--space-3);padding-top:var(--space-8)}
 
 .lx-close .lx-act{margin-top:0}
-.lx-shots,.lx-hero,.lx-section,.lx-rights,.lx-agent,.lx-daytoday,.lx-section-head{grid-template-columns:minmax(0,1fr)}
+.lx-shots,.lx-hero,.lx-hero-text,.lx-hero-act,.lx-section,.lx-rights,.lx-agent,.lx-daytoday,.lx-section-head{grid-template-columns:minmax(0,1fr)}
 .lx-shot-caption{margin:0;max-width:68ch;font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
 
 /* ---- not found (404): the console's empty state, then every page on the site ---- */
-.lx-notfound{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:880px;padding:var(--space-12) 0 0}
+.lx-notfound{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5);max-width:880px;padding:var(--space-12) 0 0}
 .lx-notfound .lx-crumbs{font-size:13px;line-height:20px}
 .lx-notfound .lx-empty{gap:var(--space-3);margin-top:var(--space-1);padding:var(--space-6)}
 .lx-notfound .lx-empty h2{margin:0;font:590 16px/24px var(--font-sans);overflow-wrap:anywhere}
@@ -191,27 +266,19 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 .lx-notfound-pages code{font:400 13px/20px var(--font-mono);color:var(--ink-muted)}
 @media (max-width:640px){.lx-notfound{padding-top:var(--space-8)}}
 
-/* ---- product switch (top bar): lxc-ui · os ---- */
-.lx-products{display:flex;align-items:center;align-self:center;gap:2px;margin-right:var(--space-4);padding:2px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:inset 0 0 0 1px var(--border)}
-.lx-topbar--site .lx-products .lx-brand{margin:0;padding:4px 12px;border-radius:var(--radius-pill);font-size:14px;line-height:20px;color:var(--ink-muted);text-decoration:none;transition:color .1s var(--ease),background-color .16s var(--ease)}
-.lx-topbar--site .lx-products .lx-brand:hover{color:var(--ink)}
-.lx-topbar--site .lx-products .lx-brand[aria-current]{color:var(--ink);background:var(--surface-raised);box-shadow:var(--shadow-raised)}
-@media (max-width:640px){.lx-products{grid-column:1;grid-row:1;justify-self:start}}
-@media (prefers-reduced-motion:reduce){.lx-topbar--site .lx-products .lx-brand{transition:none}}
-
 /* ---- landing: where are you installing it? ---- */
-/* A segmented choice above the primary action: the host path (the install
-   command) or LXC UI OS. Radios switch the panels with :has(), so it works
-   without JavaScript; the page script only remembers the choice. */
+/* A segmented choice above the primary action on both landing pages: the
+   host path (the install command) or LXC UI OS. Each page opens on its own
+   way. Radios switch the panels with :has(), so it works without JavaScript. */
 .lx-start{display:grid;gap:var(--space-3);margin:var(--space-2) 0 0;padding:0;border:0;min-width:0}
 .lx-start-legend{padding:0;font:510 13px/20px var(--font-sans);color:var(--ink-muted)}
-.lx-start-options{display:inline-flex;flex-wrap:wrap;gap:2px;justify-self:start;padding:3px;border-radius:var(--radius-pill);background:var(--surface);box-shadow:var(--shadow-raised)}
+.lx-start-options{display:inline-flex;flex-wrap:wrap;gap:2px;justify-self:start;padding:var(--space-1);border-radius:var(--radius-pill);background:var(--surface);box-shadow:var(--shadow-raised)}
 .lx-start-options input{position:absolute;opacity:0;pointer-events:none}
 .lx-start-options label{display:inline-flex;align-items:center;gap:var(--space-2);min-height:38px;padding:0 var(--space-4);border-radius:var(--radius-pill);font:510 14px/20px var(--font-sans);color:var(--ink-muted);cursor:pointer;transition:color .1s var(--ease),background-color .16s var(--ease)}
 .lx-start-options label:hover{color:var(--ink)}
 .lx-start-options input:checked+label{color:var(--ink);background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--border)}
 .lx-start-options input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
-.lx-start-tag{padding:0 var(--space-2);border-radius:var(--radius-pill);font:500 11px/18px var(--font-mono);letter-spacing:.02em;color:var(--accent);background:var(--accent-tint)}
+.lx-start-tag{padding:0 var(--space-2);border-radius:var(--radius-pill);font:510 12px/18px var(--font-sans);color:var(--accent);background:var(--accent-tint)}
 .lx-start-panel{display:grid;gap:var(--space-4)}
 .lx-start-panel[data-panel="os"]{display:none}
 .lx-hero:has(#start-os:checked) .lx-start-panel[data-panel="os"]{display:grid}
@@ -221,7 +288,7 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 
 /* ---- LXC UI OS ---- */
 /* a release's file name, size and architecture beside its download */
-.lx-act-meta{font:400 13px/20px var(--font-mono);color:var(--ink-muted)}
+.lx-act-meta{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin:0;padding:0;list-style:none;font:400 13px/20px var(--font-mono);color:var(--ink-muted)}
 /* the chain of trust: the request path's line with five hops */
 .lx-path.lx-path--5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:900px){.lx-path.lx-path--5{grid-template-columns:1fr}}
@@ -229,7 +296,7 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 
 /* LXC UI OS: post-quantum status label. Blue is enforced, amber is a classical
    signature that remains, grey is someone else's or local. */
-.lx-pq{display:inline-block;padding:1px 9px;border-radius:var(--radius-pill);font:510 12px/20px var(--font-sans);letter-spacing:0;white-space:nowrap}
+.lx-pq{display:inline-block;padding:0 var(--space-2);border-radius:var(--radius-pill);font:510 12px/22px var(--font-sans);letter-spacing:0;white-space:nowrap}
 .lx-pq--enf{color:var(--accent);background:var(--accent-tint)}
 .lx-pq--part{color:var(--accent);background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
 .lx-pq--cf,.lx-pq--loc{color:var(--ink-2);background:var(--surface-sunk)}
@@ -264,13 +331,13 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 .lx-machine .m-pk{fill:var(--accent);stroke:var(--surface);stroke-width:2}
 @keyframes m-flow{to{stroke-dashoffset:-28}}
 .lx-machine-read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);border-top:var(--hairline) solid var(--border)}
-.lx-machine-read>div{display:grid;align-content:start;gap:var(--space-2);padding:20px var(--space-6) var(--space-6)}
+.lx-machine-read>div{display:grid;align-content:start;gap:var(--space-2);padding:var(--space-5) var(--space-6) var(--space-6)}
 .lx-machine-read>div+div{border-left:var(--hairline) solid var(--border)}
 .lx-machine-read p{margin:0}
 .lx-machine-k{margin:0;font:510 13px/20px var(--font-sans);color:var(--ink-muted)}
 .lx-machine-p{font:400 14px/22px var(--font-sans);color:var(--ink-2);text-wrap:pretty}
 .lx-machine-p--muted{color:var(--ink-muted)}
-.lx-machine-read pre{margin:0;padding:var(--space-3) 14px;overflow-x:auto;scrollbar-width:thin;font:400 13px/20px var(--font-mono);color:var(--ink-2);background:var(--bg);border-radius:var(--radius-md);box-shadow:inset 0 0 0 var(--hairline) var(--border)}
+.lx-machine-read pre{margin:0;padding:var(--space-3) var(--space-4);overflow-x:auto;scrollbar-width:thin;font:400 13px/20px var(--font-mono);color:var(--ink-2);background:var(--bg);border-radius:var(--radius-md);box-shadow:inset 0 0 0 var(--hairline) var(--border)}
 .lx-machine-read .lx-src{font:400 12px/18px var(--font-mono)}
 .lx-machine-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);padding:var(--space-3) var(--space-6);border-top:var(--hairline) solid var(--border)}
 .lx-machine-hint{font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
@@ -287,7 +354,7 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 .lx-pqtable td:first-child a:hover{text-decoration:underline;text-underline-offset:3px}
 .lx-pqtable .lx-prose{min-width:12rem}
 .lx-gaps{display:grid;margin:0;padding:0;list-style:none;border-top:var(--hairline) solid var(--border)}
-.lx-gaps>li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-2) var(--space-12);padding:20px 0;border-bottom:var(--hairline) solid var(--border)}
+.lx-gaps>li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-2) var(--space-12);padding:var(--space-5) 0;border-bottom:var(--hairline) solid var(--border)}
 .lx-gap-head{display:grid;align-content:start;justify-items:start;gap:var(--space-2)}
 .lx-gap-title{margin:0;font:590 16px/24px var(--font-sans);letter-spacing:-.011em;color:var(--ink);text-wrap:balance}
 .lx-gaps dl{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:var(--space-1) var(--space-4);margin:0}
@@ -299,19 +366,19 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
   .lx-gaps dd+dt{margin-top:var(--space-2)}
 }
 .lx-term{display:grid;gap:var(--space-2);margin:0}
-.lx-term pre{margin:0;padding:var(--space-4) 20px;overflow-x:auto;scrollbar-width:thin;font:400 13px/20px var(--font-mono);color:var(--ink-2);background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-raised)}
+.lx-term pre{margin:0;padding:var(--space-4) var(--space-5);overflow-x:auto;scrollbar-width:thin;font:400 13px/20px var(--font-mono);color:var(--ink-2);background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-raised)}
 .lx-term .t-ok{color:var(--ok)}
 .lx-term .t-bad{color:var(--danger)}
 .lx-term .t-pq{color:var(--accent)}
 .lx-term .t-dim{color:var(--ink-muted)}
 .lx-term figcaption{max-width:72ch;font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
 .lx-disk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-raised);overflow:hidden}
-.lx-disk-esp,.lx-disk-luks{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4) 20px 0}
+.lx-disk-esp,.lx-disk-luks{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4) var(--space-5) 0}
 .lx-disk-esp{padding-bottom:var(--space-4);border-right:var(--hairline) solid var(--border)}
 .lx-disk-name{font:590 15px/22px var(--font-sans);color:var(--ink)}
 .lx-disk-note{font:400 13px/20px var(--font-sans);color:var(--ink-muted)}
-.lx-disk ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:var(--space-3) -20px 0;padding:0;list-style:none;border-top:var(--hairline) solid var(--border)}
-.lx-disk li{display:grid;align-content:start;gap:2px;padding:var(--space-3) var(--space-4) var(--space-4) 20px}
+.lx-disk ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:var(--space-3) calc(-1 * var(--space-5)) 0;padding:0;list-style:none;border-top:var(--hairline) solid var(--border)}
+.lx-disk li{display:grid;align-content:start;gap:2px;padding:var(--space-3) var(--space-4) var(--space-4) var(--space-5)}
 .lx-disk li+li{border-left:var(--hairline) solid var(--border)}
 .lx-disk li code{font:500 14px/22px var(--font-mono);color:var(--ink)}
 .lx-disk-mount{font:400 12px/18px var(--font-mono);color:var(--ink-muted);overflow-wrap:anywhere}
@@ -328,3 +395,51 @@ body.lx{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-
 .lx-hero .lx-callout--site{margin-top:var(--space-2)}
 /* Inter turns an x between digits into a multiplication sign; algorithm names must stay as written. */
 .lx-pqtable,.lx-machine,.lx-gaps,.lx-facts{font-feature-settings:"calt" 0}
+
+/* ---- LXC UI OS hero: the first-boot log in the product shot's frame ----
+   Where LXC UI's page shows the console, LXC UI OS's page shows the machine
+   becoming the host that serves it; the last line is the console going live. */
+.lx-hero-term pre{margin:0;padding:var(--space-5) var(--space-6);overflow-x:auto;scrollbar-width:thin;font:400 14px/22px var(--font-mono);color:var(--ink-2);background:var(--bg);border-radius:11px}
+.lx-hero-term .t-ok{color:var(--ok)}
+.lx-hero-term .t-pq{color:var(--accent)}
+.lx-hero-term .t-dim{color:var(--ink-muted)}
+@media (max-width:640px){.lx-hero-term pre{padding:var(--space-4);font-size:12px;line-height:20px}}
+
+/* ---- close: two ways to run it ----
+   Both landing pages end on the same pair, this page's way first: the host
+   install and LXC UI OS, each with its action, its guide and its source. */
+.lx-ways{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.lx-way{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);padding:var(--space-6);background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-raised)}
+.lx-way>*{min-width:0}
+.lx-way-text{display:grid;gap:var(--space-2)}
+.lx-way .lx-cmd.lx-cmd--site{font-size:13px;line-height:22px;background:var(--bg);box-shadow:inset 0 0 0 var(--hairline) var(--border);border-radius:var(--radius-lg);padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4)}
+.lx-way .lx-cmd--site code{white-space:normal;overflow-wrap:break-word}
+.lx-way .lx-act{margin:0}
+.lx-way-links{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-6);margin:0;font:400 14px/22px var(--font-sans)}
+/* from 1024px the two ways sit side by side when they fit; the install
+   command takes its card's full width, so it holds one line from 1280px */
+@media (min-width:1024px){
+  .lx-way{padding:var(--space-8)}
+  .lx-way .lx-cmd--site code{white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+}
+@media (max-width:640px){.lx-way{padding:var(--space-4)}}
+
+/* ---- the console's labels, set for the site ----
+   The console sets table heads and property names in tracked mono capitals.
+   On the site they are the body face a step smaller, in sentence case. */
+.lx .lx-table th{font:510 13px/20px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-muted)}
+.lx .lx-props dt{font:400 14px/24px var(--font-sans);letter-spacing:0;text-transform:none;color:var(--ink-muted)}
+.lx .lx-label{font:400 13px/20px var(--font-sans);letter-spacing:0;text-transform:none}
+
+/* ---- LXC UI OS hero: the log beside the text from 1280px ---- */
+.lx-hero-main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-6);align-content:start}
+.lx-hero--split .lx-hero-shot{margin-top:var(--space-2)}
+@media (min-width:1280px){
+  .lx-hero.lx-hero--split{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:center;column-gap:var(--space-8)}
+  .lx-hero--split .lx-hero-shot{margin:0}
+  .lx-hero--split .lx-hero-term pre{padding:var(--space-4) var(--space-5);font-size:12px;line-height:20px;white-space:pre-wrap}
+  .lx-hero--split .lx-cmd.lx-cmd--site{font-size:13px;line-height:22px}
+  .lx-hero--split .lx-cmd--site code{white-space:normal;overflow-wrap:break-word}
+}
+/* a command on its own row is as wide as the command, not the column */
+.lx-start-panel>.lx-cmd.lx-cmd--site{justify-self:start;max-width:100%}

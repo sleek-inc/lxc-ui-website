@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Machine from '../../components/os/Machine.astro';
+import Start from '../../components/Start.astro';
+import Ways from '../../components/Ways.astro';
 import { items, order, statusName, gaps } from '../../components/os/machine';
 import { IMAGES } from '../../components/images';
-import { OS_REPO, OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, OS_HOLD, ROOT_FINGERPRINT, atOsRelease } from '../../release';
+import { OS_ISO, ROOT_FINGERPRINT, atOsRelease } from '../../release';
 
 const description = 'LXC UI OS is one ISO, based on Arch Linux, that installs LXC UI on bare metal or a VM with post-quantum key exchange on every network path the system owns.';
 
@@ -137,34 +139,23 @@ const chain = [
 ];
 ---
 
-<Base title="LXC UI OS" description={description} current="os-overview" product="os">
-	<div class="lx-hero">
-		<ol class="lx-crumbs" aria-label="Release">
-			<li><a href="https://github.com/sleek-inc">sleek-inc</a></li>
-			<li><a href={OS_REPO}>lxc-ui-distro</a></li>
-			<li aria-current="page">{OS_RELEASE}</li>
-		</ol>
-		<h1 class="lx-display">One ISO turns a bare machine into an LXC UI host.</h1>
-		<p class="lx-lead">
-			LXC UI OS is based on Arch Linux. Flash it to a USB stick and drop an answers file on it, or attach it to any VM. It installs LXC UI with post-quantum key exchange on every network path the system owns.
-		</p>
-		<div class="lx-act">
-			<a class="lx-btn lx-btn--primary lx-btn--lg" href={OS_ISO_URL}>Download the ISO</a>
-			<a class="lx-btn lx-btn--lg" href={OS_RELEASE_URL}>All release files</a>
-			<span class="lx-act-meta">{OS_ISO} · {OS_ISO_SIZE} · x86_64</span>
+<Base title="LXC UI OS" description={description} current="os" product="os">
+	<div class="lx-hero lx-hero--split">
+		<div class="lx-hero-main">
+		<div class="lx-hero-text">
+			<h1 class="lx-display">One ISO turns a bare machine into an LXC UI host.</h1>
+			<p class="lx-lead">
+				LXC UI OS is based on Arch Linux. Flash it to a USB stick and drop an answers file on it, or attach it to any VM. It installs LXC UI with post-quantum key exchange on every network path the system owns.
+			</p>
 		</div>
-		<div class="lx-cmd lx-cmd--site">
-			<code id="get-command">{OS_GET_COMMAND}</code>
-			<button class="lx-btn lx-btn--lg" type="button" data-copy="get-command" aria-describedby="get-note">Copy</button>
+		<div class="lx-hero-act">
+			<Start page="os" />
 		</div>
-		<p class="lx-act-note" id="get-note">
-			Or let one line download it and check its signatures. Already downloaded? Run it in the same folder and it only checks. It needs OpenSSL 3.5 or newer. <a href="/os/docs/download/">What the line does</a>
-		</p>
-		{OS_HOLD && (
-			<div class="lx-callout lx-callout--warn lx-callout--site">
-				<p><strong>{OS_HOLD.title}</strong> {OS_HOLD.text}</p>
-			</div>
-		)}
+		</div>
+		<figure class="lx-hero-shot lx-hero-term" id="first-boot-log">
+			<pre>{firstBoot.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
+			<figcaption>An illustrative first boot with example names, ending where the LXC UI console goes live. The admin user then logs in over SSH with a post-quantum key; root has no password and no SSH.</figcaption>
+		</figure>
 	</div>
 
 	<nav class="lx-tabs lx-tabs--site" aria-label="On this page" data-tabs>
@@ -187,7 +178,8 @@ const chain = [
 
 	<section id="machine" class="lx-section" aria-labelledby="machine-h">
 		<div class="lx-section-head">
-			<h2 id="machine-h" class="lx-headline">Every wire that carries your data speaks hybrid ML-KEM. <span class="lx-lede">Classical key exchange is refused, not warned about.</span></h2>
+			<h2 id="machine-h" class="lx-headline">Every wire that carries your data speaks hybrid ML-KEM.</h2>
+			<p class="lx-lead lx-lead--head">Classical key exchange is refused, not warned about.</p>
 			<p class="lx-body lx-body--muted">This is the whole host: its services, its boot chain and every path in or out. Blue paths accept only hybrid post-quantum key exchange. An amber tag marks a signature that is still classical today.</p>
 		</div>
 		<Machine />
@@ -220,7 +212,8 @@ const chain = [
 
 	<section id="gaps" class="lx-section" aria-labelledby="gaps-h">
 		<div class="lx-section-head">
-			<h2 id="gaps-h" class="lx-headline">Where post-quantum stops today. <span class="lx-lede">Signatures, and other people’s endpoints.</span></h2>
+			<h2 id="gaps-h" class="lx-headline">Where post-quantum stops today.</h2>
+			<p class="lx-lead lx-lead--head">Signatures, and other people’s endpoints.</p>
 			<p class="lx-body lx-body--muted">A signature can only be forged once a quantum computer exists, and the one download without hybrid key exchange carries only public files, so none of these exposes private traffic recorded today. Each one has a mitigation in the image, and a condition under which we take it off this list.</p>
 		</div>
 		<ul class="lx-gaps">
@@ -242,7 +235,8 @@ const chain = [
 
 	<section id="install" class="lx-section" aria-labelledby="install-h">
 		<div class="lx-section-head">
-			<h2 id="install-h" class="lx-headline">Flash it, drop in one file, walk away. <span class="lx-lede">Nothing is written until every answer checks out.</span></h2>
+			<h2 id="install-h" class="lx-headline">Flash it, drop in one file, walk away.</h2>
+			<p class="lx-lead lx-lead--head">Nothing is written until every answer checks out.</p>
 			<p class="lx-body lx-body--muted">One answers file serves a USB stick and a VM. Each field is taken from cloud-init user-data first, then from the file on the stick, then from a prompt at the console. <a href="/os/docs/install/">Install guide</a></p>
 		</div>
 		<dl class="lx-props lx-props--site">
@@ -258,7 +252,7 @@ const chain = [
 			<p class="lx-body lx-body--muted">Every value here is an example. With this file present the install is unattended, so a missing required field stops it; it never falls back to a prompt. <a href="/os/docs/answers/">All fields</a></p>
 			<div class="lx-cmd lx-cmd--site lx-cmd--block">
 				<pre id="user-data">{userData}</pre>
-				<button class="lx-btn lx-btn--lg" type="button" data-copy="user-data">Copy</button>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="user-data" hidden>Copy</button>
 			</div>
 			<div class="lx-callout lx-callout--warn lx-callout--site">
 				<p><strong>Use a tagged Tailscale auth key, or turn key expiry off.</strong> Node keys expire after 180 days by default, and an expired node drops off the tailnet, taking SSH over Tailscale with it. Tagged devices start with key expiry disabled.</p>
@@ -318,17 +312,14 @@ const chain = [
 
 		<div class="lx-agent">
 			<h3 class="lx-title">First boot</h3>
-			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, makes your email the console’s first tenant, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot. <a href="/os/docs/first-boot/">First boot and login</a></p>
-			<figure class="lx-term">
-				<pre>{firstBoot.map(([k, line]) => <Fragment><span class={`t-${k}`}>{line}</span>{'\n'}</Fragment>)}</pre>
-				<figcaption>Illustrative log with example names. The admin user then logs in over SSH with a post-quantum key; root has no password and no SSH.</figcaption>
-			</figure>
+			<p class="lx-body lx-body--muted">The installed system proves its boot chain and unlocks itself. Then it sets up Cloudflare and Tailscale with the sealed secrets, makes your email the console’s first tenant, runs LXC UI’s 19 checks and its own PQC checks, and deletes the secrets. One failed check fails first boot. <a href="#first-boot-log">The log at the top of the page</a> shows a run. <a href="/os/docs/first-boot/">First boot and login</a></p>
 		</div>
 	</section>
 
 	<section id="people" class="lx-section" aria-labelledby="people-h">
 		<div class="lx-section-head">
-			<h2 id="people-h" class="lx-headline">One host, many people. <span class="lx-lede">Each of them gets a project that Incus walls off.</span></h2>
+			<h2 id="people-h" class="lx-headline">One host, many people.</h2>
+			<p class="lx-lead lx-lead--head">Each of them gets a project that Incus walls off.</p>
 			<p class="lx-body lx-body--muted">LXC UI is multi-tenant. Each person you add by email signs in through Cloudflare Access and lands in one restricted Incus project: their own containers, network and certificate, and nothing of anyone else’s. First boot makes the <code class="lx-inline">admin_email</code> from your answers the first tenant, so you sign in to your own project at once. <a href="/docs/day-to-day/">Day to day</a></p>
 		</div>
 		<dl class="lx-props lx-props--site">
@@ -378,7 +369,8 @@ const chain = [
 
 	<section id="updates" class="lx-section" aria-labelledby="updates-h">
 		<div class="lx-section-head">
-			<h2 id="updates-h" class="lx-headline">One timer, five switches, one rollback. <span class="lx-lede">Every switch is off until you turn it on.</span></h2>
+			<h2 id="updates-h" class="lx-headline">One timer, five switches, one rollback.</h2>
+			<p class="lx-lead lx-lead--head">Every switch is off until you turn it on.</p>
 			<p class="lx-body lx-body--muted">Nothing app-specific is baked into the ISO, so a new release of LXC UI, Tailscale, cloudflared, Incus or OpenSSH needs no new ISO. Updates run in one weekly window, in a fixed order. <a href="/os/docs/updates/">Updates</a></p>
 		</div>
 		<ol class="lx-path lx-path--4">
@@ -411,7 +403,8 @@ const chain = [
 
 	<section id="chain" class="lx-section" aria-labelledby="chain-h">
 		<div class="lx-section-head">
-			<h2 id="chain-h" class="lx-headline">One chain of signatures. <span class="lx-lede">It ends at a key that has never been online.</span></h2>
+			<h2 id="chain-h" class="lx-headline">One chain of signatures.</h2>
+			<p class="lx-lead lx-lead--head">It ends at a key that has never been online.</p>
 			<p class="lx-body lx-body--muted">The root fingerprint is <code class="lx-inline">{ROOT_FINGERPRINT}</code>, the same one LXC UI carries. The installed machine uses this chain too, for every kernel, tools and LXC UI release it fetches.</p>
 		</div>
 		<ol class="lx-path lx-path--5">
@@ -424,80 +417,10 @@ const chain = [
 		</ol>
 	</section>
 
-	<section class="lx-section lx-close" aria-labelledby="close-h">
-		<div class="lx-section-head">
+	<Ways page="os" commandId="close-install-command">
+		<Fragment slot="head">
 			<h2 id="close-h" class="lx-headline">Read it, then flash it.</h2>
 			<p class="lx-body lx-body--muted">The installer, the validator, the mirror probe and the PQC policy are one Go binary in the repository, and the ISO is built from it in CI.</p>
-		</div>
-		<div class="lx-act">
-			<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download the ISO</a>
-			<a class="lx-btn lx-btn--lg" href={OS_REPO}>Open on GitHub</a>
-		</div>
-	</section>
+		</Fragment>
+	</Ways>
 </Base>
-
-<script>
-	// Copy: the button flips to the console's "copied" state for two seconds.
-	for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-		const source = document.getElementById(btn.dataset.copy ?? '');
-		if (!source) continue;
-		const label = btn.textContent;
-		let timer: number | undefined;
-		btn.addEventListener('click', async () => {
-			const text = source.textContent ?? '';
-			try {
-				await navigator.clipboard.writeText(text);
-				btn.textContent = 'Copied';
-				btn.dataset.copied = '';
-			} catch {
-				const range = document.createRange();
-				range.selectNodeContents(source);
-				const sel = getSelection();
-				sel?.removeAllRanges();
-				sel?.addRange(range);
-				btn.textContent = 'Selected. Copy it with your keyboard';
-			}
-			clearTimeout(timer);
-			timer = window.setTimeout(() => {
-				btn.textContent = label;
-				delete btn.dataset.copied;
-			}, 2000);
-		});
-	}
-
-	// Tabs: in-page anchors that mark the section in view.
-	const tabs = document.querySelector('[data-tabs]');
-	if (tabs) {
-		const links = [...tabs.querySelectorAll<HTMLAnchorElement>('a')];
-		const sections = links
-			.map((a) => document.getElementById(a.hash.slice(1)))
-			.filter((s): s is HTMLElement => s !== null);
-		const mark = () => {
-			const line = window.innerHeight * 0.35;
-			let current = sections[0];
-			for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
-			const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-			if (atEnd) current = sections[sections.length - 1];
-			for (const a of links) {
-				if (a.hash === `#${current.id}`) {
-					a.setAttribute('aria-current', 'true');
-					// scrollIntoView would also scroll the page, because the row is sticky
-					if (tabs.scrollWidth > tabs.clientWidth) {
-						const t = tabs.getBoundingClientRect(), c = a.getBoundingClientRect();
-						tabs.scrollLeft += c.left - t.left - (t.width - c.width) / 2;
-					}
-				} else a.removeAttribute('aria-current');
-			}
-		};
-		let queued = false;
-		addEventListener('scroll', () => {
-			if (queued) return;
-			queued = true;
-			requestAnimationFrame(() => {
-				queued = false;
-				mark();
-			});
-		}, { passive: true });
-		mark();
-	}
-</script>
