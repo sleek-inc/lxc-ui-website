@@ -1,0 +1,75 @@
+---
+import { INSTALL_COMMAND, INSTALL_URL, OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, OS_HOLD } from '../release';
+
+// "Where are you installing it?": the same choice heads both landing pages.
+// LXC UI's page opens on the host path, LXC UI OS's page on the ISO, and
+// either page can switch to the other path in place. Radios switch the panels
+// with :has(), so it works without JavaScript; Base's script only remembers
+// the choice on LXC UI's page.
+interface Props {
+	/** The page the choice sits on; picks the open panel and each panel's links. */
+	page: 'console' | 'os';
+}
+
+const { page } = Astro.props;
+const os = page === 'os';
+---
+
+<fieldset class="lx-start" data-start={os ? undefined : ''}>
+	<legend class="lx-start-legend">Where are you installing it?</legend>
+	<div class="lx-start-options">
+		<input type="radio" name="start" id="start-host" value="host" checked={!os} />
+		<label for="start-host">On my Debian or Ubuntu host</label>
+		<input type="radio" name="start" id="start-os" value="os" checked={os} />
+		<label for="start-os">On a bare machine or a VM <span class="lx-start-tag">LXC UI OS</span></label>
+	</div>
+</fieldset>
+<div class="lx-start-panel" data-panel="host">
+	<div class="lx-act">
+		<div class="lx-cmd lx-cmd--site">
+			<code id="install-command">{INSTALL_COMMAND}</code>
+			<button class:list={['lx-btn', 'lx-btn--lg', !os && 'lx-btn--primary']} type="button" data-copy="install-command" aria-describedby="install-note" hidden>Copy</button>
+		</div>
+		<a class="lx-btn lx-btn--lg" href={INSTALL_URL}>Download install.sh</a>
+	</div>
+	<p class="lx-act-note" id="install-note">
+		Always the latest release: the script installs exactly the release it came from after checking its SHA-256, and is safe to run again. Or {os ? <a href="/#agent">let an agent do it</a> : <a href="#agent">let an agent do it</a>}.
+	</p>
+</div>
+<div class="lx-start-panel" data-panel="os">
+	{os ? (
+		<Fragment>
+			<div class="lx-act">
+				<a class="lx-btn lx-btn--primary lx-btn--lg" href={OS_ISO_URL}>Download the ISO</a>
+				<a class="lx-btn lx-btn--lg" href={OS_RELEASE_URL}>All release files</a>
+				<ul class="lx-act-meta" aria-label="Release file">
+					<li>{OS_ISO}</li>
+					<li>{OS_ISO_SIZE}</li>
+					<li>x86_64</li>
+				</ul>
+			</div>
+			<div class="lx-cmd lx-cmd--site">
+				<code id="get-command">{OS_GET_COMMAND}</code>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="get-command" aria-describedby="get-note" hidden>Copy</button>
+			</div>
+			<p class="lx-act-note" id="get-note">
+				Or let one line download it and check its signatures. Already downloaded? Run it in the same folder and it only checks. It needs OpenSSL 3.5 or newer. <a href="/os/docs/download/">What the line does</a>
+			</p>
+			{OS_HOLD && (
+				<div class="lx-callout lx-callout--warn lx-callout--site">
+					<p><strong>{OS_HOLD.title}</strong> {OS_HOLD.text}</p>
+				</div>
+			)}
+		</Fragment>
+	) : (
+		<Fragment>
+			<div class="lx-act">
+				<a class="lx-btn lx-btn--primary lx-btn--lg" href="/os/">Get LXC UI OS</a>
+				<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download the ISO ({OS_ISO_SIZE})</a>
+			</div>
+			<p class="lx-act-note">
+				One ISO, based on Arch Linux, {OS_RELEASE}. Flash it to a USB stick or attach it to a VM, and it installs the whole machine with LXC UI and post-quantum key exchange on every path it owns. Its page has one command that downloads the ISO and checks its signatures before you boot it.
+			</p>
+		</Fragment>
+	)}
+</div>

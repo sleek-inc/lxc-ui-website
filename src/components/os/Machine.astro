@@ -73,7 +73,7 @@ const srcHref = (src?: string) => (src && src.startsWith('internal/') ? atOsRele
 		</div>
 	</div>
 	<div class="lx-machine-bar">
-		<button class="lx-btn" type="button" data-tour aria-pressed="false">Tour the paths</button>
+		<button class="lx-btn lx-btn--lg" type="button" data-tour aria-pressed="false">Tour the paths</button>
 		<span class="lx-machine-hint">Select any line or box to see the setting that enforces it. On a narrow screen the drawing scrolls sideways.</span>
 	</div>
 	<script type="application/json" data-machine-data set:html={JSON.stringify({ items, wires, order, statusName, srcBase: atOsRelease('') })} />

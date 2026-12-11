@@ -1,6 +1,6 @@
 ---
 name: LXC UI
-description: The marketing and docs site for LXC UI and LXC UI OS, set in the console's own design system (version 2), always dark.
+description: The marketing and docs site for LXC UI and LXC UI OS, one site with one bar, one footer and one docs navigation, set in the console's own design system (version 2), always dark.
 colors:
   bg: "#0a0b0d"
   surface: "#111316"
@@ -242,21 +242,24 @@ components:
   topbar-wordmark:
     textColor: "{colors.ink}"
     typography: "{typography.mark}"
-  product-switch:
-    backgroundColor: "rgba(244,246,249,0.04)"
-    rounded: "{rounded.pill}"
-    padding: "2px"
-  product-switch-item:
-    textColor: "{colors.ink-muted}"
-    rounded: "{rounded.pill}"
-    padding: "4px 12px"
-  product-switch-item-current:
+  install-menu:
     backgroundColor: "{colors.surface-raised}"
+    rounded: "{rounded.lg}"
+    padding: "20px 24px 24px"
+  docs-sidebar-link:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-small}"
+    padding: "4px 12px"
+  docs-sidebar-link-current:
     textColor: "{colors.ink}"
+  way-card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.lg}"
+    padding: "32px"
   start-options:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.pill}"
-    padding: "3px"
+    padding: "4px"
   start-option:
     textColor: "{colors.ink-muted}"
     rounded: "{rounded.pill}"
@@ -420,7 +423,7 @@ This file records the system as built in the 2026-12-09 redesign. The console to
 The site carries two products (recorded 2026-12-09): LXC UI at `/` with its docs under `/docs/`, and LXC UI OS, the distribution that installs it on a bare machine or a VM, at `/os/` with its own docs under `/os/docs/`. Both use this one system. A two-item switch in the top bar (`lxc-ui | os`) moves between them, and `Base.astro` takes a `product` prop that sets the top bar's nav, the site name in titles and the footer. What `/os/` adds is recorded under Components: the status pills, the machine schematic, the gaps list, the terminal figure and the disk layout.
 
 **Key Characteristics:**
-- One brand with the console: same tokens, same `lx-` component vocabulary, same mono wordmark `lxc-ui`, which on the site is the first half of the product switch `lxc-ui | os`.
+- One brand with the console: same tokens, same `lx-` component vocabulary, same mono wordmark `lxc-ui`, which on the site leads the one top bar both products share.
 - Always dark on the site; the console keeps light and dark following the OS.
 - Quiet depth: translucent hairlines and three shadow tokens, never gradients or glows.
 - Inter and JetBrains Mono, self-hosted at `/static/`, nothing loaded from another origin.
@@ -473,13 +476,13 @@ Both are Latin subsets under the SIL Open Font License, self-hosted as `public/s
 **Character:** Inter carries sentences and headings, set slightly tight (body -0.011em, headings -0.012em to -0.022em) with the `cv01` and `ss03` alternates the bundle turns on; JetBrains Mono carries everything a person might copy or compare, with the features turned off and no tracking. Sans weights are 400, 510 and 590 only; the display voice comes from size and tracking, not from a heavy weight.
 
 ### Hierarchy
-- **Display** (590, clamp(2.5rem → 3.5rem), 1.06, -0.022em, at most 19em wide, balanced): the one h1 on the landing page.
-- **Headline** (590, clamp(1.75rem → 2.5rem), 1.1, -0.022em, at most 28ch): landing section headings, docs and 404 h1s. A two-sentence headline sets its second sentence in Muted Ink (`lx-lede`): "One command. *Seven phases.*"
+- **Display** (590, clamp(2.5rem → 3.75rem), 1.04, -0.024em, at most 19em wide, balanced): the one h1 on each landing page.
+- **Headline** (590, clamp(2rem → 3rem), 1.08, -0.024em, at most 24ch): landing section headings, docs and 404 h1s. A two-sentence section head is split (2026-12-11): the first sentence is the h2, the second a Lead line in Ink 2 beneath it (`lx-lead lx-lead--head`). A muted sentence inside the heading is retired.
 - **Title** (590, 20px/28px, -0.012em): sub-section headings, docs h2, the console page title.
 - **Step Title** (590, 17px/24px): docs step names only.
 - **Title Small** (590, 16px/24px): the 404 empty state's heading.
-- **Lead** (400, clamp(17px → 19px), 1.6, Muted Ink, at most 56ch): one paragraph under the display headline and under each docs h1.
-- **Body** (400, 15px/24px, Ink 2, at most 68ch): site prose, property values, callouts, docs steps. The site's base size on `body.lx`.
+- **Lead** (400, clamp(17px → 20px), 1.55, Muted Ink, at most 56ch): one paragraph under the display headline and under each docs h1; in Ink 2 as the line under a section head.
+- **Body** (400, 15px/24px, Ink 2, at most 62ch): site prose, property values, callouts, docs steps. The site's base size on `body.lx`.
 - **Body Small** (400, 14px/20px): tab labels, request-path notes, fact explanations (14px/21px), docs asides and figure captions.
 - **Caption** (400, 13px/20px, Muted Ink): the install note, screenshot captions, top-bar links.
 - **Control** (510, 13px/20px) and **Control Large** (510, 15px/20px): button text at 32px and 44px.
@@ -488,7 +491,7 @@ Both are Latin subsets under the SIL Open Font License, self-hosted as `public/s
 - **Data Large** (mono 400, 14px/22px): site table cells, the agent prompt, docs summary values (14px/20px).
 - **Data** (mono 400, 13px/20px, tabular numerals): crumbs, the footer, inline values in notes, the release's file name, size and architecture beside a download, the console's table and command line.
 - **Source** (mono 400, 12px/16px): the repository path and `verify:` lines under a fact.
-- **Label** (mono 500, 11px/16px, 0.06em, uppercase, Muted Ink): property names, column headers, pager labels, the column name that leads each cell of a stacked table.
+- **Label** (sans 400, 13px/20px, sentence case, no tracking, Muted Ink; 510 for table heads): fact and summary names, property names (14px/24px), column headers, pager labels, the column name that leads each cell of a stacked table. Until 2026-12-11 labels were mono 500 11px uppercase at 0.06em, as the console still sets them; the site overrides the console’s `.lx-table th`, `.lx-props dt` and `.lx-label` in `site.css`, because Hallmark’s Floor forbids tracked-caps and mono labels.
 - **Mark** (mono 600, 15px, -0.02em): the top-bar wordmark and the request path's hop names (15px/22px).
 - **Status Pill** (510, 12px/20px, no tracking, one line): the post-quantum pills on `/os/`.
 
@@ -497,7 +500,7 @@ Inline code in prose (`lx-inline`) is mono at 0.9em in Ink, wrapping anywhere.
 ### Named Rules
 **The Mono Is Data Rule.** Monospace sets things a reader could type, copy or compare: commands, paths, users, ports, check names. It never sets a sentence, a headline or decoration.
 
-**The Three Weights Rule.** Sans text uses 400, 510 or 590. Mono keeps 400 for data, 500 for labels and facts, 600 for the wordmark and hop names.
+**The Three Weights Rule.** Sans text uses 400, 510 or 590. Mono keeps 400 for data, 500 for facts, 600 for the wordmark and hop names.
 
 **The Same Origin Rule.** Fonts and every other asset load from the site's own origin. Nothing comes from a font CDN or another host.
 
@@ -507,13 +510,13 @@ Inline code in prose (`lx-inline`) is mono at 0.9em in Ink, wrapping anywhere.
 
 Content sits in a 1280px column (`site-content-max`; the console's own is 1200px), centred, with a 16px gutter on phones and 24px from 768px up. The top bar is full width but aligns its contents to the same column. The console's spacing scale (4, 8, 12, 16, 24, 32px) runs every component; the site uses 48, 64, 96 and 160px for the gaps between blocks.
 
-The landing page is a single column: top bar, hero, sticky tab row, then sections. The hero opens 96px below the top bar (48px below 640px) and closes 48px above the tab row, with 24px between crumbs, display, lead, the action row and the install note, and 40px before the product shot. The start chooser (a legend and a segmented choice, 12px apart) sits above the action row and swaps which of two panels shows; inside a panel the action row and its note are 16px apart. The action row puts the command line (at least 32rem, the whole row below 640px) and the large default button side by side, 12px apart, wrapping when they do not fit. Sections start 160px apart (96px below 640px); within a section the heading block (12px between the headline and its muted sentence) sits 32px above its content, and sub-blocks (screenshots, the agent prompt, "After the install") start 32px further down. The footer sits 160px below the last section.
+The landing page is a single column: top bar, hero, product shot, sticky tab row, then sections. The hero opens 64px below the top bar (32px below 640px) and closes 32px above the product shot, with 20px between display and lead and 24px between the text block, the start chooser and the panel it opens. The start chooser (a legend and a segmented choice, 12px apart) sits above the action row and swaps which of two panels shows; inside a panel the action row and its note are 16px apart. The action row puts the command line (at least 32rem, the whole row below 640px) and the large default button side by side, 12px apart, wrapping when they do not fit. Sections start 120px apart, 144px for install, people and updates (which follow the long tables) and 176px for the close; below 641px 96px, 120px and 144px. Within a section the heading block (16px between the h2 and its line) sits 48px above its content, and sub-blocks (screenshots, the agent prompt, "After the install") start 32px further down. The footer sits 176px below the last section (144px below 641px).
 
-`/os/` is the same single column with the same hero, tab row and section rhythm. Its hero runs crumbs, display, lead, then an action row of two buttons with the release's file name, size and architecture beside them, then the one-line get command on its own row with a note, then a warning callout when something stops installs today (8px extra above it). The facts grid follows the tab row directly; the sections after it are the machine, the per-path table, the gaps, install, people (what each tenant gets, with a terminal figure of `lxc-uictl tenant add`), updates and the signature chain. The machine schematic never shrinks below 1000px wide: on a narrower screen it scrolls sideways inside its own panel while the page stays still.
+`/os/` has the same hero, tab row and section rhythm. Its hero is display, lead and the same start chooser, opened on LXC UI OS: an action row of two buttons with the release's file name, size and architecture beside them, the one-line get command on its own row sized to the command, a note, and a warning callout when something stops installs today. From 1280px the hero splits 6 to 5 with 32px between: the text and chooser on the left, the illustrative first-boot log (ending "Console live") on the right, centred on each other; narrower, the log follows the chooser. The facts grid follows the tab row directly; the sections after it are the machine, the per-path table, the gaps, install, people (what each tenant gets, with a terminal figure of `lxc-uictl tenant add`), updates and the signature chain. The machine schematic never shrinks below 1000px wide: on a narrower screen it scrolls sideways inside its own panel while the page stays still.
 
-From 641px up the top bar sticks to the top of the viewport and the in-page tab row sticks directly beneath it (at 64px); below 640px only the tab row sticks, at the top. Anchor jumps land 24px below whatever is stuck (`scroll-padding-top`), and scroll smoothly only when reduced motion is off. From 640px up command lines stay on one line and scroll horizontally inside themselves with Copy kept in view; below 640px they wrap, breaking anywhere, so the installer's URL and `| sudo bash` are visible before anyone copies (Tista, 2026-12-01). Nothing scrolls the page sideways at 390px.
+The top bar sticks to the top of the viewport at every width (on a phone only its 64px row of wordmark and install menu; the section links sit in a row under it that scrolls away), and the in-page tab row sticks directly beneath it at `--sticky-offset` (64px). Anchor jumps land 24px below whatever is stuck (`scroll-padding-top`), and scroll smoothly only when reduced motion is off. From 640px up command lines stay on one line and scroll horizontally inside themselves with Copy kept in view; below 640px they wrap, breaking anywhere, so the installer's URL and `| sudo bash` are visible before anyone copies (Tista, 2026-12-01). Nothing scrolls the page sideways at 390px.
 
-Breakpoints are 640/641px (phone layout, sticky top bar, stacked start chooser and docs tables), 760px (the gaps list goes to one column), 768px (gutter, tab bleed), 900px (request path in all its hop counts, docs summary panel, the schematic's readout, the disk layout) and 1024px (three-column facts). Prose measures are 56ch for the lead, 68ch for body and captions, 72ch for property values and terminal captions, 64ch for a gap's answers and 78ch for landing callouts. Docs pages use a 760px body column; the 404 page an 880px column.
+Breakpoints are 640/641px (phone layout, sticky top bar, stacked start chooser and docs tables), 760px (the gaps list goes to one column), 768px (gutter, tab bleed), 900px (request path in all its hop counts, docs summary panel, the schematic's readout, the disk layout) and 1024px (three-column facts). Prose measures are 56ch for the lead, 62ch for body and docs prose, 68ch for captions, 72ch for property values, terminal captions and landing callouts, and 64ch for a gap's answers. Docs pages use a 13rem sidebar and a 760px body column from 1024px; the 404 page an 880px column. Site spacing tokens `--space-5` (20px), `--space-16` (64px) and the section gaps (`--section-gap-s`, `--section-gap`, `--section-gap-l`) are declared in `site.css`, with the type steps `--text-display-s`, `--text-section` and `--text-lead`.
 
 **The Hairline Unit.** Site-owned borders use `--hairline`: 1px, and 0.5px from 2dppx up, so a hairline is one device pixel on a HiDPI screen.
 
@@ -522,7 +525,7 @@ Breakpoints are 640/641px (phone layout, sticky top bar, stacked start chooser a
 Quiet depth. Layers are mostly tonal (Night Ground, Surface, Raised Surface) and outlined by an 8%-white Hairline; three shadow tokens from the console give lift where something is meant to be touched or looked at. There are no gradients and no glows. Two bars are translucent: the top bar and the landing tab row fill with 80% Night Ground and blur what scrolls under them by 20px, with a Hairline baseline, so they separate from the content without a shadow.
 
 ### Shadow Vocabulary
-- **Raised** (`--shadow-raised`, dark: `inset 0 1px 0 rgba(255,255,255,0.04), 0 0 0 1px rgba(0,0,0,0.6), 0 4px 4px rgba(0,0,0,0.1)`): buttons (with an inner 1px Hairline ring on default pills), the site's command line, the console's scope selector, the current item of the product switch, the start chooser's option group, and the three figure panels on `/os/` (machine schematic, terminal figure, disk layout), which take Raised in place of a Hairline outline.
+- **Raised** (`--shadow-raised`, dark: `inset 0 1px 0 rgba(255,255,255,0.04), 0 0 0 1px rgba(0,0,0,0.6), 0 4px 4px rgba(0,0,0,0.1)`): buttons (with an inner 1px Hairline ring on default pills), the site's command line, the console's scope selector, the start chooser's option group, the two close cards, and the three figure panels on `/os/` (machine schematic, terminal figure, disk layout), which take Raised in place of a Hairline outline.
 - **Overlay** (`--shadow-overlay`, dark: `0 4px 24px rgba(0,0,0,0.2)`): reserved for console menus and popovers; the site uses none.
 - **Frame** (`--shadow-frame`, dark: `0 0 0 1px rgba(0,0,0,0.5), 0 24px 64px rgba(0,0,0,0.45)`): the product shot under the hero, and only that.
 - **Fill highlight** (bundle literal, `inset 0 1px 0 rgba(255,255,255,.25)` over Raised): the top edge of a filled primary or danger button.
@@ -534,7 +537,7 @@ Quiet depth. Layers are mostly tonal (Night Ground, Surface, Raised Surface) and
 
 ## Shapes
 
-Gently rounded, with pills for things a person presses. Controls are pills (`pill`): every button, the site's command line from 641px, the console's scope selector and meters. Small marks take 4px (copy targets, keyboard hints); inputs and the console's command line 6px; callouts 8px (`card`); containers 12px (`lg`): fact grids, table panels, the docs summary panel, pager cards, empty states, screenshots, the block command line, and the command line below 640px. The product shot's frame is 16px with an 11px image inside its 6px padding (12px and 9px with 4px padding below 640px), so the two curves stay concentric. Hairline grids (facts, docs summary) are a clipped `lg` container whose 1px gaps show the Hairline colour between Surface cells. Empty states use a 1px dashed Strong Hairline. Status markers are tiny geometric shapes (8px dot, hollow square, two bars, triangle), always beside their word. The request path's hop markers are hollow 9px circles on a 1px Strong Hairline; they are positions, not statuses, so they never take a status colour. In the machine schematic the host is a 12px-radius outline and every part inside it an 8px-radius box on a 1px Strong Hairline; a part that exists only for a while (first boot, the early-boot SSH server, the sealed token) has a dashed outline, and a part outside the host sits on Night Ground with a fainter outline. The schematic's lines tell their state by dash as well as colour: short even dashes for enforced, longer dashes at 55% for hybrid that cannot be refused, dots for Cloudflare's leg, a thin solid line for a local link. Status pills, the product switch, the start chooser and the schematic's amber tags are pills.
+Gently rounded, with pills for things a person presses. Controls are pills (`pill`): every button, the site's command line from 641px, the console's scope selector and meters. Small marks take 4px (copy targets, keyboard hints); inputs and the console's command line 6px; callouts 8px (`card`); containers 12px (`lg`): fact grids, table panels, the docs summary panel, pager cards, empty states, screenshots, the block command line, and the command line below 640px. The product shot's frame is 16px with an 11px image inside its 4px padding (12px and 9px below 640px), so the two curves stay concentric. Hairline grids (facts, docs summary) are a clipped `lg` container whose 1px gaps show the Hairline colour between Surface cells. Empty states use a 1px dashed Strong Hairline. Status markers are tiny geometric shapes (8px dot, hollow square, two bars, triangle), always beside their word. The request path's hop markers are hollow 9px circles on a 1px Strong Hairline; they are positions, not statuses, so they never take a status colour. In the machine schematic the host is a 12px-radius outline and every part inside it an 8px-radius box on a 1px Strong Hairline; a part that exists only for a while (first boot, the early-boot SSH server, the sealed token) has a dashed outline, and a part outside the host sits on Night Ground with a fainter outline. The schematic's lines tell their state by dash as well as colour: short even dashes for enforced, longer dashes at 55% for hybrid that cannot be refused, dots for Cloudflare's leg, a thin solid line for a local link. Status pills, the install menu's button, the docs group switch on phones, the start chooser and the schematic's amber tags are pills.
 
 ## Components
 
@@ -555,46 +558,44 @@ Pills with quiet depth.
 ### Command line
 The signature component: a muted `$ ` (Faint Ink) before the command, one line that scrolls rather than wraps, and a Copy button at the right end.
 
-**Site variant:** a Surface pill with Raised shadow and no border, Command type, 6px padding with 24px on the left, a 16px gap, the code padded 8px vertically and scrolling inside its own box while the button stays in view. Below 640px it becomes a 12px-radius panel, 14px/20px type, 16px left padding, 12px gap; the command wraps anywhere and Copy aligns to the top.
+**Site variant:** a Surface pill with Raised shadow and no border, Command type, 4px padding with 24px on the left, a 16px gap, the code padded 8px vertically and scrolling inside its own box while the button stays in view. Below 640px it becomes a 12px-radius panel, 14px/20px type, 16px left padding, 12px gap; the command wraps anywhere and Copy aligns to the top.
 
 **Block variant (site):** for multi-line text a person pastes, such as the agent prompt. A 12px-radius Surface panel, Data Large type in a preformatted block that wraps (long URLs break anywhere), 16px vertical padding and 20px on the left, the button aligned to the top, no `$` (it is a prompt, not a shell command), and a large default Copy, so the screen keeps one blue fill.
 
 The console's own command line is Sunk Surface with a Hairline border, 6px radius and Data type.
 
-A command on the site is one short line a person would paste as it stands (see Do's and Don'ts). On `/os/` the get command sits on its own row under the buttons with a large default Copy, because the download button holds the blue.
+A command on the site is one short line a person would paste as it stands (see Do's and Don'ts). On `/os/` the get command sits on its own row under the buttons, as wide as the command, with a large default Copy, because the download button holds the blue. Every Copy button on the site is large (44px), and renders only once the script runs.
 
-### Start chooser (site: landing)
-One question above the landing page's primary action: "Where are you installing it?". A fieldset whose legend is 510 13px/20px in Muted Ink, then 12px below it two radio options drawn as one segmented pill: a Surface group with Raised shadow, 3px padding and a 2px gap; each option 38px tall with 16px sides, 510 14px/20px, Muted Ink turning Ink on hover; the chosen one Ink on Raised Surface with an inner 1px Hairline ring. Focus draws the 2px Blue outline on the option's label. The second option carries a small tag naming the product it leads to (`LXC UI OS`: mono 500 11px/18px, 0.02em, Console Blue on Blue Wash, pill, 8px sides). Below 640px the options stack full width in a 12px-radius group with 6px-radius options.
+### Start chooser (site: both landing pages)
+One question above the primary action on both landing pages: "Where are you installing it?" (`Start.astro`). It is the hand-off between the two products: LXC UI's page opens it on the host, LXC UI OS's page on the ISO, and either page switches to the other way in place. A fieldset whose legend is 510 13px/20px in Muted Ink, then 12px below it two radio options drawn as one segmented pill: a Surface group with Raised shadow, 4px padding and a 2px gap; each option 38px tall with 16px sides, 510 14px/20px, Muted Ink turning Ink on hover; the chosen one Ink on Raised Surface with an inner 1px Hairline ring. Focus draws the 2px Blue outline on the option's label. The second option carries a small tag naming the product it leads to (`LXC UI OS`: sans 510 12px/18px, Console Blue on Blue Wash, pill, 8px sides). Below 640px the options stack full width in a 12px-radius group with 6px-radius options.
 
-The choice swaps two panels in place. "On my Debian or Ubuntu host" shows the install command with its primary Copy, "Download install.sh" and the install note. "On a bare machine or a VM" shows "Get LXC UI OS" (large primary, to `/os/`), "Download the ISO" with its size (large default) and one note. The radios switch the panels with CSS `:has()`, so the choice works without the script; the script only remembers it in `localStorage` under `lxc-start` and restores it on the next visit. Host is the default.
+"On my Debian or Ubuntu host" shows the install command with its Copy (primary on LXC UI's page), "Download install.sh" and the install note. "On a bare machine or a VM" shows, on LXC UI's page, "Get LXC UI OS" (large primary, to `/os/`), "Download the ISO" with its size and one note; on LXC UI OS's page, the ISO download, all release files, the release meta, the get command and its note. The radios switch the panels with CSS `:has()`, so the choice works without the script; on LXC UI's page the script remembers it in `localStorage` under `lxc-start` and restores it on the next visit.
 
 ### Release meta (site: `/os/`)
-Beside a download button, the file a person is about to get, in Data type and Muted Ink: file name, size and architecture, separated by middle dots. It comes from `OS_ISO` and `OS_ISO_SIZE`.
+Beside a download button, the file a person is about to get, in Data type and Muted Ink: file name, size and architecture, as a list 16px apart (no middle dots). It comes from `OS_ISO` and `OS_ISO_SIZE`.
 
 ### Facts grid (site)
-The landing page's lead component: the security claim as properties, in a hairline grid. A 12px-radius container with a Hairline outline, whose 1px gaps show Hairline between Surface cells; each cell has 24px padding. In each cell: a Label, the value in Fact type 4px below, one Body Small sentence (14px/21px) in Muted Ink, then the repository path in Source type, Muted Ink, linking to that file at the docs release and turning Console Blue on hover. A fact that a verify check covers adds a second Source line, `verify: <group>`, linking to its row in the checks table. Three columns from 1024px, two from 640px, one below. Values wrap anywhere so a long socket path never widens the page. A full-width info callout follows the grid, 24px below.
+The landing page's lead component: the security claim as properties, in a hairline grid. A 12px-radius container with a Hairline outline, whose 1px gaps show Hairline between Surface cells; each cell has 24px padding. In each cell: a Label (sans 13px, sentence case), the value in Fact type 4px below, one Body Small sentence (14px/21px) in Muted Ink, then the repository path in Source type, Muted Ink, linking to that file at the docs release and turning Console Blue on hover. A fact that a verify check covers adds a second Source line, `verify: <group>`, linking to its row in the checks table. Three columns from 1024px, two from 640px, one below. Values wrap anywhere so a long socket path never widens the page. A full-width info callout follows the grid, 24px below.
 
 `/os/` uses the same grid for what the distribution enforces (six facts, each linked to its package in the distro repository at `OS_RELEASE`), with no callout after it. The grid turns Inter's contextual alternates off (The Names As Written Rule).
 
 ### Product shot (site)
-Under the hero, the first thing the page shows after the action row: a real dark capture of the Instances page in a window frame. Surface frame with 6px padding, a Hairline outline, 16px radius and Frame elevation; the image inside at 11px radius; a Caption in Muted Ink below the image (10px above, 8px sides) saying it is the dev server and test data. It loads eagerly with high fetch priority. Below 640px it shows the 390px-wide capture with 4px padding and 12px/9px radii.
+Under the hero, the first thing LXC UI's page shows after the start chooser: a real dark capture of the Instances page in a window frame. Surface frame with 4px padding, a Hairline outline, 16px radius and Frame elevation; the image inside at 11px radius; a Caption in Muted Ink below the image (10px above, 8px sides) saying it is the dev server and test data. It loads eagerly with high fetch priority. Below 640px it shows the 390px-wide capture with 4px padding and 12px/9px radii.
 
 ### Property list
-Uppercase mono Label over a mono value, the console's two-column `dt`/`dd` list.
+The console's two-column `dt`/`dd` list; on the site its names are sans Labels, not uppercase mono.
 
 **Site variant:** a Hairline rule above and 24px padding, a 16px row gap and 32px column gap. Labels sit on the 24px line; values are sentences in Body type, Ink 2, at most 72ch, with mono only on the words a reader could type. Below 640px it becomes one column, each label 12px below the previous value. Used for "Every request / Every tenant" and the install requirements.
 
 ### Navigation
-The site's top bar: 64px (`site-topbar-height`; the console's is 48px), full width with its contents on the 1280px column, 80% Night Ground blurred 20px, a Hairline baseline, sticky from 641px. The product switch leads, then nav links in Caption type, Muted Ink, turning Ink on hover; the current item is Ink at weight 510 with no underline (the v2 console dropped the top-bar underline). The bar ends with a "latest release" link to the product's latest GitHub release (sans 13px/20px Muted Ink, a 44px hit area, Ink and underlined on hover, titled "The install command always fetches this release") and a default GitHub pill. Below 640px the bar is two rows: product switch, release link and GitHub on the 64px row, then the links on their own 44px row under a Hairline, bled to the screen edges and scrolling sideways with no visible scrollbar.
+One top bar for both products (2026-12-11, the Hallmark redesign): the same destinations on every page, so moving between LXC UI and LXC UI OS never changes the navigation. 64px (`site-topbar-height`; the console's is 48px), full width with its contents on the 1280px column, 80% Night Ground blurred 20px, a Hairline baseline, sticky at every width. It holds the `lxc-ui` wordmark (Mark type, to `/`), then the three sections in 14px Muted Ink turning Ink on hover: LXC UI (`/`), LXC UI OS (`/os/`) and Docs (LXC UI's docs, or LXC UI OS's from its pages). The current section is Ink at 510 with a 2px Console Blue underline drawn as an inset shadow. GitHub (the page's product repository) sits at the right end of the links, then the install menu. Below 640px the bar keeps only the wordmark and the install menu; the section links move to a 44px row under it (`lx-nav--phone`, a second copy that is `display: none` above 640px) that bleeds to the screen edges, scrolls sideways and scrolls away with the page.
 
-**Product switch.** On every page, where the wordmark alone used to be: a two-item pill, `lxc-ui` (to `/`) and `os` (to `/os/`). The group is a 4% Ink wash with an inner 1px Hairline ring, 2px padding and a 2px gap, 16px before the nav. Each item is the wordmark's mono 600 at 14px/20px with 4px by 12px padding, Muted Ink turning Ink on hover; the product the page belongs to is Ink on Raised Surface with Raised shadow and carries `aria-current`. Colour changes over 100ms and the ground over 160ms, neither under reduced motion.
-
-**On LXC UI OS pages** the nav lists Overview, Download, Install, Answers and Updates; the release link reads the release itself (`OS_RELEASE`, linking to that release) and the GitHub pill opens the distro repository.
+**Install menu (`lx-get`).** The answer to "install or download from anywhere" (Tista, 2026-12-11): a `<details>` whose summary is a large default pill, "Get LXC UI" on LXC UI pages and "Get LXC UI OS" on LXC UI OS pages, with a chevron that turns over 160ms. Open, it drops a panel 8px under the bar, right-aligned to the column, up to 52rem wide (the column less the gutters on a phone): Raised Surface, 12px radius, Hairline ring and Overlay shadow, above the tab row. Two ways, split by a Hairline: "On a Debian or Ubuntu host" (the install command at 13px on Night Ground, a large Copy, then "Download install.sh" and "Install guide") and "On a bare machine or a VM, with LXC UI OS" (a large default "Download the ISO, 1.03 GB", the get command with Copy, then "What the line does" and the release). Each way's title is 590 15px/22px Ink; links are 13px Muted Ink. It opens without the script; the script closes it on Escape (returning focus to the summary) and on a click outside. It never carries the screen's blue: the hero or the page's main command does.
 
 ### Tabs
 The console's tab row: Muted Ink links on a Hairline baseline, the current one Ink at 510 with a 2px Console Blue underline.
 
-**In-page variant (site):** anchors to the landing page's sections (Rights, Request path, Install phases, 19 checks). The row is translucent and blurred like the top bar and sticks directly under it from 641px (at the top below 640px), with 12px padding and Body Small type. It marks the section in view (the one whose top has passed 35% of the viewport, or the last at the bottom of the page) with the current-tab underline. When the row overflows, the script centres the marked tab by setting the row's `scrollLeft`; it never calls `scrollIntoView`, which would also scroll the page. Below 768px the row bleeds to the screen edges and scrolls sideways with no visible scrollbar.
+**In-page variant (site):** anchors to the landing page's sections (Rights, Request path, Install phases, 19 checks). The row is translucent and blurred like the top bar and sticks directly under it at every width (`--sticky-offset`), with 12px padding and Body Small type. It marks the section in view (the one whose top has passed 35% of the viewport, or the last at the bottom of the page) with the current-tab underline. When the row overflows, the script centres the marked tab by setting the row's `scrollLeft`; it never calls `scrollIntoView`, which would also scroll the page. Below 768px the row bleeds to the screen edges and scrolls sideways with no visible scrollbar.
 
 ### Request path (site)
 An ordered list of hops that shows one route through the system. Each hop is its name in Mark type with up to three Body Small notes in Muted Ink beneath; a note that is a value (`uid 0`, `127.0.0.1:8443`) is in Data type. A 1px Strong Hairline runs through the hops with a hollow 9px circle at each one: Night Ground fill, 1.5px Strong Hairline ring. The line stops at the last hop. At 900px and wider the hops run horizontally in equal columns with the line along their top; below 900px they stack with the line down the left and 24px between hops. No arrows, no icons and no colour: the order is the meaning.
@@ -640,14 +641,17 @@ As in the console: dashed Strong Hairline outline, Surface, 12px radius. The sit
 Real captures of the console's dev server, dark only (the light captures were removed 2026-12-09), with a caption saying they show the dev server's test data. Never a drawn or mocked console. Each is a `picture` with two captures: the 390px-wide capture below 640px and the desktop capture above. In the landing page's "What a tenant sees" block each sits on Surface in a Hairline outline with the 12px radius, no shadow and no device chrome, loads lazily, and carries a full description as its alt text; one Caption (at most 68ch) follows the set. The product shot above is the one framed exception.
 
 ### Footer (site)
-Night Ground with a Hairline top border, 160px below the last section. One row that wraps, in Data type, Muted Ink, 32px vertical padding and the page gutter at the sides, on the 1280px column: the wordmark in Ink at 600, then links into the repository (Repository, Latest release, install.sh from the latest release, MIT license on `main`) that turn Ink on hover, then the copyright line taken verbatim from LICENSE. On LXC UI OS pages the wordmark reads `lxc-ui os` and the links go to the distro repository: Repository, Latest release, `get.sh`, MIT license. Below the row, on a line of its own in sans 13px/20px Muted Ink, a credit names the upstream projects as plain text links, with no logos: "Built on Incus" on LXC UI pages and "Built on Arch Linux and Incus" on LXC UI OS pages, each followed by a sentence saying the project is independent and not affiliated with or endorsed by them (Arch Linux's trademark policy allows "based on Arch Linux" wording but not any suggestion of endorsement). Below the credit, on its own line in the same type, the footer names the official website: "lxc-ui.sleek-inc.app is the official LXC UI website", with the domain as a link to the site's root (Tista, 2026-12-10). Every page also carries `WebSite` structured data (JSON-LD) with that URL.
+One footer for both products (2026-12-11): a mast over each product's links. Night Ground with a Hairline top border, 176px below the last section, on the 1280px column with 64px above and 48px below. A 5 to 3 to 3 grid: the mast (the `lxc-ui` wordmark large, mono 600 28px/36px Ink, linking home, with one sentence beneath in Ink 2: "A multi-tenant web console for LXC containers on Incus, and the OS that installs it on a bare machine."), then a column per product headed by its name (510 14px Ink): LXC UI (Overview, Docs, Repository, Latest release, install.sh, MIT license) and LXC UI OS (Overview, Docs, Repository, Release `OS_RELEASE`, get.sh, MIT license), links 14px/22px Muted Ink turning Ink on hover. Below, across the grid under a Hairline, three lines in 13px/20px: the credit, "Built on Incus. LXC UI OS is based on Arch Linux. An independent project, not affiliated with or endorsed by either." (Arch Linux's trademark policy allows "based on Arch Linux" wording but not any suggestion of endorsement); "lxc-ui.sleek-inc.app is the official LXC UI website" with the domain linking to the site root (Tista, 2026-12-10); and the copyright line from LICENSE, with Sleek Inc linking to the GitHub organisation. Below 760px the mast spans the top and the two columns sit side by side. Every page also carries `WebSite` structured data (JSON-LD) with the official URL.
+
+### Close: two ways (site: both landing pages)
+Both landing pages end on the same pair (`Ways.astro`), this page's way first, under the page's own close heading ("Read it, then run it." or "Read it, then flash it."). Each way is a card: Surface, 12px radius, Raised shadow, 32px padding (24px below 1024px, 16px on a phone), stacked full width 16px apart. A Title, one Body sentence in Muted Ink, the action, then links in 14px. The host card's action is the install command (13px on Night Ground with a Hairline ring, one line that scrolls from 1024px); the OS card's is "Download the ISO, 1.03 GB". The page's own way takes the primary fill (Copy on LXC UI's page, the ISO on LXC UI OS's); the other stays default. Links: the way's install guide, the other product's overview ("What LXC UI is" or "What LXC UI OS is") and its repository.
 
 ### Docs pages (the runbook)
 Approved 2026-12-01 (layout B, "runbook"); the contract is in `.impeccable/surfaces/src-layouts-docs-astro.md`, the classes in `src/styles/docs.css`. Every docs page is the same runbook, top to bottom, opening 24px below the top bar:
-- **Wayfinding:** mono breadcrumb (`docs / install`, 13px; `os / download` on LXC UI OS pages, where `os` links to `/os/`), then 16px below it the console's tab row listing the pages of the page's own set at 14px: the six LXC UI pages (How it works, Requirements, Install, Day to day, Networking, What verify checks) or the five LXC UI OS pages (Download and check, Install, Answers file, First boot and login, Updates). The layout picks the set from the page's id, and Previous and Next stay inside it. The tab row shows the current one Ink with the accent underline. On phones the row runs edge to edge and scrolls inside itself, and the script centres the current tab with `scrollLeft`.
-- **Opening:** 32px below the tabs, a Headline h1, one Lead paragraph that answers the page's question, then the page's command line where it has one. The page's main command (install, verify) takes the large primary Copy, so it is the screen's one blue button; any other copyable block (the agent prompt) uses a large default Copy. Copy buttons render only once the script runs.
-- **Summary panel (`lx-panel`):** four console properties in a hairline grid like the facts: 12px radius, Hairline outline and 1px gaps between Surface cells (12px top, 16px sides and bottom; 16px by 18px from 900px). Label over a value in mono 14px/20px (sans where the value is a phrase). Four across from 900px, two by two below.
-- **Body:** a 760px column; sections 48px apart with 16px inside; prose in Body type at 68ch; section headings are Title and link to themselves.
+- **Wayfinding (2026-12-11):** one docs navigation for both products (`lx-docs-side`). From 1024px a 13rem sticky sidebar, 48px beside the body, lists both sets: each group's name (590 14px/22px Ink, linking to its first page) over its pages in 14px Muted Ink on a Hairline rail, the current page Ink at 510 with a 2px Console Blue bar on the rail. The sets are the six LXC UI pages (How it works, Requirements, Install, Day to day, Networking, What verify checks) and the five LXC UI OS pages (Download and check, Install, Answers file, First boot and login, Updates). Below 1024px the two group names sit in a row as pills (the current one Ink on Raised Surface with a Hairline ring), and the current set's pages scroll in a tab row under them, with the accent underline; the script centres the current page with `scrollLeft`. Previous and Next stay inside the page's own set. The breadcrumbs are gone: the sidebar names the place.
+- **Opening:** 32px below the tab row (level with the sidebar from 1024px), a Headline h1, one Lead paragraph that answers the page's question, then the page's command line where it has one. The page's main command (install, verify) takes the large primary Copy, so it is the screen's one blue button; any other copyable block (the agent prompt) uses a large default Copy. Copy buttons render only once the script runs.
+- **Summary panel (`lx-panel`):** four console properties in a hairline grid like the facts: 12px radius, Hairline outline and 1px gaps between Surface cells (12px top, 16px sides and bottom; 16px by 20px from 900px). Label over a value in mono 14px/20px (sans where the value is a phrase). Four across from 900px, two by two below.
+- **Body:** a 760px column; sections 48px apart with 16px inside; prose in Body type at 62ch; section headings are Title and link to themselves.
 - **Steps (`lx-steps`):** numbered only where order matters (install phases, the request path, requirements, adding and removing a tenant). A 28px Surface number disc with a 1px Hairline ring and the number in mono 500 13px Muted Ink (Console Blue number and ring when the step is the URL target), a Step Title that links to itself (590 also when set in code), then Body text. Hairline rules between steps, 16px above and 24px below each.
 - **Figures:** the README's request-path drawing as a preformatted block in Data type on Sunk Surface, Hairline outline, 12px radius, 16px by 20px padding, with a Body Small caption in Muted Ink.
 - **Tables:** the site table. A row's first cell links to the row (kit commands, verify groups); a targeted row takes Blue Wash. Command cells do not wrap, except the Day to day table's Runs cells (`lx-cmd-cell`, at least 18.5rem wide), which break between words (2026-12-02). A row with no kit command shows an em dash with a screen-reader label. Below 640px docs tables stack, each row a block and each cell led by its column's Label; an empty cell is hidden when stacked, so no Label stands over nothing. Every table on the LXC UI OS docs pages stacks this way.
@@ -672,7 +676,7 @@ The share image (`social-preview.png`, 1200×630, dark) is the landing page's fi
 - **Do** take every token from the console's `tokens.json` (v0.5.0, version 2); add site tokens only where the console has none, and record them here.
 - **Do** keep the site dark: `data-theme="dark"`, dark `color-scheme`, one `theme-color` (#0a0b0d), dark screenshots only. Leave the light palette in `tokens.css` for the console.
 - **Do** set every security claim as a fact with its user, socket, port, file or check, in mono, with a link to where it can be confirmed.
-- **Do** keep the install command one copy away, with Copy as the screen's only filled button.
+- **Do** keep the install command and the ISO one step away on every page (the top bar's install menu), with one filled button per screen.
 - **Do** build depth from surface steps, translucent Hairlines and the Raised, Overlay and Frame shadow tokens.
 - **Do** use 400, 510 and 590 for sans text, 100ms for colour and 160ms for other transitions on `--ease`, and no transitions under reduced motion.
 - **Do** use real console screenshots from the dev server, dark, captioned as test data.
@@ -685,8 +689,8 @@ The share image (`social-preview.png`, 1200×630, dark) is the landing page's fi
 - **Don't** load fonts, icons or any asset from another origin; Inter and JetBrains Mono are self-hosted at `/static/`.
 - **Don't** use gradients, glows, coloured shadows or a shadow that is not one of the three tokens.
 - **Don't** use Linear's indigo or another product's brand colour; the accent is LXC UI blue.
-- **Don't** put a kicker or eyebrow label above a heading.
-- **Don't** use a row of same-size icon cards as the page structure, or a split hero with a product shot beside the copy; the product shot goes under the hero.
+- **Don't** put a kicker or eyebrow label above a heading, or set a label in tracked capitals or mono.
+- **Don't** use a row of same-size icon cards as the page structure, or put the console capture beside the copy; it is 3.25 to 1 and goes under the hero. The `/os/` first-boot log is the one hero visual that sits beside the copy, from 1280px.
 - **Don't** show a status colour or shape for anything the product did not report.
 - **Don't** use monospace for sentences or as a "technical" costume.
 - **Don't** set text a person must read in Faint Ink.
@@ -701,4 +705,6 @@ The share image (`social-preview.png`, 1200×630, dark) is the landing page's fi
 
 Known drift, not part of the system (2026-12-09): the console bundle's 1px borders (docs tab row, table rules, step discs, stacked-table rows) and the 1px gaps in hairline grids do not follow `--hairline` at 2dppx.
 
-Known drift on the LXC UI OS build, not part of the system (2026-12-09): the inner rings of the product switch and the chosen start option are 1px, not `--hairline`; status pills carry no console shape beside the word.
+Known drift on the LXC UI OS build, not part of the system (2026-12-09): the inner ring of the chosen start option is 1px, not `--hairline`; status pills carry no console shape beside the word.
+
+Known drift from the console (2026-12-11): the site's labels are sans sentence case after the Hallmark redesign, while the console's are mono capitals. Bringing the console in line would be an lxc-ui change, not made here.

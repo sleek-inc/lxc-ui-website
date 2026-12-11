@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { REPO, INSTALL_COMMAND, INSTALL_URL, atRelease, OS_ISO_URL, OS_ISO_SIZE, OS_RELEASE } from '../release';
+import Start from '../components/Start.astro';
+import Ways from '../components/Ways.astro';
+import { REPO, INSTALL_URL, atRelease } from '../release';
 
 const description =
 	'LXC UI is a multi-tenant web console for LXC containers on Incus. The web app runs as a user with no rights, behind Cloudflare Access, on a unix socket.';
@@ -118,52 +120,22 @@ const tabs = [
 ];
 ---
 
-<Base description={description} current="overview">
+<Base description={description} current="console">
 	<div class="lx-hero">
-		<ol class="lx-crumbs" aria-label="Release">
-			<li><a href="https://github.com/sleek-inc">sleek-inc</a></li>
-			<li><a href={REPO}>lxc-ui</a></li>
-			<li aria-current="page">latest</li>
-		</ol>
-		<h1 class="lx-display">A container console whose web app has no rights of its own.</h1>
-		<p class="lx-lead">
-			Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else. You run the host from Claude Code and <code class="lx-inline">lxc-uictl</code>.
-		</p>
-		<fieldset class="lx-start" data-start>
-			<legend class="lx-start-legend">Where are you installing it?</legend>
-			<div class="lx-start-options">
-				<input type="radio" name="start" id="start-host" value="host" checked />
-				<label for="start-host">On my Debian or Ubuntu host</label>
-				<input type="radio" name="start" id="start-os" value="os" />
-				<label for="start-os">On a bare machine or a VM <span class="lx-start-tag">LXC UI OS</span></label>
-			</div>
-		</fieldset>
-		<div class="lx-start-panel" data-panel="host">
-			<div class="lx-act">
-				<div class="lx-cmd lx-cmd--site">
-					<code id="install-command">{INSTALL_COMMAND}</code>
-					<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command" aria-describedby="install-note">Copy</button>
-				</div>
-				<a class="lx-btn lx-btn--lg" href={INSTALL_URL}>Download install.sh</a>
-			</div>
-			<p class="lx-act-note" id="install-note">
-				Always the latest release: the script installs exactly the release it came from after checking its SHA-256, and is safe to run again. Or <a href="#agent">let an agent do it</a>.
+		<div class="lx-hero-text">
+			<h1 class="lx-display">A container console whose web app has no rights of its own.</h1>
+			<p class="lx-lead">
+				Each tenant logs in through Cloudflare Access and manages their own LXC containers in one Incus project, and sees nothing else. You run the host from Claude Code and <code class="lx-inline">lxc-uictl</code>.
 			</p>
 		</div>
-		<div class="lx-start-panel" data-panel="os">
-			<div class="lx-act">
-				<a class="lx-btn lx-btn--primary lx-btn--lg" href="/os/">Get LXC UI OS</a>
-				<a class="lx-btn lx-btn--lg" href={OS_ISO_URL}>Download the ISO ({OS_ISO_SIZE})</a>
-			</div>
-			<p class="lx-act-note">
-				One ISO, based on Arch Linux, {OS_RELEASE}. Flash it to a USB stick or attach it to a VM, and it installs the whole machine with LXC UI and post-quantum key exchange on every path it owns. Its page has one command that downloads the ISO and checks its signatures before you boot it.
-			</p>
+		<div class="lx-hero-act">
+			<Start page="console" />
 		</div>
-		<figure class="lx-hero-shot">
-			<picture><source srcset="/console/instances-dark-narrow.png" media="(max-width: 640px)" width="780" height={heroShot.narrowH} /><img src="/console/instances-dark.png" width="2400" height={heroShot.wideH} alt={heroShot.alt} fetchpriority="high" /></picture>
-			<figcaption>The console from its development server, signed in as the test tenant alice. Every name, address and number here is test data.</figcaption>
-		</figure>
 	</div>
+	<figure class="lx-hero-shot">
+		<picture><source srcset="/console/instances-dark-narrow.png" media="(max-width: 640px)" width="780" height={heroShot.narrowH} /><img src="/console/instances-dark.png" width="2400" height={heroShot.wideH} alt={heroShot.alt} fetchpriority="high" /></picture>
+		<figcaption>The console from its development server, signed in as the test tenant alice. Every name, address and number here is test data.</figcaption>
+	</figure>
 
 	<nav class="lx-tabs lx-tabs--site" aria-label="On this page" data-tabs>
 		{tabs.map(([id, label], i) => <a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{label}</a>)}
@@ -189,7 +161,8 @@ const tabs = [
 
 	<section id="request-path" class="lx-section" aria-labelledby="path-h">
 		<div class="lx-section-head">
-			<h2 id="path-h" class="lx-headline">Every request takes one path. <span class="lx-lede">Cloudflare is the only door.</span></h2>
+			<h2 id="path-h" class="lx-headline">Every request takes one path.</h2>
+			<p class="lx-lead lx-lead--head">Cloudflare is the only door.</p>
 			<p class="lx-body lx-body--muted"><code class="lx-inline">cloudflared</code> dials out, so the host has no inbound port besides SSH. The Incus daemon is the only thing on the path that runs as root.</p>
 		</div>
 		<ol class="lx-path">
@@ -224,7 +197,8 @@ const tabs = [
 
 	<section id="install" class="lx-section" aria-labelledby="install-h">
 		<div class="lx-section-head">
-			<h2 id="install-h" class="lx-headline">One command. <span class="lx-lede">Seven phases.</span></h2>
+			<h2 id="install-h" class="lx-headline">One command.</h2>
+			<p class="lx-lead lx-lead--head">Seven phases.</p>
 			<p class="lx-body lx-body--muted">The installer asks for three things: the hostname, the first admin’s email, and a Cloudflare API token. It is idempotent: run it again and it repairs drift and changes nothing else.</p>
 		</div>
 		<dl class="lx-props lx-props--site">
@@ -251,7 +225,7 @@ const tabs = [
 			<p class="lx-body lx-body--muted">Paste this into Claude Code on the host. It reads the script before it runs anything, and stops on the first failure.</p>
 			<div class="lx-cmd lx-cmd--site lx-cmd--block">
 				<pre id="agent-prompt">{agentPrompt}</pre>
-				<button class="lx-btn lx-btn--lg" type="button" data-copy="agent-prompt">Copy</button>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="agent-prompt" hidden>Copy</button>
 			</div>
 		</div>
 
@@ -281,98 +255,10 @@ const tabs = [
 		<p class="lx-body lx-body--muted">Audience, issuer and expiry handling of the token cannot be probed on a live host without Cloudflare’s signing key. Those cases are unit tests that run with a test key when the binary is built. <a href="/docs/verify/">All 19 checks</a></p>
 	</section>
 
-	<section class="lx-section lx-close" aria-labelledby="close-h">
-		<div class="lx-section-head">
+	<Ways page="console" commandId="install-command-2">
+		<Fragment slot="head">
 			<h2 id="close-h" class="lx-headline">Read it, then run it.</h2>
 			<p class="lx-body lx-body--muted">The installer, the systemd units, the firewall table and the 19 checks are all in the repository. LXC UI is open source under the <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>.</p>
-		</div>
-		<div class="lx-act">
-			<div class="lx-cmd lx-cmd--site">
-				<code id="install-command-2">{INSTALL_COMMAND}</code>
-				<button class="lx-btn lx-btn--primary lx-btn--lg" type="button" data-copy="install-command-2">Copy</button>
-			</div>
-			<a class="lx-btn lx-btn--lg" href={REPO}>Open on GitHub</a>
-		</div>
-	</section>
+		</Fragment>
+	</Ways>
 </Base>
-
-<script>
-	// Copy: the button flips to the console's "copied" state for two seconds.
-	for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
-		const source = document.getElementById(btn.dataset.copy ?? '');
-		if (!source) continue;
-		const label = btn.textContent;
-		let timer: number | undefined;
-		btn.addEventListener('click', async () => {
-			const text = source.textContent ?? '';
-			try {
-				await navigator.clipboard.writeText(text);
-				btn.textContent = 'Copied';
-				btn.dataset.copied = '';
-			} catch {
-				const range = document.createRange();
-				range.selectNodeContents(source);
-				const sel = getSelection();
-				sel?.removeAllRanges();
-				sel?.addRange(range);
-				btn.textContent = 'Selected. Copy it with your keyboard';
-			}
-			clearTimeout(timer);
-			timer = window.setTimeout(() => {
-				btn.textContent = label;
-				delete btn.dataset.copied;
-			}, 2000);
-		});
-	}
-
-	// The start choice: remembered for the next visit; without JavaScript the
-	// radios still switch the panels (CSS :has).
-	const start = document.querySelector('[data-start]');
-	if (start) {
-		try {
-			const saved = localStorage.getItem('lxc-start');
-			const radio = saved && start.querySelector<HTMLInputElement>(`input[value="${saved === 'os' ? 'os' : 'host'}"]`);
-			if (radio) radio.checked = true;
-		} catch {}
-		start.addEventListener('change', (e) => {
-			const v = (e.target as HTMLInputElement).value;
-			try { localStorage.setItem('lxc-start', v); } catch {}
-		});
-	}
-
-	// Tabs: in-page anchors that mark the section in view.
-	const tabs = document.querySelector('[data-tabs]');
-	if (tabs) {
-		const links = [...tabs.querySelectorAll<HTMLAnchorElement>('a')];
-		const sections = links
-			.map((a) => document.getElementById(a.hash.slice(1)))
-			.filter((s): s is HTMLElement => s !== null);
-		const mark = () => {
-			const line = window.innerHeight * 0.35;
-			let current = sections[0];
-			for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
-			const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-			if (atEnd) current = sections[sections.length - 1];
-			for (const a of links) {
-				if (a.hash === `#${current.id}`) {
-					a.setAttribute('aria-current', 'true');
-					// scrollIntoView would also scroll the page, because the row is sticky
-					if (tabs.scrollWidth > tabs.clientWidth) {
-						const t = tabs.getBoundingClientRect(), c = a.getBoundingClientRect();
-						tabs.scrollLeft += c.left - t.left - (t.width - c.width) / 2;
-					}
-				} else a.removeAttribute('aria-current');
-			}
-		};
-		let queued = false;
-		addEventListener('scroll', () => {
-			if (queued) return;
-			queued = true;
-			requestAnimationFrame(() => {
-				queued = false;
-				mark();
-			});
-		}, { passive: true });
-		mark();
-	}
-</script>

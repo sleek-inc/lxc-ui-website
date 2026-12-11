@@ -1,0 +1,36 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "kept",
+  "theme": "brand (locked DESIGN.md)",
+  "axes": "dark/sans/blue",
+  "hero": "Showcase (/), split with the first-boot log (/os/)",
+  "nav": "one bar for both products with an install menu",
+  "footer": "mast over both products",
+  "imagery": "real console capture, illustrative first-boot log",
+  "photos": 0,
+  "entry": "start choice",
+  "fingerprint": "two-products-one-chrome",
+  "sections": [
+   "hero",
+   "facts",
+   "request path",
+   "install",
+   "checks",
+   "two ways close",
+   "footer"
+  ],
+  "signature": "the same start choice heads both pages, open on each page own way",
+  "waived": [
+   "44c",
+   "79",
+   "72",
+   "49b",
+   "71"
+  ],
+  "prompt": "marketing and docs site for a multi-tenant container console and the OS that installs it",
+  "date": "2026-12-11"
+ }
+]

@@ -1,0 +1,57 @@
+---
+import { REPO, INSTALL_COMMAND, OS_REPO, OS_ISO_URL, OS_ISO_SIZE } from '../release';
+
+// The close of both landing pages: the two ways to run LXC UI side by side,
+// this page's way first, each with its action, its guide and its source. It
+// is the hand-off between the two products: from either page, the other path
+// is one step away.
+interface Props {
+	page: 'console' | 'os';
+	/** The id of the install command's code element; unique on the page. */
+	commandId: string;
+}
+
+const { page, commandId } = Astro.props;
+const os = page === 'os';
+const ways = os ? ['os', 'host'] : ['host', 'os'];
+---
+
+<section class="lx-section lx-close" aria-labelledby="close-h">
+	<div class="lx-section-head">
+		<slot name="head" />
+	</div>
+	<div class="lx-ways">
+		{ways.map((way) => way === 'host' ? (
+		<div class="lx-way lx-way--host">
+			<div class="lx-way-text">
+				<h3 class="lx-title">On a Debian or Ubuntu host</h3>
+				<p class="lx-body lx-body--muted">It needs a Cloudflare domain with Zero Trust, and Claude Code on the host.</p>
+			</div>
+			<div class="lx-cmd lx-cmd--site">
+				<code id={commandId}>{INSTALL_COMMAND}</code>
+				<button class:list={['lx-btn', 'lx-btn--lg', !os && 'lx-btn--primary']} type="button" data-copy={commandId} hidden>Copy</button>
+			</div>
+			<p class="lx-way-links">
+				<a href="/docs/install/">Install guide</a>
+				{os && <a href="/">What LXC UI is</a>}
+				<a href={REPO}>Open on GitHub</a>
+			</p>
+		</div>
+		) : (
+		<div class="lx-way lx-way--os">
+			<div class="lx-way-text">
+				<h3 class="lx-title">On a bare machine or a VM</h3>
+				<p class="lx-body lx-body--muted">LXC UI OS, one ISO based on Arch Linux. It installs the whole machine, with post-quantum key exchange on every path it owns.</p>
+			</div>
+			<div class="lx-act">
+				<a class:list={['lx-btn', 'lx-btn--lg', os && 'lx-btn--primary']} href={OS_ISO_URL}>Download the ISO, {OS_ISO_SIZE}</a>
+			</div>
+			<p class="lx-way-links">
+				<a href="/os/docs/install/">Install guide</a>
+				{!os && <a href="/os/">What LXC UI OS is</a>}
+				<a href={OS_REPO}>Open on GitHub</a>
+			</p>
+		</div>
+		))}
+	</div>
+</section>

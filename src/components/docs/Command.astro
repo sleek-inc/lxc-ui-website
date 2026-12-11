@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { text, id, primary = false, block = false, label = 'Copy command' } = Astro.props;
-const buttonClass = ['lx-btn', primary && 'lx-btn--primary lx-btn--lg'].filter(Boolean).join(' ');
+const buttonClass = ['lx-btn', 'lx-btn--lg', primary && 'lx-btn--primary'].filter(Boolean).join(' ');
 // Where a narrow screen wraps the line, a flag such as --range stays whole
 // instead of breaking after its dashes. The copied text is unchanged.
 const words = text.split(' ');
