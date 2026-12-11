@@ -2,6 +2,7 @@
 import Docs from '../../layouts/Docs.astro';
 import Section from '../../components/docs/Section.astro';
 import Step from '../../components/docs/Step.astro';
+import { IMAGES } from '../../components/images';
 
 // Rows in the order docs/operating.md lists them. `command` is the Claude Code
 // command; the two LAN rows have none and run lxc-uictl directly.
@@ -16,16 +17,6 @@ const rows: { id: string; command?: string; runs: string; effect: string }[] = [
 	{ id: 'lxc-ui-auditor', command: 'lxc-ui-auditor agent', runs: 'reads logs and state', effect: 'Reviews what changed and whether anything was edited by hand. Never writes.' },
 ];
 
-// The image list a new install offers: config.Defaults() in lxc-ui at DOCS_RELEASE.
-const images: { aliases: string[]; name: string }[] = [
-	{ aliases: ['ubuntu/24.04', 'ubuntu/26.04'], name: 'Ubuntu LTS' },
-	{ aliases: ['debian/13'], name: 'Debian' },
-	{ aliases: ['alpine/3.25'], name: 'Alpine Linux' },
-	{ aliases: ['fedora/45'], name: 'Fedora' },
-	{ aliases: ['archlinux'], name: 'Arch Linux' },
-	{ aliases: ['rockylinux/10', 'almalinux/10'], name: 'Rocky Linux, AlmaLinux' },
-	{ aliases: ['opensuse/16.1'], name: 'openSUSE Leap' },
-];
 ---
 
 <Docs
@@ -71,12 +62,12 @@ const images: { aliases: string[]; name: string }[] = [
 		<p class="lx-body">The launch form offers the image aliases listed under <code class="lx-inline">images</code> in <code class="lx-inline">/etc/lxc-ui/config.json</code>, all from <code class="lx-inline">images.linuxcontainers.org</code>; a tenant never chooses the server. A new install offers:</p>
 		<div class="lx-table-wrap">
 			<table class="lx-table lx-table--site lx-table--stack">
-				<thead><tr><th scope="col">Alias</th><th scope="col">Distribution</th></tr></thead>
+				<thead><tr><th scope="col">Distribution</th><th scope="col">Alias</th></tr></thead>
 				<tbody>
-					{images.map((i) => (
+					{IMAGES.map((i) => (
 						<tr>
-							<td data-label="Alias">{i.aliases.map((a, n) => <>{n > 0 && ', '}<code class="lx-inline">{a}</code></>)}</td>
 							<td data-label="Distribution">{i.name}</td>
+							<td data-label="Alias">{i.aliases.map((a, n) => <>{n > 0 && ', '}<code class="lx-inline">{a}</code></>)}</td>
 						</tr>
 					))}
 				</tbody>
