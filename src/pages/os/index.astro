@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Machine from '../../components/os/Machine.astro';
 import { items, order, statusName, gaps } from '../../components/os/machine';
+import { IMAGES } from '../../components/images';
 import { OS_REPO, OS_RELEASE, OS_RELEASE_URL, OS_ISO, OS_ISO_URL, OS_ISO_SIZE, OS_GET_COMMAND, OS_HOLD, ROOT_FINGERPRINT, atOsRelease } from '../../release';
 
 const description = 'LXC UI OS is one ISO, based on Arch Linux, that installs LXC UI on bare metal or a VM with post-quantum key exchange on every network path the system owns.';
@@ -186,7 +187,7 @@ const chain = [
 
 	<section id="machine" class="lx-section" aria-labelledby="machine-h">
 		<div class="lx-section-head">
-			<h2 id="machine-h" class="lx-headline">Every wire it owns speaks hybrid ML-KEM. <span class="lx-lede">Classical key exchange is refused, not warned about.</span></h2>
+			<h2 id="machine-h" class="lx-headline">Every wire that carries your data speaks hybrid ML-KEM. <span class="lx-lede">Classical key exchange is refused, not warned about.</span></h2>
 			<p class="lx-body lx-body--muted">This is the whole host: its services, its boot chain and every path in or out. Blue paths accept only hybrid post-quantum key exchange. An amber tag marks a signature that is still classical today.</p>
 		</div>
 		<Machine />
@@ -195,7 +196,7 @@ const chain = [
 	<section id="paths" class="lx-section" aria-labelledby="paths-h">
 		<div class="lx-section-head">
 			<h2 id="paths-h" class="lx-headline">Path by path.</h2>
-			<p class="lx-body lx-body--muted">Traffic recorded today can be decrypted later by a quantum computer, so key exchange is what has to be post-quantum now. The one path that stops short is the browser’s leg to Cloudflare, which only Cloudflare controls.</p>
+			<p class="lx-body lx-body--muted">Traffic recorded today can be decrypted later by a quantum computer, so key exchange is what has to be post-quantum now. The one path for your data that stops short is the browser’s leg to Cloudflare, which only Cloudflare controls. Container image downloads, which carry only public files, are listed under <a href="#gaps">where PQ stops</a>.</p>
 		</div>
 		<div class="lx-table-wrap">
 			<table class="lx-table lx-table--site lx-pqtable">
@@ -220,7 +221,7 @@ const chain = [
 	<section id="gaps" class="lx-section" aria-labelledby="gaps-h">
 		<div class="lx-section-head">
 			<h2 id="gaps-h" class="lx-headline">Where post-quantum stops today. <span class="lx-lede">Signatures, and other people’s endpoints.</span></h2>
-			<p class="lx-body lx-body--muted">A signature can only be forged once a quantum computer exists, so none of these exposes traffic recorded today. Each one has a mitigation in the image, and a condition under which we take it off this list.</p>
+			<p class="lx-body lx-body--muted">A signature can only be forged once a quantum computer exists, and the one download without hybrid key exchange carries only public files, so none of these exposes private traffic recorded today. Each one has a mitigation in the image, and a condition under which we take it off this list.</p>
 		</div>
 		<ul class="lx-gaps">
 			{gaps.map((g) => (
@@ -340,6 +341,23 @@ const chain = [
 			<dt>Proof on every verify</dt>
 			<dd>One of LXC UI’s 19 checks builds two throwaway projects the way tenants are built, and has one try to read the other’s container, create a privileged one and attach the host’s <code class="lx-inline">/</code>.</dd>
 		</dl>
+		<div class="lx-agent" id="images">
+			<h3 class="lx-title">Nine distributions to launch</h3>
+			<p class="lx-body lx-body--muted">The launch form offers these images from <code class="lx-inline">images.linuxcontainers.org</code>; a tenant never picks the server. Each one was launched as a tenant on LXC UI OS, behind NAT and with a fixed address, and came up with its network, DNS and no failed services. The list is yours to change in <code class="lx-inline">/etc/lxc-ui/config.json</code>. <a href="/docs/day-to-day/#images">Day to day</a></p>
+			<div class="lx-table-wrap">
+				<table class="lx-table lx-table--site lx-table--stack">
+					<thead><tr><th scope="col">Distribution</th><th scope="col">Image</th></tr></thead>
+					<tbody>
+						{IMAGES.map((i) => (
+							<tr>
+								<td data-label="Distribution">{i.name}</td>
+								<td data-label="Image">{i.aliases.map((a, n) => <>{n > 0 && ', '}<code class="lx-inline">{a}</code></>)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</div>
 		<div class="lx-agent">
 			<h3 class="lx-title">Adding everyone else</h3>
 			<p class="lx-body lx-body--muted">SSH in as your admin user and run <code class="lx-inline">/lxc-tenant-add alice@example.com</code> in Claude Code. It previews, then creates the project and maps the email to it, last, so the login works only once the project is complete. Then allow the email in your Access policy in Cloudflare Zero Trust: no Cloudflare token stays on the machine, so that one step is yours. <code class="lx-inline">/lxc-tenant-remove</code> takes someone off, and the console turns them away at once.</p>
