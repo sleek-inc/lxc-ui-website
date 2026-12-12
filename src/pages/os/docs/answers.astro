@@ -3,7 +3,7 @@ import Docs from '../../../layouts/Docs.astro';
 import Section from '../../../components/docs/Section.astro';
 import Step from '../../../components/docs/Step.astro';
 import Command from '../../../components/docs/Command.astro';
-import { atOsRelease } from '../../../release';
+import { OS_GET_COMMAND, atOsRelease } from '../../../release';
 
 const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
 
@@ -121,7 +121,11 @@ lxcui:
 	</Section>
 
 	<Section title="Checking a file" id="checking">
-		<p>On an installed LXC UI OS machine, or anywhere you have the <code class="lx-inline">lxcui-install</code> binary from a release, this reads <code class="lx-inline">user-data</code> from a folder. It prints where each field came from, never a secret, and every problem at once.</p>
+		<p>On the computer you prepare the stick on, Linux, macOS or Windows, use <code class="lx-inline">lxcui-check</code>. Every release publishes it signed, and the download line fetches it and checks it like the ISO. It runs the installer’s own answer checks: the schema, every field’s format, the network fields and every SSH key, parsed with your <code class="lx-inline">ssh-keygen</code> (OpenSSH 10.6 or newer). With <code class="lx-inline">-cloudflare</code> it also asks Cloudflare, over hybrid post-quantum TLS, whether the token can set up the console hostname. It never prints a secret.</p>
+		<Command text={`${OS_GET_COMMAND} -s -- --file lxcui-check_darwin_arm64`} id="get-check" />
+		<Command text="./lxcui-check_darwin_arm64 -cloudflare /Volumes/CIDATA/user-data" id="run-check" />
+		<p>The names are <code class="lx-inline">lxcui-check_&lt;os&gt;_&lt;arch&gt;</code>, with <code class="lx-inline">os</code> one of <code class="lx-inline">linux</code>, <code class="lx-inline">darwin</code> or <code class="lx-inline">windows</code> (with <code class="lx-inline">.exe</code>) and <code class="lx-inline">arch</code> one of <code class="lx-inline">amd64</code> or <code class="lx-inline">arm64</code>. Disks, the TPM, Secure Boot, mirrors and UDP 7844 are checked by the installer on the machine itself. <a href="/os/docs/agent/">With an agent</a></p>
+		<p>On the installer, or any Linux system with the <code class="lx-inline">lxcui-install</code> binary from a release, this reads <code class="lx-inline">user-data</code> from a folder and prints where each field came from, with every problem at once.</p>
 		<Command text="lxcui-install answers -cidata /path/to/dir" id="check-answers" />
 	</Section>
 </Docs>

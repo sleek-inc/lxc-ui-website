@@ -5,7 +5,7 @@
 // 2026-12-02: a "this page mirrors" line read as confusing).
 export type DocId = 'how-it-works' | 'requirements' | 'install' | 'day-to-day' | 'networking' | 'verify';
 /** LXC UI OS pages, under /os/docs/. They mirror sleek-inc/lxc-ui-distro at OS_RELEASE. */
-export type OsDocId = 'os-download' | 'os-install' | 'os-answers' | 'os-first-boot' | 'os-updates';
+export type OsDocId = 'os-download' | 'os-agent' | 'os-install' | 'os-answers' | 'os-first-boot' | 'os-updates';
 
 export interface DocPage {
 	id: DocId | OsDocId;
@@ -30,6 +30,7 @@ export const DOCS: DocPage[] = [
 
 export const OS_DOCS: DocPage[] = [
 	{ id: 'os-download', href: '/os/docs/download/', label: 'Download and check', crumb: 'download', top: 'os-download', source: { file: 'README.md', heading: 'Download and verify', anchor: 'download-and-verify' } },
+	{ id: 'os-agent', href: '/os/docs/agent/', label: 'With an agent', crumb: 'agent', top: 'os-install', source: { file: 'plugins/lxc-ui-os/README.md (in lxc-ui, main)', heading: 'LXC UI OS plugin for Claude Code' } },
 	{ id: 'os-install', href: '/os/docs/install/', label: 'Install', crumb: 'install', top: 'os-install', source: { file: 'README.md', heading: 'What is here', anchor: 'what-is-here' } },
 	{ id: 'os-answers', href: '/os/docs/answers/', label: 'Answers file', crumb: 'answers', top: 'os-answers', source: { file: 'docs/answers.md', heading: 'Install answers' } },
 	{ id: 'os-first-boot', href: '/os/docs/first-boot/', label: 'First boot and login', crumb: 'first boot', top: 'os-install', source: { file: 'docs/building.md', heading: 'Status', anchor: 'status' } },

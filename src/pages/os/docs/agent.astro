@@ -1,0 +1,108 @@
+---
+import Docs from '../../../layouts/Docs.astro';
+import Section from '../../../components/docs/Section.astro';
+import Step from '../../../components/docs/Step.astro';
+import Command from '../../../components/docs/Command.astro';
+import { OS_PLUGIN_URL, OS_PLUGIN_INSTALL, OS_PLUGIN_SETUP, OS_AGENTS_URL, OS_AGENT_PROMPT, ROOT_FINGERPRINT } from '../../../release';
+
+const withCode = (s: string) => s.replace(/`([^`]+)`/g, '<code class="lx-inline">$1</code>');
+
+// plugins/lxc-ui-os/README.md and skills/ in the lxc-ui repository, on main.
+const skills: [string, string][] = [
+	['`/lxc-ui-os:setup NAME`', 'Prepares the stick and, after the install, pins the machine’s SSH host key. The steps below.'],
+	['`/lxc-ui-os:status [NAME]`', '`lxc-uictl status` and `lxcui-update status` on the machine. Reads only.'],
+	['`/lxc-ui-os:verify [NAME]`', 'LXC UI’s 19 checks and the post-quantum policy check, with the matching repair when one fails.'],
+	['`/lxc-ui-os:tenant-add EMAIL [NAME]`', 'Previews, then gives a person their own restricted project, network and certificate.'],
+	['`/lxc-ui-os:tenant-remove EMAIL [NAME]`', 'Previews what is destroyed, then needs the project name typed. Only you can start it.'],
+	['`/lxc-ui-os:updates [NAME] ...`', 'The opt-in updates: status, check, switches, a run (snapshot, update, verify, roll back on failure), resume.'],
+];
+
+// "What your computer needs" in the plugin's README.
+const needs: [string, string, string][] = [
+	['macOS', '`brew install openssh`; macOS’s own is 9.9', '`brew install openssl@3`'],
+	['Windows', 'Git for Windows 2.56.0(3) or newer, which Claude Code uses as its shell; Windows’ own OpenSSH is older', 'Git for Windows'],
+	['Linux', 'your distribution’s if `ssh -V` says 10.6 or newer, else `brew install openssh`', 'your distribution’s if `openssl version` says 3.5 or newer, else `brew install openssl@3`'],
+];
+---
+
+<Docs
+	id="os-agent"
+	title="Install with an agent"
+	description="Prepare the LXC UI OS install stick from your own computer with Claude Code or any coding agent, then run the machine over post-quantum SSH."
+	lead="A coding agent on your laptop writes the answers with you, checks them with the installer’s own checks, downloads and verifies the ISO, and flashes the stick. You type the secrets into your own terminal, and you name the disk it erases. After the install it runs the machine over post-quantum SSH through Tailscale."
+	facts={[
+		{ label: 'Your computer', value: 'Linux, macOS, Windows', mono: false },
+		{ label: 'Needs', value: 'OpenSSH 10.6, OpenSSL 3.5' },
+		{ label: 'Secrets via agent', value: 'never', mono: false },
+		{ label: 'Machine access', value: 'SSH over Tailscale', mono: false },
+	]}
+>
+	<Section title="Claude Code" id="claude-code">
+		<p>Install the plugin, then start the setup with a name for the machine.</p>
+		<Command text={`${OS_PLUGIN_INSTALL}\n${OS_PLUGIN_SETUP}`} id="plugin-install" block label="Copy the plugin lines" />
+		<p>Before Claude Code 2.1.275, add the marketplace first: <code class="lx-inline">/plugin marketplace add sleek-inc/lxc-ui</code>, then <code class="lx-inline">/plugin install lxc-ui-os@lxc-ui</code>. <a href={OS_PLUGIN_URL}>plugins/lxc-ui-os</a></p>
+	</Section>
+
+	<Section title="Any other coding agent" id="any-agent">
+		<p>Paste this. The agent clones the plugin’s files and follows the same steps, running the same script.</p>
+		<Command text={OS_AGENT_PROMPT} id="agent-prompt" block label="Copy the prompt" />
+		<p>An agent other than Claude Code has no hook that keeps it away from the stick’s <code class="lx-inline">user-data</code>, so <a href={OS_AGENTS_URL}>AGENTS.md</a> tells it never to read the file.</p>
+	</Section>
+
+	<Section title="What the setup does" id="setup">
+		<ol class="lx-steps">
+			<Step n={1} title="Checks your computer" id="doctor">
+				<p>OpenSSH 10.6 or newer, which makes <code class="lx-inline">ssh-mldsa44-ed25519</code> keys, and OpenSSL 3.5 or newer, which checks the release signatures. A missing tool comes with the one install command for your system.</p>
+			</Step>
+			<Step n={2} title="Makes your SSH key" id="key">
+				<p>An <code class="lx-inline">ssh-mldsa44-ed25519</code> key. With a passphrase, which you type in your own terminal, you unlock it once per login.</p>
+			</Step>
+			<Step n={3} title="Writes the answers with you, and checks them" id="answers">
+				<p>It asks for the plain answers in one go and writes them with every secret left as <code class="lx-inline">prompt</code>. Then <code class="lx-inline">lxcui-check</code>, downloaded from the latest release and verified like the ISO, runs the installer’s own checks on the file. <a href="/os/docs/answers/#checking">Checking a file</a></p>
+			</Step>
+			<Step n={4} title="Downloads and verifies the ISO" id="iso">
+				<p>From the offline root key, fingerprint <code class="lx-inline">{ROOT_FINGERPRINT}</code>, down to the ISO’s SHA-256. <a href="/os/docs/download/">Download and check</a></p>
+			</Step>
+			<Step n={5} title="Flashes the stick you name" id="flash">
+				<p>It lists external disks only. You name one, it repeats the model and size back, and your system asks for your password, UAC or <code class="lx-inline">sudo</code> before anything is written. It reads the stick back and compares it with the ISO, then copies the answers to the stick’s <code class="lx-inline">CIDATA</code> partition.</p>
+			</Step>
+			<Step n={6} title="You type the secrets in your terminal" id="secrets">
+				<p>One line, <code class="lx-inline">lxcos secrets</code>, asks for the Cloudflare token, the Tailscale key and the disk passphrase with hidden typing and writes them straight into <code class="lx-inline">user-data</code> on the stick. It then checks the whole file again, with a live check of the token against Cloudflare over hybrid post-quantum TLS. The agent never sees them.</p>
+			</Step>
+			<Step n={7} title="You boot the machine" id="boot">
+				<p>The install and first boot run on their own. The installer removes the secrets from the stick and leaves the new system’s public SSH host keys there. <a href="/os/docs/install/#bare-metal">On bare metal</a></p>
+			</Step>
+			<Step n={8} title="Pins the host key and connects" id="pin">
+				<p>With the stick back in your computer, it pins the machine’s host key from the stick, so the first connection is not trust on first use, then runs <code class="lx-inline">lxc-uictl verify</code> on the machine.</p>
+			</Step>
+		</ol>
+	</Section>
+
+	<Section title="Running the machine" id="running">
+		<p>Every command goes over plain OpenSSH through Tailscale, with Tailscale SSH off: ML-KEM hybrid key exchange and <code class="lx-inline">ssh-mldsa44-ed25519</code> keys only, and the pinned host key checked strictly. The agent can run only the machine’s admin programs, <code class="lx-inline">lxc-uictl</code>, <code class="lx-inline">lxcui-update</code> and <code class="lx-inline">lxcui-pqc</code>, with every argument quoted for the remote shell. LXC UI upgrades go through <code class="lx-inline">lxcui-update</code>, which snapshots first and rolls back on a failed check.</p>
+		<div class="lx-table-wrap">
+			<table class="lx-table lx-table--site lx-table--stack">
+				<thead><tr><th scope="col">Skill</th><th scope="col">What happens</th></tr></thead>
+				<tbody>
+					{skills.map(([name, what]) => (
+						<tr><td data-label="Skill" set:html={withCode(name)} /><td data-label="What happens" class="lx-prose" set:html={withCode(what)} /></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>Adding or removing an email in the Access policy in Cloudflare Zero Trust stays your step.</p>
+	</Section>
+
+	<Section title="What your computer needs" id="needs">
+		<p>OpenSSH 10.6 or newer and OpenSSL 3.5 or newer. The setup checks both and names the install command for your system.</p>
+		<dl class="lx-props lx-props--site">
+			{needs.map(([os, ssh, ssl]) => (
+				<Fragment><dt>{os}</dt><dd set:html={withCode(`OpenSSH: ${ssh}. OpenSSL: ${ssl}.`)} /></Fragment>
+			))}
+		</dl>
+		<p>The agent also needs a USB stick of 2 GB or more, the machine on your tailnet after the install, and LXC UI OS v0.1.9 or newer for the answers checker and the host keys on the stick.</p>
+		<div class="lx-callout lx-callout--warn">
+			<p><strong>Tested on Linux so far.</strong> Listing disks, flashing and finding <code class="lx-inline">CIDATA</code> on macOS and Windows are written to those systems’ own tools but have not been run on them yet.</p>
+		</div>
+	</Section>
+</Docs>

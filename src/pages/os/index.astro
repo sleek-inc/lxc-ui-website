@@ -5,7 +5,7 @@ import Start from '../../components/Start.astro';
 import Ways from '../../components/Ways.astro';
 import { items, order, statusName, gaps } from '../../components/os/machine';
 import { IMAGES } from '../../components/images';
-import { OS_ISO, ROOT_FINGERPRINT, atOsRelease } from '../../release';
+import { OS_ISO, ROOT_FINGERPRINT, OS_PLUGIN_INSTALL, OS_PLUGIN_SETUP, OS_AGENT_PROMPT, atOsRelease } from '../../release';
 
 const description = 'LXC UI OS is one ISO, based on Arch Linux, that installs LXC UI on bare metal or a VM with post-quantum key exchange on every network path the system owns.';
 
@@ -241,7 +241,7 @@ const chain = [
 		</div>
 		<dl class="lx-props lx-props--site">
 			<dt>Home lab</dt>
-			<dd>Flash the ISO to a USB stick and put <code class="lx-inline">user-data</code> in its <code class="lx-inline">CIDATA</code> partition from any laptop. Boot the box. The installer blanks the file once the secrets are sealed.</dd>
+			<dd>Flash the ISO to a USB stick and put <code class="lx-inline">user-data</code> in its <code class="lx-inline">CIDATA</code> partition from any laptop, or <a href="#agent">let an agent do it</a>. Boot the box. The installer blanks the secrets once they are sealed, and leaves the new system’s SSH host keys on the stick.</dd>
 			<dt>Any VM</dt>
 			<dd>Attach the ISO as a CD. Answers come from the provider’s cloud-init user-data or a NoCloud seed disk. Revoke the Cloudflare token afterwards: provider metadata cannot be wiped from inside the machine.</dd>
 			<dt>No file at all</dt>
@@ -256,6 +256,20 @@ const chain = [
 			</div>
 			<div class="lx-callout lx-callout--warn lx-callout--site">
 				<p><strong>Use a tagged Tailscale auth key, or turn key expiry off.</strong> Node keys expire after 180 days by default, and an expired node drops off the tailnet, taking SSH over Tailscale with it. Tagged devices start with key expiry disabled.</p>
+			</div>
+		</div>
+
+		<div id="agent" class="lx-agent">
+			<h3 class="lx-title">Or let an agent make the stick</h3>
+			<p class="lx-body lx-body--muted">The LXC UI OS plugin for Claude Code works from your laptop, on Linux, macOS or Windows. It writes the answers with you and checks them with the installer’s own checks, verifies the ISO, and flashes the stick you name. You type the Cloudflare token, the Tailscale key and the disk passphrase into one command in your own terminal, which writes them straight to the stick. After the install it pins the machine’s host key and runs the machine over post-quantum SSH through Tailscale. <a href="/os/docs/agent/">Install with an agent</a></p>
+			<div class="lx-cmd lx-cmd--site lx-cmd--block">
+				<pre id="plugin-install">{`${OS_PLUGIN_INSTALL}\n${OS_PLUGIN_SETUP}`}</pre>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="plugin-install" aria-label="Copy the plugin lines" hidden>Copy</button>
+			</div>
+			<p class="lx-body lx-body--muted">With any other coding agent, paste this.</p>
+			<div class="lx-cmd lx-cmd--site lx-cmd--block">
+				<pre id="agent-prompt">{OS_AGENT_PROMPT}</pre>
+				<button class="lx-btn lx-btn--lg" type="button" data-copy="agent-prompt" aria-label="Copy the prompt" hidden>Copy</button>
 			</div>
 		</div>
 

@@ -40,6 +40,7 @@ The product repo is checked out at `../lxc-ui`. Treat it as the source of truth 
 `/os/` and `/os/docs/` mirror the `sleek-inc/lxc-ui-distro` repository (README, `docs/*.md`, `examples/user-data`, the Go packages under `internal/`) at `OS_RELEASE` in `src/release.ts`. They must not claim more than that repository does.
 
 - After a distro release: move `OS_RELEASE`, check `OS_ISO_SIZE`, and re-read the pages against the release's docs.
+- `/os/docs/agent/` is the exception: it mirrors the `lxc-ui-os` Claude Code plugin in the lxc-ui repository (`plugins/lxc-ui-os/README.md`, `AGENTS.md` and `skills/`) on main, which is where the plugin installs from. Its install lines and the any-agent prompt are `OS_PLUGIN_*` and `OS_AGENT_PROMPT` in `src/release.ts`.
 - `OS_HOLD` is a notice shown on `/os/` and the download page while fresh installs are held (for example by a broken Arch package). Set it to `null` when the hold lifts.
 - The download line is `OS_GET_COMMAND`: `get.sh` on the distro's GitHub Pages site is `scripts/verify-iso.sh` from that repository, published by its `scripts/site.sh`.
 - The machine schematic's content (boxes, wires, the 14 paths, the gaps) is data in `src/components/os/machine.ts`. Keep its wording public: no names of people and no working notes.
