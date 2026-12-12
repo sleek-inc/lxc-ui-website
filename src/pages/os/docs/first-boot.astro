@@ -59,6 +59,7 @@ import { atOsRelease } from '../../../release';
 
 	<Section title="Logging in" id="login">
 		<p>Log in as the admin user from your answers, with the post-quantum key you listed. Your laptop needs OpenSSH 10.6 or newer.</p>
+		<p>Pin the host key first, so the first connection is not trust on first use. After an install from a stick, its <code class="lx-inline">CIDATA</code> partition holds the new system’s public host key as <code class="lx-inline">ssh-host-key.pub</code>, and, when the disk unlocks by passphrase, the early-boot system’s as <code class="lx-inline">ssh-host-key-early-boot.pub</code>. Add each to your <code class="lx-inline">known_hosts</code> under the name you connect to. <a href="/os/docs/agent/">With an agent</a>, this is done for you.</p>
 		<Command text="ssh ops@lab01" id="ssh-login" />
 		<dl class="lx-props lx-props--site">
 			<dt>The admin</dt>

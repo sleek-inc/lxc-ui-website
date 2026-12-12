@@ -26,7 +26,7 @@ export const treeAtRelease = (path: string) => `${REPO}/tree/${DOCS_RELEASE}/${p
 // GitHub release asset, too big for Pages; verify-iso.sh checks it against the
 // post-quantum signature chain, whatever carried the download.
 export const OS_REPO = 'https://github.com/sleek-inc/lxc-ui-distro';
-export const OS_RELEASE = 'v0.1.8';
+export const OS_RELEASE = 'v0.1.9';
 export const OS_ISO = `lxcui-${OS_RELEASE}-x86_64.iso`;
 export const OS_ISO_SIZE = '1.03 GB';
 export const OS_RELEASE_URL = `${OS_REPO}/releases/tag/${OS_RELEASE}`;
@@ -45,3 +45,15 @@ export const atOsRelease = (path: string) => `${OS_REPO}/tree/${OS_RELEASE}/${pa
  * before the download. Set to null when nothing does.
  */
 export const OS_HOLD: { title: string; text: string } | null = null;
+
+// The lxc-ui-os plugin for Claude Code, in the lxc-ui repository's own plugin
+// marketplace. It prepares the install stick from the reader's computer and
+// then runs the machine over post-quantum SSH. Installed from the repository's
+// main branch, so a plugin change needs no change here. Its answers checker
+// and host-key pinning need LXC UI OS v0.1.9 or newer.
+export const OS_PLUGIN_URL = `${REPO}/tree/main/plugins/lxc-ui-os`;
+export const OS_PLUGIN_INSTALL = '/plugin install lxc-ui-os --marketplace sleek-inc/lxc-ui';
+export const OS_PLUGIN_SETUP = '/lxc-ui-os:setup lab01';
+/** The steps any other coding agent follows; agent-neutral. */
+export const OS_AGENTS_URL = `${REPO}/blob/main/plugins/lxc-ui-os/AGENTS.md`;
+export const OS_AGENT_PROMPT = `Set up LXC UI OS for me from this computer. Follow ${OS_AGENTS_URL} exactly.`;

@@ -66,6 +66,7 @@ const subvolumes: [string, string, string][] = [
 				<p><a href="/os/docs/download/">Download and check</a> covers the download, the signature check and writing the stick.</p>
 			</Step>
 		</ol>
+		<p>A coding agent on your laptop can do the stick for you, from the key to the flash, while you type the secrets in your own terminal. <a href="/os/docs/agent/">Install with an agent</a></p>
 	</Section>
 
 	<Section title="On bare metal" id="bare-metal">
@@ -80,7 +81,7 @@ const subvolumes: [string, string, string][] = [
 				<p>The installer shows a recovery key for the disk once, on the local screen only. It never goes to the serial console or a log.</p>
 			</Step>
 			<Step n={4} title="Let it reboot" id="reboot">
-				<p>The installer blanks the secrets in <code class="lx-inline">user-data</code> once they are sealed inside the encrypted disk, then reboots into the installed system. <a href="/os/docs/first-boot/">First boot and login</a></p>
+				<p>The installer blanks the secrets in <code class="lx-inline">user-data</code> once they are sealed inside the encrypted disk, writes the new system’s public SSH host keys beside it, then reboots into the installed system. <a href="/os/docs/first-boot/">First boot and login</a></p>
 			</Step>
 		</ol>
 	</Section>
